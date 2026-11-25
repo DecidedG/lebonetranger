@@ -1,0 +1,380 @@
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
+from django.db.models import Avg, Count, F, OuterRef, Q, Subquery
+from django.shortcuts import get_object_or_404, redirect, render
+
+from accounts import ratelimit
+from accounts.forms import UserRatingForm
+from accounts.models import UserRating
+
+from .models import MESSAGE_MAX_LENGTH, Conversation, Message, UserReport, unread_conversations
+
+TOO_MANY_MESSAGES = (
+    "Vous avez envoyé beaucoup de messages en peu de temps. Patientez quelques minutes avant de continuer."
+)
+
+
+def _user_conversations(user):
+    return Conversation.objects.filter(Q(person1=user) | Q(person2=user))
+
+
+def _clean_message(request):
+    """
+    Read the message typed in the chat box.
+    Returns the text, or None after adding an explanation for the member.
+    """
+    content = request.POST.get("content", "").strip()
+
+    if not content:
+        return None
+
+    if len(content) > MESSAGE_MAX_LENGTH:
+        messages.error(
+            request,
+            f"Votre message est trop long ({len(content)} caractères). "
+            f"La limite est de {MESSAGE_MAX_LENGTH} caractères."
+        )
+        return None
+
+    if ratelimit.hit("message", request.user.pk, limit=60, window_seconds=600):
+        messages.error(request, TOO_MANY_MESSAGES)
+        return None
+
+    return content
+
+
+@login_required
+def inbox(request):
+    me = request.user
+
+    last_message = Message.objects.filter(
+        conversation=OuterRef("pk")
+    ).order_by("-created_at", "-id")
+
+    conversations = list(
+        Conversation.objects.filter(
+            Q(person1=me, person1_deleted=False) |
+            Q(person2=me, person2_deleted=False)
+        ).select_related(
+            "person1", "person2"
+        ).annotate(
+            last_message_at=Subquery(last_message.values("created_at")[:1]),
+            last_message_content=Subquery(last_message.values("content")[:1]),
+            last_message_sender_id=Subquery(last_message.values("sender_id")[:1]),
+        ).order_by(
+            F("last_message_at").desc(nulls_last=True), "-created_at"
+        )
+    )
+
+    # Ratings of every other participant in a single query.
+    other_ids = [conversation.other_participant(me).pk for conversation in conversations]
+    ratings = {
+        row["rated_user"]: row
+        for row in UserRating.objects.filter(
+            rated_user__in=other_ids
+        ).values("rated_user").annotate(
+            average=Avg("score"), count=Count("id")
+        )
+    }
+
+    unread_ids = set(unread_conversations(me).values_list("pk", flat=True))
+
+    for conversation in conversations:
+        conversation.is_unread = conversation.pk in unread_ids
+        other_user = conversation.other_participant(me)
+        rating = ratings.get(other_user.pk)
+
+        conversation.other_user = other_user
+        conversation.rating_count = rating["count"] if rating else 0
+        conversation.average_rating = rating["average"] if rating else None
+
+    return render(
+        request,
+        "messaging/inbox.html",
+        {"conversations": conversations}
+    )
+
+
+@login_required
+def chat(request, conversation_id):
+
+    conversation = get_object_or_404(
+        _user_conversations(request.user).select_related("person1", "person2"),
+        id=conversation_id
+    )
+    other_user = conversation.other_participant(request.user)
+
+    if request.method == "POST":
+
+        if not other_user.is_active:
+            messages.error(request, "Ce membre n'est plus actif : vous ne pouvez plus lui écrire.")
+            return redirect("chat", conversation_id=conversation.id)
+
+        content = _clean_message(request)
+
+        if content:
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                content=content
+            )
+
+            Conversation.objects.filter(pk=conversation.pk).update(
+                person1_deleted=False,
+                person2_deleted=False
+            )
+            conversation.mark_read_by(request.user)
+
+        return redirect("chat", conversation_id=conversation.id)
+
+
+    # Opening the conversation clears its unread state for this member.
+    conversation.mark_read_by(request.user)
+    chat_messages = conversation.messages.select_related("sender")
+
+    # Check whether the current user has already rated them
+    has_rated_other_user = UserRating.objects.filter(
+        rater=request.user,
+        rated_user=other_user
+    ).exists()
+
+    return render(
+        request,
+        "messaging/conversation.html",
+        {
+            "conversation": conversation,
+            "chat_messages": chat_messages,
+            "other_user": other_user,
+            "has_rated_other_user": has_rated_other_user,
+            "can_rate": conversation.both_participants_have_written(),
+            "message_max_length": MESSAGE_MAX_LENGTH,
+        }
+    )
+
+
+@login_required
+def start_conversation(request, user_id):
+    """
+    Open the conversation with a member. Nothing is stored until the first
+    message is sent, so visiting this page never creates an empty conversation.
+    """
+    User = get_user_model()
+
+    other_user = get_object_or_404(User, id=user_id, is_active=True)
+
+    # Prevent users from contacting themselves
+    if other_user == request.user:
+        return redirect("home")
+
+    conversation = Conversation.between(request.user, other_user)
+
+    if conversation is not None:
+        conversation.restore_for(request.user)
+        if request.method != "POST":
+            return redirect("chat", conversation_id=conversation.id)
+
+    if request.method == "POST":
+        content = _clean_message(request)
+
+        if content is None:
+            return redirect("start_conversation", user_id=other_user.id)
+
+        if conversation is None and ratelimit.hit(
+            "new-conversation", request.user.pk, limit=20, window_seconds=86400
+        ):
+            messages.error(
+                request,
+                "Vous avez démarré beaucoup de conversations aujourd'hui. Réessayez demain."
+            )
+            return redirect("start_conversation", user_id=other_user.id)
+
+        with transaction.atomic():
+            conversation, _ = Conversation.get_or_create_between(request.user, other_user)
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                content=content,
+            )
+            Conversation.objects.filter(pk=conversation.pk).update(
+                person1_deleted=False,
+                person2_deleted=False
+            )
+            conversation.mark_read_by(request.user)
+
+        return redirect("chat", conversation_id=conversation.id)
+
+    # First contact: show an empty conversation with a message box.
+    return render(
+        request,
+        "messaging/conversation.html",
+        {
+            "conversation": None,
+            "chat_messages": [],
+            "other_user": other_user,
+            "has_rated_other_user": False,
+            "can_rate": False,
+            "message_max_length": MESSAGE_MAX_LENGTH,
+        }
+    )
+
+
+@login_required
+def delete_conversation(request, conversation_id):
+
+    if request.method == "POST":
+
+        conversation = get_object_or_404(
+            _user_conversations(request.user),
+            id=conversation_id
+        )
+
+        if request.user == conversation.person1:
+            conversation.person1_deleted = True
+
+        else:
+            conversation.person2_deleted = True
+
+        conversation.save()
+
+        messages.success(request, "La conversation a été retirée de votre boîte de réception.")
+
+    return redirect("inbox")
+
+
+
+@login_required
+def report_user(request, user_id):
+
+    User = get_user_model()
+    reported_user = get_object_or_404(User, id=user_id)
+
+    # Prevent users from reporting themselves
+    if reported_user == request.user:
+        messages.error(request, "Vous ne pouvez pas signaler votre propre compte.")
+        return redirect("inbox")
+
+    # Check whether this user has already been reported by the current user
+    already_reported = UserReport.objects.filter(
+        reporter=request.user,
+        reported_user=reported_user
+    ).exists()
+
+    if already_reported:
+        messages.info(request, "Vous avez déjà signalé cet utilisateur.")
+        return redirect("inbox")
+
+    if request.method == "POST":
+
+        reason = request.POST.get("reason")
+        description = request.POST.get("description", "").strip()
+
+        valid_reasons = dict(UserReport.REASON_CHOICES)
+
+        # Validate the selected reason
+        if reason not in valid_reasons:
+            return render(request, "messaging/report_user.html", {
+                "reported_user": reported_user,
+                "error_message": "Veuillez sélectionner un motif valide.",
+                "description": description,
+            })
+
+        # Validate description length
+        if len(description) > 1000:
+            return render(request, "messaging/report_user.html", {
+                "reported_user": reported_user,
+                "error_message": "Votre description ne peut pas dépasser 1000 caractères.",
+                "selected_reason": reason,
+                "description": description,
+            })
+
+        # Save the report
+        try:
+            UserReport.objects.create(
+                reporter=request.user,
+                reported_user=reported_user,
+                reason=reason,
+                description=description
+            )
+
+        except IntegrityError:
+            messages.info(request, "Vous avez déjà signalé cet utilisateur.")
+            return redirect("inbox")
+
+        messages.success(request, "Votre signalement a bien été envoyé.")
+        return redirect("inbox")
+
+    return render(request, "messaging/report_user.html", {
+        "reported_user": reported_user,
+    })
+
+
+@login_required
+def rate_user(request, conversation_id):
+
+    # Verify that the current user belongs to this conversation
+    conversation = get_object_or_404(
+        _user_conversations(request.user),
+        id=conversation_id
+    )
+
+    # Identify the person being rated
+    rated_user = conversation.other_participant(request.user)
+
+    # A rating must come from a real exchange, not just an opened conversation.
+    if not conversation.both_participants_have_written():
+        messages.info(
+            request,
+            "Vous pourrez laisser un avis une fois que vous aurez tous les deux échangé des messages."
+        )
+        return redirect("chat", conversation_id=conversation.id)
+
+    # Prevent a second rating
+    already_rated = UserRating.objects.filter(
+        rater=request.user,
+        rated_user=rated_user
+    ).exists()
+
+    if already_rated:
+        messages.info(
+            request,
+            "Vous avez déjà laissé un avis sur cet utilisateur."
+        )
+        return redirect("chat", conversation_id=conversation.id)
+
+    form = UserRatingForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+
+        rating = form.save(commit=False)
+        rating.rater = request.user
+        rating.rated_user = rated_user
+        rating.conversation = conversation
+
+        try:
+            rating.save()
+
+        except IntegrityError:
+            messages.info(
+                request,
+                "Vous avez déjà laissé un avis sur cet utilisateur."
+            )
+            return redirect("chat", conversation_id=conversation.id)
+
+        messages.success(
+            request,
+            "Votre avis a bien été envoyé. Merci !"
+        )
+
+        return redirect("chat", conversation_id=conversation.id)
+
+    return render(
+        request,
+        "messaging/rate_user.html",
+        {
+            "form": form,
+            "conversation": conversation,
+            "rated_user": rated_user,
+        }
+    )

@@ -1,0 +1,11 @@
+Bonjour,
+
+Bienvenue sur LeBonEtranger !
+
+Pour activer votre compte, veuillez cliquer sur le lien ci-dessous :
+
+{{ verification_link }}
+
+Si vous n'avez pas créé de compte sur LeBonEtranger, ignorez cet email.
+
+L'équipe LeBonEtranger

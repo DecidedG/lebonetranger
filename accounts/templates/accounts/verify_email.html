@@ -1,0 +1,31 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email vérifié</title>
+    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
+</head>
+<body>
+
+    <div class="login-page">
+        <div class="login-header">
+            <h1>LeBonEtranger</h1>
+        </div>
+
+        <div class="login">
+            <h2 class="form-heading">Adresse email vérifiée !</h2>
+
+            <p>Votre compte a été activé avec succès.</p>
+            <p>Vous pouvez maintenant vous connecter.</p>
+
+            <a href="{% url 'login' %}" class="submit-button">
+                Se connecter
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

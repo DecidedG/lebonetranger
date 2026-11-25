@@ -1,0 +1,301 @@
+
+:root {
+    --navy: #292f4f;
+    --blue: #7ba4db;
+    --blue-hover: #6389bb;
+    --white: #ffffff;
+    --text: #29334a;
+    --muted: #69778c;
+    --border: #c3d0e2;
+    --error: #b42332;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, #8eacd4 0%, #6389bb 100%);
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    line-height: 1.4;
+}
+
+/* Main layout */
+
+.login-page {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+/* Branding */
+
+.login-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.login-header h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.login-header p {
+    margin: 5px 0 0;
+    color: #293f60;
+    font-size: 14px;
+}
+
+/* Login card */
+
+.login {
+    width: 100%;
+    margin: 0 auto;
+    padding: 26px 28px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(41, 47, 79, 0.16);
+}
+
+/* Form heading */
+
+.login .form-heading {
+    margin-bottom: 20px;
+}
+
+.login .form-heading h2 {
+    margin: 0 0 5px;
+    color: var(--navy);
+    font-size: 22px;
+}
+
+.login .form-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Fields */
+
+.login .form-group {
+    margin-bottom: 15px;
+}
+
+.login label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login input {
+    display: block;
+    width: 100%;
+    height: 42px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login input::placeholder {
+    color: #8995a8;
+    opacity: 1;
+}
+
+.login input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(123, 164, 219, 0.22);
+}
+
+.login input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+/* Field validation messages */
+
+.login .field-error {
+    display: block;
+    margin-top: 5px;
+    color: var(--error);
+    font-size: 12px;
+}
+
+/* Submit button */
+
+.login .submit-button {
+    width: 100%;
+    min-height: 43px;
+    margin-top: 5px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 7px;
+    background: var(--navy);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.login .submit-button:hover {
+    background: var(--blue-hover);
+}
+
+.login .submit-button:active {
+    transform: translateY(1px);
+}
+
+.login .submit-button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* Django error message */
+
+.login .error {
+    display: block;
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    border: 1px solid #f0c4c8;
+    border-radius: 7px;
+    background: #fff0f0;
+    color: var(--error);
+    font-size: 13px;
+}
+
+/* Links */
+
+.login .register-prompt {
+    margin: 17px 0 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+.login a {
+    color: #426fae;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login a:hover {
+    color: var(--navy);
+    text-decoration: underline;
+}
+
+/* Footer */
+
+.login-footer {
+    margin: 17px 0;
+    color: #293f60;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* Mobile */
+
+@media (max-width: 400px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .login-header h1 {
+        font-size: 25px;
+    }
+
+    .login {
+        padding: 22px 19px;
+    }
+}
+
+/* ========================================
+   MATCH REGISTRATION VALIDATION STYLING
+======================================== */
+
+.login input[aria-invalid="true"],
+.login input[aria-invalid="true"]:focus {
+    border: 1px solid var(--error) !important;
+    box-shadow: 0 0 0 3px rgba(180, 35, 50, 0.12) !important;
+}
+
+/* Red validation messages */
+
+.login .field-error {
+    display: block;
+    margin-top: 5px;
+    color: var(--error) !important;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Error message returned by Django */
+
+.login .error {
+    display: block;
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    border: 1px solid #f0c4c8;
+    border-radius: 7px;
+    background: #fff0f0;
+    color: var(--error);
+    font-size: 13px;
+}
+
+.login .error p {
+    margin: 0;
+}
+
+.login .error p + p {
+    margin-top: 6px;
+}
+
+.login .error a {
+    display: inline-block;
+    margin-top: 6px;
+}
+
+/* Confirmation message (for example after resending the verification email) */
+
+.login .notice {
+    display: block;
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    border: 1px solid #c9dcf2;
+    border-radius: 7px;
+    background: #eef4fc;
+    color: var(--navy);
+    font-size: 13px;
+}
+
+/* Links styled as the main button (verification pages) */
+
+.login a.submit-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    color: var(--white);
+    text-decoration: none;
+}
+
+.login a.submit-button:hover {
+    color: var(--white);
+    text-decoration: none;
+}

@@ -1,0 +1,443 @@
+/* ========================================
+   PUBLIC PROFILE PAGE
+======================================== */
+
+.profile-container {
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 45px 24px 55px;
+}
+
+
+/* ========================================
+   PROFILE HEADER
+======================================== */
+
+.profile-header {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 24px;
+    padding: 30px;
+    background: var(--white);
+    border: 1px solid rgba(41, 47, 79, 0.08);
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(41, 47, 79, 0.12);
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 100px;
+    height: 100px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eaf1fb;
+}
+
+.profile-avatar svg {
+    width: 100%;
+    height: 100%;
+}
+
+.profile-information {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.profile-eyebrow {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: var(--blue-hover);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.profile-information h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 27px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.profile-joined {
+    margin: 5px 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.profile-rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--navy);
+    font-size: 13px;
+}
+
+.rating-star {
+    color: #e6a323;
+    font-size: 15px;
+}
+
+.rating-count {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.rating-star-empty {
+    color: #aeb8c7;
+    font-size: 16px;
+}
+
+.no-rating-text {
+    color: #8995a8;
+    font-size: 12px;
+}
+
+
+/* ========================================
+   CONTACT BUTTON
+======================================== */
+
+.profile-contact-button {
+    grid-column: 3;
+    justify-self: end;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.profile-contact-button svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.profile-contact-button:hover {
+    background: var(--blue-hover);
+    color: var(--white);
+    transform: translateY(-1px);
+}
+
+
+/* ========================================
+   TWO-COLUMN CONTENT LAYOUT
+======================================== */
+
+.profile-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 28px;
+    margin-top: 35px;
+}
+
+.announcements-section,
+.reviews-section {
+    min-width: 0;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 21px;
+}
+
+.reviews-total {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* ========================================
+   ANNOUNCEMENT CARDS
+======================================== */
+
+.announcements-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.announcement-card {
+    display: block;
+    padding: 22px 24px;
+    color: inherit;
+    text-decoration: none;
+    background: var(--white);
+    border: 1px solid rgba(41, 47, 79, 0.08);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(41, 47, 79, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.announcement-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(41, 47, 79, 0.13);
+}
+
+.announcement-category {
+    display: inline-block;
+    margin-bottom: 9px;
+    color: var(--blue-hover);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.announcement-card h3 {
+    margin: 0 0 12px;
+    color: var(--navy);
+    font-size: 17px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.announcement-information {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 16px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.announcement-description {
+    margin: 12px 0 0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.announcement-extra {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.announcement-link {
+    display: block;
+    margin-top: 16px;
+    color: var(--blue-hover);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* ========================================
+   EMPTY ANNOUNCEMENTS
+======================================== */
+
+.no-announcements {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+    padding: 30px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.32);
+    text-align: center;
+}
+
+.no-announcements p {
+    margin: 0;
+    color: #293f60;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   REVIEWS
+======================================== */
+
+.reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.review-card {
+    padding: 22px 24px;
+    background: var(--white);
+    border: 1px solid rgba(41, 47, 79, 0.08);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(41, 47, 79, 0.08);
+}
+
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.review-top h3 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.review-stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.review-date {
+    margin: 4px 0 12px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.review-comment {
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   EMPTY REVIEWS
+======================================== */
+
+.no-reviews {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 38px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.32);
+    text-align: center;
+}
+
+.empty-star {
+    color: #64748b;
+    font-size: 30px;
+}
+
+.no-reviews p {
+    margin: 8px 0 0;
+    color: #293f60;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   RESPONSIVE LAYOUT
+======================================== */
+
+@media (max-width: 800px) {
+
+    .profile-content-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .profile-container {
+        padding: 35px 16px;
+    }
+
+    .profile-header {
+        grid-template-columns: 64px minmax(0, 1fr) max-content;
+        gap: 12px;
+        padding: 20px;
+    }
+
+    .profile-avatar {
+        width: 64px;
+        height: 64px;
+    }
+
+    .profile-information h1 {
+        font-size: 20px;
+    }
+
+    .profile-contact-button {
+        padding: 10px 12px;
+        font-size: 11px;
+        gap: 7px;
+    }
+
+    .profile-contact-button svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .section-heading h2 {
+        font-size: 18px;
+    }
+
+    .announcement-card,
+    .review-card {
+        padding: 18px;
+    }
+
+}
+
+
+@media (max-width: 380px) {
+
+    .profile-header {
+        grid-template-columns: 48px minmax(0, 1fr) max-content;
+        gap: 8px;
+        padding: 14px;
+    }
+
+    .profile-avatar {
+        width: 48px;
+        height: 48px;
+    }
+
+    .profile-information h1 {
+        font-size: 18px;
+    }
+
+    .profile-contact-button {
+        padding: 8px 9px;
+        font-size: 10px;
+        gap: 5px;
+    }
+
+    .profile-contact-button svg {
+        width: 14px;
+        height: 14px;
+    }
+
+}

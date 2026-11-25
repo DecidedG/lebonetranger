@@ -1,0 +1,16 @@
+# Secrets: never commit these
+.env
+
+# Local environment and tools
+.venv/
+venv/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Local data and generated files
+db.sqlite3
+staticfiles/
+

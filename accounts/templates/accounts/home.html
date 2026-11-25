@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Accueil | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="home-container">
+
+    <section class="hero">
+        <span class="eyebrow">VOYAGEZ AUTREMENT</span>
+
+        <h1>
+            Votre prochain voyage
+            <span>commence ici.</span>
+        </h1>
+
+        <p class="hero-description">
+            Connectez-vous avec des voyageurs et trouvez
+            des solutions simples pour vos envois.
+        </p>
+    </section>
+
+    <section class="choice-section">
+
+        <h2>Que souhaitez-vous faire ?</h2>
+
+        <p class="section-description">
+            Choisissez l'option qui correspond à votre besoin.
+        </p>
+
+        <div class="choice-grid">
+
+            <article class="choice-card">
+                <div class="choice-icon">✈</div>
+
+                <h3>Je voyage</h3>
+
+                <p>
+                    Vous partez bientôt ?
+                    Publiez votre trajet et proposez de transporter
+                    des colis ou d'accompagner une personne âgée.
+                </p>
+
+                <a href="{% url 'travel' %}" class="action-button">
+                    Publier mon trajet
+                    <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <article class="choice-card">
+                <div class="choice-icon">📦</div>
+
+                <h3>Je cherche un voyageur</h3>
+
+                <p>
+                    Vous souhaitez envoyer un colis ?
+                    Publiez votre demande et trouvez un voyageur
+                    qui effectue le trajet souhaité.
+                </p>
+
+                <a href="{% url 'send' %}" class="action-button">
+                    Trouver un voyageur
+                    <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="browse-section">
+        <h2>Explorer les annonces</h2>
+
+        <p>
+            Consultez les trajets proposés et les demandes
+            d'envoi publiées par la communauté.
+        </p>
+
+        <div class="browse-links">
+
+            <a href="{% url 'offres' %}" class="secondary-button">
+                Voir les offres de voyage
+            </a>
+
+            <a href="{% url 'demandes' %}" class="secondary-button">
+                Voir les demandes d'envoi
+            </a>
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

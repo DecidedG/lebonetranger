@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% load static l10n airports %}
+
+{% block title %}Modifier mon offre | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+{% airport_picker_assets %}
+<link rel="stylesheet" href="{% static 'posts/edit_listing.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+
+<main class="edit-container">
+
+    <div class="edit-heading">
+        <span class="eyebrow">GESTION DE MON ANNONCE</span>
+
+        <h1>Modifier mon offre de voyage</h1>
+
+        <p>
+            Modifiez les informations de votre trajet.
+            Vos changements seront visibles après enregistrement.
+        </p>
+    </div>
+
+    <section class="edit-card">
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <!-- FORM ERRORS -->
+            {% if form.errors %}
+                <div class="edit-error-box" role="alert">
+
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <p>{{ field.label }} : {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                <!-- TRAVEL DATE -->
+                <div class="form-group">
+                    <label for="date">Date du voyage</label>
+
+                    <input
+                        type="text"
+                        id="date"
+                        name="date"
+                        class="date-picker"
+                        placeholder="JJ/MM/AAAA"
+                        value="{% if form.is_bound %}{{ form.date.value|default:'' }}{% else %}{{ offer.date|date:'Y-m-d' }}{% endif %}"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+
+                <!-- DEPARTURE TIME -->
+                <div class="form-group">
+                    <label for="departure">Heure de départ</label>
+
+                    <input
+                        type="text"
+                        id="departure"
+                        name="departure"
+                        class="time-picker"
+                        placeholder="HH:MM"
+                        value="{% if form.is_bound %}{{ form.departure.value|default:'' }}{% else %}{{ offer.departure|time:'H:i' }}{% endif %}"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+
+                <!-- DEPARTURE AIRPORT -->
+                <div class="form-group">
+                    <label for="airport">Aéroport de départ</label>
+
+                    <input
+                        type="text"
+                        id="airport"
+                        name="airport"
+                        data-airport-picker
+                        value="{% if form.is_bound %}{{ form.airport.value|default:'' }}{% else %}{{ offer.airport }}{% endif %}"
+                        required
+                    >
+                </div>
+
+
+                <!-- ARRIVAL AIRPORT -->
+                <div class="form-group">
+                    <label for="airport2">Aéroport d'arrivée</label>
+
+                    <input
+                        type="text"
+                        id="airport2"
+                        name="airport2"
+                        data-airport-picker
+                        value="{% if form.is_bound %}{{ form.airport2.value|default:'' }}{% else %}{{ offer.airport2 }}{% endif %}"
+                        required
+                    >
+                </div>
+
+
+                <!-- MAXIMUM WEIGHT -->
+                <div class="form-group">
+                    <label for="poids">Poids disponible (kg)</label>
+
+                    <input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        id="poids"
+                        name="poids"
+                        value="{% if form.is_bound %}{{ form.poids.value|default:'' }}{% else %}{{ offer.poids|unlocalize }}{% endif %}"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <!-- ELDERLY ACCOMPANIMENT -->
+            <label class="checkbox-group" for="elder">
+
+                <input
+                    type="checkbox"
+                    id="elder"
+                    name="elder"
+                    {% if form.elder.value %}checked{% endif %}
+                >
+
+                <span>
+                    Je propose également l'accompagnement
+                    d'une personne âgée.
+                </span>
+
+            </label>
+
+
+            <!-- CONDITIONAL FLIGHT NUMBER -->
+            <div
+                class="form-group"
+                id="flight-number-group"
+                {% if not form.elder.value %}style="display: none;"{% endif %}
+            >
+
+                <label for="flight_number">Numéro de vol *</label>
+
+                <input
+                    type="text"
+                    id="flight_number"
+                    name="flight_number"
+                    placeholder="Ex. : AF1234"
+                    maxlength="50"
+                    value="{% if form.is_bound %}{{ form.flight_number.value|default:'' }}{% else %}{{ offer.flight_number|default:'' }}{% endif %}"
+                    {% if form.elder.value %}required{% endif %}
+                >
+
+            </div>
+
+
+            <!-- FORM ACTIONS -->
+            <div class="form-actions">
+
+                <a href="{% url 'my_listings' %}" class="cancel-button">
+                    Annuler
+                </a>
+
+                <button type="submit" class="save-button">
+                    Enregistrer les modifications
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<!-- FLATPICKR -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ========================================
+    // DATE PICKER
+    // ========================================
+
+    const datePicker = flatpickr("#date", {
+
+        locale: "fr",
+
+        dateFormat: "Y-m-d",
+
+        altInput: true,
+        altFormat: "d/m/Y",
+        altInputClass: "date-picker-display",
+
+        minDate: "today",
+
+        disableMobile: true,
+        allowInput: false,
+
+        monthSelectorType: "static"
+
+    });
+
+    // Connect the label to the visible date input
+    if (datePicker.altInput) {
+
+        datePicker.altInput.id = "date-display";
+
+        document.querySelector('label[for="date"]')
+            .setAttribute("for", "date-display");
+
+    }
+
+
+    // ========================================
+    // TIME PICKER
+    // ========================================
+
+    flatpickr("#departure", {
+
+        enableTime: true,
+        noCalendar: true,
+
+        dateFormat: "H:i",
+        time_24hr: true,
+
+        minuteIncrement: 5,
+
+        disableMobile: true,
+        allowInput: false
+
+    });
+
+
+    // ========================================
+    // ELDERLY ACCOMPANIMENT
+    // ========================================
+
+    const elderCheckbox = document.getElementById("elder");
+
+    const flightGroup = document.getElementById("flight-number-group");
+
+    const flightInput = document.getElementById("flight_number");
+
+
+    function updateFlightField() {
+
+        const accompanimentSelected = elderCheckbox.checked;
+
+        flightGroup.style.display = accompanimentSelected ? "" : "none";
+
+        flightInput.required = accompanimentSelected;
+
+        if (!accompanimentSelected) {
+            flightInput.value = "";
+        }
+
+    }
+
+
+    elderCheckbox.addEventListener("change", updateFlightField);
+
+    updateFlightField();
+
+});
+</script>
+
+{% endblock %}

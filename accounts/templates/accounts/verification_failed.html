@@ -1,0 +1,35 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Échec de vérification</title>
+    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
+</head>
+<body>
+
+    <div class="login-page">
+        <div class="login-header">
+            <h1>LeBonEtranger</h1>
+        </div>
+
+        <div class="login">
+            <h2 class="form-heading">Lien invalide ou expiré</h2>
+
+            <p>Nous n'avons pas pu vérifier votre adresse email.</p>
+            <p>Le lien est peut-être invalide ou a expiré.</p>
+
+            <a href="{% url 'resend_verification' %}" class="submit-button">
+                Recevoir un nouveau lien
+            </a>
+
+            <p class="register-prompt">
+                <a href="{% url 'login' %}">Retour à la connexion</a>
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

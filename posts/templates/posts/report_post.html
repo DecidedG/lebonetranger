@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Signaler une annonce | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'posts/report_post.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="report-container">
+
+    <div class="report-heading">
+        <span class="eyebrow">SÉCURITÉ ET CONFIANCE</span>
+        <h1>Signaler une annonce</h1>
+        <p>
+            Aidez-nous à maintenir une communauté sûre et fiable.
+            Chaque signalement est examiné par notre équipe.
+        </p>
+    </div>
+
+    <section class="report-card">
+
+        <div class="reported-announcement">
+            <div class="report-icon">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M12 9v4"/>
+                    <path d="M12 17h.01"/>
+                    <path d="M10.3 3.9L1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+                </svg>
+            </div>
+
+            <div>
+                <span class="reported-label">Vous signalez l'annonce :</span>
+                <h2>{{ announcement_title }}</h2>
+            </div>
+        </div>
+
+        <form method="POST" class="report-form">
+            {% csrf_token %}
+
+            <div class="form-section">
+                <h3>Pourquoi souhaitez-vous signaler cette annonce ?</h3>
+
+                <p class="section-description">
+                    Sélectionnez la raison qui correspond le mieux à votre signalement.
+                </p>
+
+                <div class="reason-list">
+
+                    <label class="reason-option">
+                        <input type="radio"
+                               name="reason"
+                               value="fraud"
+                               {% if selected_reason == "fraud" %}checked{% endif %}
+                               required>
+                        <span class="custom-radio"></span>
+                        <span class="reason-text">
+                            <strong>Annonce frauduleuse ou arnaque</strong>
+                            <small>Suspicion d'escroquerie ou de tentative de fraude.</small>
+                        </span>
+                    </label>
+
+                    <label class="reason-option">
+                        <input type="radio"
+                               name="reason"
+                               value="false_information"
+                               {% if selected_reason == "false_information" %}checked{% endif %}>
+                        <span class="custom-radio"></span>
+                        <span class="reason-text">
+                            <strong>Informations fausses ou trompeuses</strong>
+                            <small>Informations incorrectes concernant l'annonce.</small>
+                        </span>
+                    </label>
+
+                    <label class="reason-option">
+                        <input type="radio"
+                               name="reason"
+                               value="inappropriate"
+                               {% if selected_reason == "inappropriate" %}checked{% endif %}>
+                        <span class="custom-radio"></span>
+                        <span class="reason-text">
+                            <strong>Contenu inapproprié</strong>
+                            <small>Contenu offensant, abusif ou inadapté.</small>
+                        </span>
+                    </label>
+
+                    <label class="reason-option">
+                        <input type="radio"
+                               name="reason"
+                               value="prohibited"
+                               {% if selected_reason == "prohibited" %}checked{% endif %}>
+                        <span class="custom-radio"></span>
+                        <span class="reason-text">
+                            <strong>Annonce interdite</strong>
+                            <small>Annonce qui ne respecte pas les règles de la plateforme.</small>
+                        </span>
+                    </label>
+
+                    <label class="reason-option">
+                        <input type="radio"
+                               name="reason"
+                               value="other"
+                               {% if selected_reason == "other" %}checked{% endif %}>
+                        <span class="custom-radio"></span>
+                        <span class="reason-text">
+                            <strong>Autre</strong>
+                            <small>Une autre raison qui n'est pas listée ci-dessus.</small>
+                        </span>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="form-section explanation-section">
+
+                <label for="description">
+                    <h3>Informations complémentaires</h3>
+                    <span class="optional-label">Facultatif</span>
+                </label>
+
+                <p class="section-description">
+                    Expliquez pourquoi vous signalez cette annonce (facultatif).
+                </p>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Décrivez les détails qui pourraient nous aider à examiner votre signalement..."
+                >{{ description|default:'' }}</textarea>
+
+                <span class="character-limit">
+                    1000 caractères maximum
+                </span>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a href="{% url listing_page %}" class="cancel-button">
+                    Annuler
+                </a>
+
+                <button type="submit" class="submit-report-button">
+                    Envoyer le signalement
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <p class="report-footer">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+            <path d="m9 12 2 2 4-4"/>
+        </svg>
+        Votre signalement restera confidentiel.
+    </p>
+
+</main>
+
+{% endblock %}

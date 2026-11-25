@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Évaluer un utilisateur | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'messaging/rate_user.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="rating-page">
+
+    <section class="rating-card">
+
+        <span class="rating-eyebrow">VOTRE AVIS COMPTE</span>
+
+        <h1>Évaluer cet utilisateur</h1>
+
+        <p class="rating-intro">
+            Partagez votre expérience avec
+            <strong>
+                {{ rated_user.get_full_name|default:rated_user.username }}
+            </strong>.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="rating-field">
+
+                <label class="rating-label">
+                    Votre note
+                </label>
+
+                <div class="rating-stars">
+
+                    {% for radio in form.score reversed %}
+                        <label class="star-option"
+                               title="{{ radio.choice_label }} sur 5">
+                            {{ radio.tag }}
+                            <span aria-hidden="true">★</span>
+                        </label>
+                    {% endfor %}
+
+                </div>
+
+                {% for error in form.score.errors %}
+                    <p class="rating-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <div class="rating-field">
+
+                <label for="{{ form.comment.id_for_label }}"
+                       class="rating-label">
+                    Votre commentaire (facultatif)
+                </label>
+
+                {{ form.comment }}
+
+                {% for error in form.comment.errors %}
+                    <p class="rating-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <p class="rating-notice">
+                Votre avis ne pourra pas être modifié après son envoi.
+            </p>
+
+            <div class="rating-actions">
+
+                <a href="{% url 'chat' conversation.id %}"
+                   class="rating-cancel">
+                    Annuler
+                </a>
+
+                <button type="submit" class="rating-submit">
+                    Envoyer mon avis
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+{% endblock %}

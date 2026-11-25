@@ -1,0 +1,528 @@
+{% extends "base.html" %}
+{% load static airports %}
+
+{% block title %}Demandes d'envoi | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+{% airport_picker_assets %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<link rel="stylesheet" href="{% static 'posts/demandes.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="page-container">
+
+    <section class="page-heading">
+        <span class="eyebrow">COLIS À TRANSPORTER</span>
+
+        <h1>Demandes d'envoi</h1>
+
+        <p>
+            Découvrez les demandes de personnes qui cherchent
+            un voyageur pour transporter leurs colis.
+        </p>
+
+        <a href="{% url 'send' %}" class="primary-button">
+            + Publier une demande
+        </a>
+    </section>
+
+
+    <!-- SEARCH FILTERS -->
+    <section class="listing-filters">
+
+        <form method="GET" class="listing-filter-form">
+
+            <div class="filter-field">
+                <label for="origin">Ville de départ</label>
+                <input
+                    type="text"
+                    id="origin"
+                    name="origin"
+                    data-airport-picker
+                    placeholder="Ville ou aéroport, ex. : Lyon"
+                    maxlength="100"
+                    value="{{ request.GET.origin|default:'' }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="destination">Destination</label>
+                <input
+                    type="text"
+                    id="destination"
+                    name="destination"
+                    data-airport-picker
+                    placeholder="Ville ou aéroport, ex. : Beyrouth"
+                    maxlength="100"
+                    value="{{ request.GET.destination|default:'' }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label for="date">Date limite</label>
+                <input
+                    type="text"
+                    id="date"
+                    name="date"
+                    class="date-filter"
+                    placeholder="JJ/MM/AAAA"
+                    autocomplete="off"
+                    value="{{ request.GET.date|default:'' }}"
+                >
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="primary-button">
+                    Rechercher
+                </button>
+
+                <a href="{% url 'demandes' %}" class="reset-filter">
+                    Réinitialiser
+                </a>
+            </div>
+
+            {% if form.errors %}
+                <div class="filter-errors" role="alert">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <p>{{ field.label }} : {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+        </form>
+
+    </section>
+
+
+    <!-- PACKAGE REQUESTS -->
+    <section class="requests-list">
+
+        {% for demande in demandes %}
+
+            <article class="listing-card">
+
+                <div class="card-top">
+                    <span class="listing-tag">Demande d'envoi</span>
+
+                    <span class="listing-date">
+                        Publié le {{ demande.created_at|date:"d/m/Y" }}
+                    </span>
+                </div>
+
+                <h2 class="route">
+                    {{ demande.depart }}
+                    <span class="route-arrow">→</span>
+                    {{ demande.destination }}
+                </h2>
+
+                <p class="description">
+                    {{ demande.description }}
+                </p>
+
+                <div class="listing-details">
+
+                    <div class="detail">
+                        <span class="detail-label">Poids du colis</span>
+                        <span class="detail-value">
+                            {{ demande.poids|floatformat:"-1" }} kg
+                        </span>
+                    </div>
+
+                    <div class="detail">
+                        <span class="detail-label">Date limite</span>
+                        <span class="detail-value">
+                            {{ demande.date|date:"d/m/Y" }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="poster">
+
+                        <div class="avatar">
+                            {{ demande.user.first_name|first|upper|default:demande.user.username|first|upper }}
+                        </div>
+
+                        <div class="poster-info">
+
+                            <span class="poster-label">Publié par</span>
+
+                            <div class="poster-name-rating">
+
+                                <a href="{% url 'public_profile' demande.user.id %}"
+                                   class="poster-name poster-profile-link">
+                                    {{ demande.user.get_full_name|default:demande.user.username }}
+                                </a>
+
+                                {% if demande.rating_count %}
+                                    <span class="poster-rating">
+                                        <span class="rating-star">★</span>
+                                        {{ demande.average_rating|floatformat:1 }}
+                                        <span class="rating-count">
+                                            ({{ demande.rating_count }} avis)
+                                        </span>
+                                    </span>
+                                {% else %}
+                                    <span class="poster-no-rating">
+                                        <span class="rating-star-empty">☆</span>
+                                        (0 avis)
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-actions">
+
+                        {% if demande.user == request.user %}
+
+                            <a href="{% url 'edit_request' demande.id %}"
+                               class="edit-button">
+                                Modifier
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'delete_request' demande.id %}"
+                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette demande ?');">
+                                {% csrf_token %}
+
+                                <button type="submit" class="delete-button">
+                                    Supprimer
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            <a href="{% url 'start_conversation' demande.user.id %}"
+                               class="contact-button">
+                                Contacter
+                            </a>
+
+                            <a href="{% url 'report_request' demande.id %}"
+                               class="delete-button">
+                                Signaler
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+
+                <h2>
+                    {% if request.GET.origin or request.GET.destination or request.GET.date %}
+                        Aucune demande correspondante
+                    {% else %}
+                        Aucune demande pour le moment
+                    {% endif %}
+                </h2>
+
+                <p>
+                    {% if request.GET.origin or request.GET.destination or request.GET.date %}
+                        Essayez de modifier vos critères de recherche.
+                    {% else %}
+                        Les nouvelles demandes apparaîtront ici.
+                        Vous pouvez être le premier à en publier une.
+                    {% endif %}
+                </p>
+
+                <a href="{% if request.GET.origin or request.GET.destination or request.GET.date %}{% url 'demandes' %}{% else %}{% url 'send' %}{% endif %}"
+                   class="primary-button">
+                    {% if request.GET.origin or request.GET.destination or request.GET.date %}
+                        Voir toutes les demandes
+                    {% else %}
+                        Publier une demande
+                    {% endif %}
+                </a>
+            </div>
+
+        {% endfor %}
+
+
+        <!-- Pagination -->
+        {% if demandes.has_other_pages %}
+
+            <nav class="listing-pagination" aria-label="Pages des demandes d'envoi">
+
+                {% if demandes.has_previous %}
+                    <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ demandes.previous_page_number }}"
+                       rel="prev">
+                        ← Précédent
+                    </a>
+                {% else %}
+                    <span class="pagination-disabled" aria-hidden="true">← Précédent</span>
+                {% endif %}
+
+                <span class="pagination-status" aria-current="page">
+                    Page {{ demandes.number }} sur {{ demandes.paginator.num_pages }}
+                </span>
+
+                {% if demandes.has_next %}
+                    <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ demandes.next_page_number }}"
+                       rel="next">
+                        Suivant →
+                    </a>
+                {% else %}
+                    <span class="pagination-disabled" aria-hidden="true">Suivant →</span>
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ELDERLY ASSISTANCE REQUESTS -->
+    <section class="elderly-requests-section">
+
+        <div class="elderly-section-heading">
+            <span class="eyebrow">ACCOMPAGNEMENT</span>
+
+            <h2>Demandes d'accompagnement</h2>
+
+            <p>
+                Découvrez les demandes de personnes recherchant
+                quelqu'un pour accompagner un proche pendant son voyage.
+            </p>
+        </div>
+
+        <div class="requests-list">
+
+            {% for elderly_request in elderly_requests %}
+
+                <article class="listing-card">
+
+                    <div class="card-top">
+
+                        <span class="listing-tag">
+                            Accompagnement
+                        </span>
+
+                        <span class="listing-date">
+                            Publié le {{ elderly_request.created_at|date:"d/m/Y" }}
+                        </span>
+
+                    </div>
+
+                    <h2 class="route">
+                        {{ elderly_request.airport }}
+                    </h2>
+
+                    <div class="listing-details">
+
+                        <div class="detail">
+                            <span class="detail-label">Date du vol</span>
+                            <span class="detail-value">
+                                {{ elderly_request.flight_date|date:"d/m/Y" }}
+                            </span>
+                        </div>
+
+                        <div class="detail">
+                            <span class="detail-label">Heure de départ</span>
+                            <span class="detail-value">
+                                {{ elderly_request.heure|time:"H:i" }}
+                            </span>
+                        </div>
+
+                        <div class="detail">
+                            <span class="detail-label">Numéro du vol</span>
+                            <span class="detail-value">
+                                {{ elderly_request.flight_number }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    {% if elderly_request.details %}
+
+                        <div class="request-details">
+
+                            <strong>Détails à ajouter</strong>
+
+                            <p>
+                                {{ elderly_request.details|linebreaksbr }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="card-footer">
+
+                        <div class="poster">
+
+                            <div class="avatar">
+                                {{ elderly_request.user.first_name|first|upper|default:elderly_request.user.username|first|upper }}
+                            </div>
+
+                            <div class="poster-info">
+
+                                <span class="poster-label">Publié par</span>
+
+                                <div class="poster-name-rating">
+
+                                    <a href="{% url 'public_profile' elderly_request.user.id %}"
+                                       class="poster-name poster-profile-link">
+                                        {{ elderly_request.user.get_full_name|default:elderly_request.user.username }}
+                                    </a>
+
+                                    {% if elderly_request.rating_count %}
+                                        <span class="poster-rating">
+                                            <span class="rating-star">★</span>
+                                            {{ elderly_request.average_rating|floatformat:1 }}
+                                            <span class="rating-count">
+                                                ({{ elderly_request.rating_count }} avis)
+                                            </span>
+                                        </span>
+                                    {% else %}
+                                        <span class="poster-no-rating">
+                                            <span class="rating-star-empty">☆</span>
+                                            (0 avis)
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="card-actions">
+
+                            {% if elderly_request.user == request.user %}
+
+                                <a href="{% url 'edit_elderly_request' elderly_request.id %}"
+                                   class="edit-button">
+                                    Modifier
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_elderly_request' elderly_request.id %}"
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette demande ?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="delete-button">
+                                        Supprimer
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <a href="{% url 'start_conversation' elderly_request.user.id %}"
+                                   class="contact-button">
+                                    Contacter
+                                </a>
+
+                                <a href="{% url 'report_elderly_request' elderly_request.id %}"
+                                   class="delete-button">
+                                    Signaler
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">🧳</div>
+
+                    <h2>
+                        Aucune demande d'accompagnement pour le moment
+                    </h2>
+
+                    <p>
+                        Les nouvelles demandes apparaîtront ici.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        <!-- Pagination -->
+        {% if elderly_requests.has_other_pages %}
+
+            <nav class="listing-pagination" aria-label="Pages des demandes d'accompagnement">
+
+                {% if elderly_requests.has_previous %}
+                    <a href="?{% if elderly_querystring %}{{ elderly_querystring }}&{% endif %}epage={{ elderly_requests.previous_page_number }}"
+                       rel="prev">
+                        ← Précédent
+                    </a>
+                {% else %}
+                    <span class="pagination-disabled" aria-hidden="true">← Précédent</span>
+                {% endif %}
+
+                <span class="pagination-status" aria-current="page">
+                    Page {{ elderly_requests.number }} sur {{ elderly_requests.paginator.num_pages }}
+                </span>
+
+                {% if elderly_requests.has_next %}
+                    <a href="?{% if elderly_querystring %}{{ elderly_querystring }}&{% endif %}epage={{ elderly_requests.next_page_number }}"
+                       rel="next">
+                        Suivant →
+                    </a>
+                {% else %}
+                    <span class="pagination-disabled" aria-hidden="true">Suivant →</span>
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- FLATPICKR DATE PICKER -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (typeof flatpickr === "undefined") {
+        return;
+    }
+
+    flatpickr("#date", {
+        locale: "fr",
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "d/m/Y",
+        altInputClass: "filter-date-display",
+        minDate: "today",
+        disableMobile: true,
+        allowInput: false,
+        monthSelectorType: "static"
+    });
+
+});
+</script>
+
+{% endblock %}

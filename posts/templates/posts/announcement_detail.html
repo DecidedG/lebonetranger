@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ announcement_label }} | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'posts/announcement_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="announcement-detail-container">
+
+    <a class="detail-back-link"
+       href="{% url 'public_profile' announcement.user.id %}">
+        ← Retour au profil de {{ announcement.user.username }}
+    </a>
+
+    <section class="announcement-detail-card">
+
+        <span class="announcement-detail-category">
+            {{ announcement_label }}
+        </span>
+
+        {% if announcement_type == "travel" %}
+
+            <h1>{{ announcement.airport }} → {{ announcement.airport2 }}</h1>
+
+            <div class="detail-information">
+                <p><strong>Date :</strong> {{ announcement.date|date:"d/m/Y" }}</p>
+                <p><strong>Heure de départ :</strong> {{ announcement.departure|time:"H:i" }}</p>
+                <p><strong>Poids disponible :</strong> {{ announcement.poids|floatformat:"-2" }} kg</p>
+
+                {% if announcement.elder %}
+                    <p>Accompagnement de personne âgée possible.</p>
+                {% endif %}
+            </div>
+
+        {% elif announcement_type == "package" %}
+
+            <h1>{{ announcement.depart }} → {{ announcement.destination }}</h1>
+
+            <div class="detail-information">
+                <p><strong>Date :</strong> {{ announcement.date|date:"d/m/Y" }}</p>
+                <p><strong>Poids :</strong> {{ announcement.poids|floatformat:"-2" }} kg</p>
+                <p><strong>Description :</strong></p>
+                <p>{{ announcement.description }}</p>
+            </div>
+
+        {% elif announcement_type == "elderly" %}
+
+            <h1>{{ announcement.airport }}</h1>
+
+            <div class="detail-information">
+                <p><strong>Date du vol :</strong> {{ announcement.flight_date|date:"d/m/Y" }}</p>
+                <p><strong>Heure :</strong> {{ announcement.heure|time:"H:i" }}</p>
+                <p><strong>Numéro de vol :</strong> {{ announcement.flight_number }}</p>
+
+                {% if announcement.details %}
+                    <p><strong>Détails :</strong></p>
+                    <p>{{ announcement.details|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+        <div class="announcement-author">
+            Publié par
+            <a href="{% url 'public_profile' announcement.user.id %}">
+                {{ announcement.user.username }}
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

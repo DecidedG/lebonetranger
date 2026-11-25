@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% load static airports %}
+
+{% block title %}Publier une demande | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+{% airport_picker_assets %}
+<link rel="stylesheet" href="{% static 'posts/send.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block content %}
+
+<main class="page-container">
+
+    <section class="page-heading">
+        <span class="eyebrow">VOTRE DEMANDE, EN QUELQUES ÉTAPES</span>
+        <h1>Que souhaitez-vous organiser ?</h1>
+        <p>
+            Envoyez un colis grâce à un voyageur ou trouvez quelqu'un pour accompagner votre proche.
+        </p>
+    </section>
+
+    <div class="forms-grid">
+
+        <!-- ENVOYER UN COLIS -->
+        <section class="request-card">
+
+            <div class="card-heading">
+                <div class="card-icon" aria-hidden="true">📦</div>
+
+                <div>
+                    <h2>Envoyer un colis</h2>
+                    <p>Confiez votre article à un voyageur qui effectue le même trajet.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="request-form" novalidate>
+                {% csrf_token %}
+
+                <input type="hidden" name="request_type" value="package">
+
+                {% if form.errors %}
+                    <div class="form-error" role="alert">
+
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <p>{{ field.label }} : {{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="description">Nom de l'article</label>
+                    <input
+                        type="text"
+                        id="description"
+                        name="description"
+                        placeholder="Ex. : Documents, vêtements..."
+                        maxlength="200"
+                        value="{{ form.description.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="poids">Poids de l'article (kg)</label>
+
+                    <div class="input-with-unit">
+                        <input
+                            type="number"
+                            id="poids"
+                            name="poids"
+                            placeholder="Ex. : 2.5"
+                            step="0.1"
+                            min="0.1"
+                            value="{{ form.poids.value|default:'' }}"
+                            required
+                        >
+                        <span>kg</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="depart">Aéroport de départ</label>
+                    <input
+                        type="text"
+                        id="depart"
+                        name="depart"
+                        data-airport-picker
+                        placeholder="Ville ou aéroport, ex. : Lyon"
+                        value="{{ form.depart.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">Aéroport d'arrivée</label>
+                    <input
+                        type="text"
+                        id="destination"
+                        name="destination"
+                        data-airport-picker
+                        placeholder="Ville ou aéroport, ex. : Beyrouth"
+                        value="{{ form.destination.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date limite d'envoi</label>
+                    <input
+                        type="text"
+                        id="date"
+                        name="date"
+                        class="date-picker"
+                        placeholder="JJ/MM/AAAA"
+                        value="{{ form.date.value|default:'' }}"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Publier ma demande
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- ACCOMPAGNER UN PROCHE -->
+        <section class="request-card elderly-card">
+
+            <div class="card-heading">
+                <div class="card-icon" aria-hidden="true">🧳</div>
+
+                <div>
+                    <h2>Faire accompagner un proche</h2>
+                    <p>Vous cherchez un voyageur qui pourra accompagner votre proche pendant son voyage ?</p>
+                </div>
+            </div>
+
+            <form method="POST" class="request-form" novalidate>
+                {% csrf_token %}
+
+                <input type="hidden" name="request_type" value="elderly">
+
+                {% if elderly_form.errors %}
+                    <div class="form-error" role="alert">
+
+                        {% for field in elderly_form %}
+                            {% for error in field.errors %}
+                                <p>{{ field.label }} : {{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+
+                        {% for error in elderly_form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="flight_date">Date du vol</label>
+                    <input
+                        type="text"
+                        id="flight_date"
+                        name="flight_date"
+                        class="date-picker"
+                        placeholder="JJ/MM/AAAA"
+                        value="{{ elderly_form.flight_date.value|default:'' }}"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="heure">Heure de départ du vol</label>
+                    <input
+                        type="text"
+                        id="heure"
+                        name="heure"
+                        class="time-picker"
+                        placeholder="HH:MM"
+                        value="{{ elderly_form.heure.value|default:'' }}"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="airport">Aéroport de départ</label>
+                    <input
+                        type="text"
+                        id="airport"
+                        name="airport"
+                        data-airport-picker
+                        placeholder="Ville ou aéroport, ex. : Paris"
+                        value="{{ elderly_form.airport.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="flight_number">Numéro du vol</label>
+                    <input
+                        type="text"
+                        id="flight_number"
+                        name="flight_number"
+                        placeholder="Ex. : AF123"
+                        value="{{ elderly_form.flight_number.value|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="id_details">Détails à ajouter</label>
+
+                    <textarea
+                        id="id_details"
+                        name="details"
+                        rows="5"
+                        maxlength="1500"
+                        placeholder="Précisez le type d'accompagnement souhaité : aide à l'enregistrement, au dépôt des bagages, au contrôle de sécurité ou pendant le trajet jusqu'à l'arrivée. Vous pouvez également mentionner les besoins pratiques que l'accompagnateur devrait connaître."
+                    >{{ elderly_form.details.value|default:'' }}</textarea>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Publier ma demande
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <div class="alternative">
+        <span class="separator">OU</span>
+
+        <p>Vous êtes voyageur et souhaitez consulter les demandes existantes ?</p>
+
+        <a href="{% url 'offres' %}" class="secondary-button">
+            Consulter les offres de voyage
+        </a>
+    </div>
+
+</main>
+
+
+<!-- FLATPICKR -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ========================================
+    // DATE PICKERS
+    // ========================================
+
+    document.querySelectorAll(".date-picker").forEach(function (input) {
+
+        const picker = flatpickr(input, {
+            locale: "fr",
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "d/m/Y",
+            altInputClass: "date-picker-display",
+            minDate: "today",
+            disableMobile: true,
+            allowInput: false,
+            monthSelectorType: "static"
+        });
+
+        // Keep the label connected to the visible input
+        if (picker.altInput) {
+
+            picker.altInput.id = input.id + "-display";
+
+            const label = document.querySelector(
+                'label[for="' + input.id + '"]'
+            );
+
+            if (label) {
+                label.setAttribute("for", picker.altInput.id);
+            }
+        }
+
+    });
+
+
+    // ========================================
+    // TIME PICKER
+    // ========================================
+
+    flatpickr("#heure", {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
+        minuteIncrement: 5,
+        disableMobile: true,
+        allowInput: false
+    });
+
+});
+</script>
+
+{% endblock %}

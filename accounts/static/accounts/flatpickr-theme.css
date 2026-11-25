@@ -1,0 +1,215 @@
+/* ========================================
+   LEBONETRANGER - SHARED FLATPICKR THEME
+======================================== */
+
+/* Main calendar */
+
+.flatpickr-calendar {
+    background: #ffffff !important;
+    border: 1px solid #d5dfed !important;
+    border-radius: 14px !important;
+    box-shadow: 0 12px 30px rgba(41, 47, 79, 0.16) !important;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    overflow: hidden !important;
+}
+
+.flatpickr-calendar.open {
+    z-index: 1000;
+}
+
+/* ========================================
+   MONTH HEADER
+======================================== */
+
+.flatpickr-months,
+.flatpickr-months .flatpickr-month {
+    height: 43px !important;
+    background: #292f4f !important;
+    color: #ffffff !important;
+    fill: #ffffff !important;
+}
+
+.flatpickr-current-month {
+    padding-top: 9px !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+/* Month name */
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+    background: #292f4f !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+/* Year */
+
+.flatpickr-current-month input.cur-year {
+    background: transparent !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+/* Month navigation arrows */
+
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+}
+
+.flatpickr-months .flatpickr-prev-month:hover,
+.flatpickr-months .flatpickr-next-month:hover {
+    color: #7ba4db !important;
+}
+
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+    fill: #7ba4db !important;
+}
+
+/* ========================================
+   WEEKDAY HEADER
+======================================== */
+
+.flatpickr-weekdays {
+    height: 32px !important;
+    background: #f3f6fb !important;
+}
+
+span.flatpickr-weekday {
+    background: #f3f6fb !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+
+/* ========================================
+   CALENDAR DAYS
+======================================== */
+
+.flatpickr-day {
+    border-radius: 9px !important;
+    color: #29334a !important;
+    font-size: 12px !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+/* Hover */
+
+.flatpickr-day:hover {
+    background: #eaf1fb !important;
+    border-color: #eaf1fb !important;
+    color: #292f4f !important;
+}
+
+/* Today */
+
+.flatpickr-day.today {
+    border-color: #7ba4db !important;
+}
+
+.flatpickr-day.today:hover {
+    background: #7ba4db !important;
+    border-color: #7ba4db !important;
+    color: #ffffff !important;
+}
+
+/* Selected date */
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover,
+.flatpickr-day.selected:focus {
+    background: #292f4f !important;
+    border-color: #292f4f !important;
+    color: #ffffff !important;
+}
+
+/* Disabled dates */
+
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #c3ccda !important;
+    cursor: not-allowed !important;
+}
+
+/* Previous and next month dates */
+
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay {
+    color: #b7c2d2 !important;
+}
+
+/* ========================================
+   TIME PICKER
+======================================== */
+
+.flatpickr-calendar.noCalendar {
+    width: 180px !important;
+    border-radius: 12px !important;
+}
+
+.flatpickr-calendar.noCalendar .flatpickr-time {
+    height: 52px !important;
+    max-height: 52px !important;
+    border-top: none !important;
+}
+
+.flatpickr-time input {
+    height: 50px !important;
+    color: #292f4f !important;
+    font-family: inherit !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
+.flatpickr-time input:hover,
+.flatpickr-time input:focus {
+    background: #eaf1fb !important;
+}
+
+.flatpickr-time .flatpickr-time-separator {
+    color: #292f4f !important;
+    font-weight: 700 !important;
+}
+
+.flatpickr-time .numInputWrapper span {
+    border-color: #d5dfed !important;
+}
+
+.flatpickr-time .numInputWrapper span:hover {
+    background: #eaf1fb !important;
+}
+
+.flatpickr-time .numInputWrapper span.arrowUp:after {
+    border-bottom-color: #292f4f !important;
+}
+
+.flatpickr-time .numInputWrapper span.arrowDown:after {
+    border-top-color: #292f4f !important;
+}
+
+/* ========================================
+   CALENDAR ANIMATION
+======================================== */
+
+.flatpickr-calendar {
+    animation: lebonetrangerCalendarIn 0.15s ease;
+}
+
+@keyframes lebonetrangerCalendarIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mes annonces | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'posts/my_listings.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="my-listings-container">
+
+    <h1>Mes annonces</h1>
+
+    <p class="page-description">
+        Retrouvez et gérez toutes vos annonces.
+    </p>
+
+    <!-- MES OFFRES -->
+    <section class="listings-section">
+
+        <h2>Mes offres</h2>
+
+        {% for offer in travel_offers %}
+
+            <div class="listing-card">
+
+                <div class="listing-info">
+
+                    <h3>
+                        {{ offer.airport }} → {{ offer.airport2 }}
+                        {% if offer.date < today %}<span class="expired-badge">Expirée</span>{% endif %}
+                    </h3>
+
+                    <p>
+                        <strong>Date :</strong>
+                        {{ offer.date|date:"d/m/Y" }}
+                    </p>
+
+                    <p>
+                        <strong>Heure de départ :</strong>
+                        {{ offer.departure|time:"H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Poids disponible :</strong>
+                        {{ offer.poids|floatformat:"-1" }} kg
+                    </p>
+
+                    {% if offer.elder %}
+                        <p>
+                            Accompagnement d'une personne âgée proposé
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <div class="listing-actions">
+
+                    <a href="{% url 'edit_offer' offer.id %}"
+                       class="edit-button">
+                        Modifier
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_offer' offer.id %}"
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette offre ?');">
+                        {% csrf_token %}
+
+                        <button type="submit" class="delete-button">
+                            Supprimer
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                Vous n'avez publié aucune offre.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- MES DEMANDES -->
+    <section class="listings-section">
+
+        <h2>Mes demandes</h2>
+
+        {% for package in package_requests %}
+
+            <div class="listing-card">
+
+                <div class="listing-info">
+
+                    <h3>
+                        {{ package.depart }} → {{ package.destination }}
+                        {% if package.date < today %}<span class="expired-badge">Expirée</span>{% endif %}
+                    </h3>
+
+                    <p>
+                        <strong>Description :</strong>
+                        {{ package.description }}
+                    </p>
+
+                    <p>
+                        <strong>Poids :</strong>
+                        {{ package.poids|floatformat:"-1" }} kg
+                    </p>
+
+                    <p>
+                        <strong>Date :</strong>
+                        {{ package.date|date:"d/m/Y" }}
+                    </p>
+
+                </div>
+
+                <div class="listing-actions">
+
+                    <a href="{% url 'edit_request' package.id %}"
+                       class="edit-button">
+                        Modifier
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_request' package.id %}"
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette demande ?');">
+                        {% csrf_token %}
+
+                        <button type="submit" class="delete-button">
+                            Supprimer
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                Vous n'avez publié aucune demande.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- MES DEMANDES D'ACCOMPAGNEMENT -->
+    <section class="listings-section">
+
+        <h2>Mes demandes d'accompagnement</h2>
+
+        {% for elderly in elderly_requests %}
+
+            <div class="listing-card">
+
+                <div class="listing-info">
+
+                    <h3>
+                        Départ de {{ elderly.airport }}
+                        {% if elderly.flight_date < today %}<span class="expired-badge">Expirée</span>{% endif %}
+                    </h3>
+
+                    <p>
+                        <strong>Date du vol :</strong>
+                        {{ elderly.flight_date|date:"d/m/Y" }}
+                    </p>
+
+                    <p>
+                        <strong>Heure :</strong>
+                        {{ elderly.heure|time:"H:i" }}
+                    </p>
+
+                    <p>
+                        <strong>Vol :</strong>
+                        {{ elderly.flight_number }}
+                    </p>
+
+                </div>
+
+                <div class="listing-actions">
+
+                    <a href="{% url 'edit_elderly_request' elderly.id %}"
+                       class="edit-button">
+                        Modifier
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_elderly_request' elderly.id %}"
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette demande ?');">
+                        {% csrf_token %}
+
+                        <button type="submit" class="delete-button">
+                            Supprimer
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                Vous n'avez publié aucune demande d'accompagnement.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+{% endblock %}

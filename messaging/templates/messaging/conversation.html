@@ -1,0 +1,175 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Conversation | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'messaging/conversation.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="chat-container">
+
+    <section class="chat-card">
+
+        <div class="chat-header">
+
+            <a href="{% url 'inbox' %}"
+               class="back-button"
+               title="Retour aux messages">
+                ‹
+            </a>
+
+            <a href="{% url 'public_profile' other_user.id %}"
+               class="chat-profile-avatar">
+                <div class="avatar">
+                    {{ other_user.username|first|upper }}
+                </div>
+            </a>
+
+            <div class="contact-info">
+                <h1>
+                    <a href="{% url 'public_profile' other_user.id %}"
+                       class="chat-profile-name">
+                        {{ other_user.get_full_name|default:other_user.username }}
+                    </a>
+                </h1>
+                <p>Conversation privée</p>
+            </div>
+
+            {% if has_rated_other_user %}
+
+                <span class="rating-submitted">
+                    ★ Avis envoyé
+                </span>
+
+            {% elif can_rate %}
+
+                <a href="{% url 'rate_user' conversation.id %}"
+                   class="rate-user-button">
+                    Évaluer
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'report_user' other_user.id %}"
+               class="report-user-button"
+               title="Signaler cet utilisateur">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="16" height="16"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                        <path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+
+                    </svg>
+
+                Signaler
+            </a>
+
+        </div>
+
+        <div class="messages-area">
+
+            <div class="conversation-intro">
+                <span class="intro-icon">✉</span>
+                <p>Début de votre conversation</p>
+            </div>
+
+            {% for message in chat_messages %}
+
+                {% if message.sender == request.user %}
+
+                    <div class="message-row sent">
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                {{ message.content|linebreaksbr }}
+                            </div>
+                            <span class="message-time">
+                                {{ message.created_at|date:"d/m/Y à H:i" }}
+                            </span>
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    <div class="message-row received">
+                        <div class="message-avatar">
+                            {{ message.sender.username|first|upper }}
+                        </div>
+
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                {{ message.content|linebreaksbr }}
+                            </div>
+                            <span class="message-time">
+                                {{ message.created_at|date:"d/m/Y à H:i" }}
+                            </span>
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            {% empty %}
+
+                <div class="empty-chat">
+                    <p>Aucun message pour le moment.</p>
+                    <span>Envoyez le premier message pour commencer la conversation !</span>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if other_user.is_active %}
+        <form method="POST"
+              class="message-form"
+              {% if not conversation %}action="{% url 'start_conversation' other_user.id %}"{% endif %}>
+            {% csrf_token %}
+
+            <input
+                type="text"
+                name="content"
+                placeholder="Écrivez votre message..."
+                aria-label="Votre message"
+                autocomplete="off"
+                maxlength="{{ message_max_length }}"
+                required
+                {% if not conversation %}autofocus{% endif %}
+            >
+
+            <button type="submit" class="send-button" aria-label="Envoyer le message">
+                <span>Envoyer</span>
+                <span class="send-icon">➤</span>
+            </button>
+        </form>
+        {% else %}
+        <p class="chat-closed">Ce membre n'est plus actif sur LeBonEtranger.</p>
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Open the conversation on the most recent messages.
+    document.addEventListener("DOMContentLoaded", function () {
+        const area = document.querySelector(".messages-area");
+        if (area) {
+            area.scrollTop = area.scrollHeight;
+        }
+    });
+</script>
+{% endblock %}

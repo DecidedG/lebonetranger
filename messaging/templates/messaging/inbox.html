@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Messages | LeBonEtranger{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'messaging/inbox.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="page-container">
+
+    <section class="page-heading">
+        <span class="eyebrow">VOTRE ESPACE PERSONNEL</span>
+        <h1>Mes messages</h1>
+        <p>
+            Retrouvez toutes vos conversations avec les autres membres de LeBonEtranger.
+        </p>
+    </section>
+
+    <section class="inbox-card">
+
+        <div class="inbox-header">
+            <div>
+                <h2>Boîte de réception</h2>
+                <p>Vos conversations</p>
+            </div>
+
+            <span class="conversation-count">
+                {{ conversations|length }} conversation{{ conversations|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="conversation-list">
+
+            {% for conversation in conversations %}
+
+                <div class="conversation-item{% if conversation.is_unread %} is-unread{% endif %}">
+
+                    <div class="conversation-link">
+
+                        <a href="{% url 'public_profile' conversation.other_user.id %}"
+                           class="avatar conversation-profile-link">
+                            {{ conversation.other_user.username|first|upper }}
+                        </a>
+
+                        <div class="conversation-info">
+
+                            <div class="conversation-top">
+
+                                <div class="conversation-name-rating">
+
+                                    <a href="{% url 'public_profile' conversation.other_user.id %}"
+                                       class="conversation-profile-name">
+                                        {{ conversation.other_user.get_full_name|default:conversation.other_user.username }}
+                                    </a>
+                                    {% if conversation.is_unread %}
+                                        <span class="unread-dot" title="Nouveau message"></span>
+                                        <span class="visually-hidden">Nouveau message</span>
+                                    {% endif %}
+
+                                    {% if conversation.rating_count %}
+                                        <span class="inbox-user-rating">
+                                            <span class="rating-star">★</span>
+                                            {{ conversation.average_rating|floatformat:1 }}
+                                            <span class="rating-count">
+                                                ({{ conversation.rating_count }} avis)
+                                            </span>
+                                        </span>
+                                    {% else %}
+                                        <span class="inbox-no-rating">
+                                            <span class="rating-star-empty">☆</span>
+                                            (0 avis)
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                                {% if conversation.last_message_at %}
+                                    <a href="{% url 'chat' conversation.id %}"
+                                       class="message-date">
+                                        {{ conversation.last_message_at|date:"d/m H:i" }}
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                            <a href="{% url 'chat' conversation.id %}"
+                               class="last-message-link">
+
+                                <p class="last-message">
+                                    {% if conversation.last_message_at %}
+                                        {% if conversation.last_message_sender_id == request.user.id %}
+                                            <span class="you-label">Vous :</span>
+                                        {% endif %}
+                                        {{ conversation.last_message_content|truncatechars:65 }}
+                                    {% else %}
+                                        Aucun message pour le moment.
+                                    {% endif %}
+                                </p>
+
+                            </a>
+
+                        </div>
+
+                        <a href="{% url 'chat' conversation.id %}"
+                           class="conversation-arrow">
+                            <span>›</span>
+                        </a>
+
+                    </div>
+
+                    <form method="POST"
+                          action="{% url 'delete_conversation' conversation.id %}"
+                          class="delete-conversation-form"
+                          onsubmit="return confirm('Retirer cette conversation de votre boîte de réception ?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="delete-conversation-button"
+                                title="Supprimer la conversation"
+                                aria-label="Supprimer la conversation">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="20"
+                                 height="20"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <polyline points="3 6 5 6 21 6"/>
+                                <path d="M19 6l-1 14H6L5 6"/>
+                                <path d="M10 11v6"/>
+                                <path d="M14 11v6"/>
+                                <path d="M9 6V4h6v2"/>
+
+                            </svg>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <span>✉</span>
+                    </div>
+
+                    <h3>Aucune conversation pour le moment</h3>
+
+                    <p>
+                        Lorsque vous contacterez un voyageur ou qu'un membre vous écrira,
+                        vos conversations apparaîtront ici.
+                    </p>
+
+                    <a href="{% url 'offres' %}" class="primary-button">
+                        Découvrir les offres
+                    </a>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

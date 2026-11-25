@@ -1,0 +1,25 @@
+from django.urls import path
+from django.views.generic import RedirectView
+
+from . import views
+
+urlpatterns = [
+    path("", RedirectView.as_view(pattern_name="home", permanent=False), name="root"),
+    path("travel/", views.travel, name="travel"),
+    path("send/", views.send, name="send"),
+    path("offres/", views.offres, name="offres"),
+    path("demandes/", views.demandes, name="demandes"),
+
+    path("offres/edit/<int:offer_id>/", views.edit_offer, name="edit_offer"),
+    path("offres/delete/<int:offer_id>/", views.delete_offer, name="delete_offer"),
+    path("demandes/edit/<int:request_id>/", views.edit_request, name="edit_request"),
+    path("demandes/delete/<int:request_id>/", views.delete_request, name="delete_request"),
+    path("mes-annonces/", views.my_listings, name="my_listings"),
+    path("offres/<int:post_id>/signaler/",views.report_post,{"post_type": "offer"},name="report_offer"),
+    path("demandes/<int:post_id>/signaler/",views.report_post,{"post_type": "request"},name="report_request"),
+    path("elderly/<int:post_id>/signaler/",views.report_post,{"post_type": "elderly"},name="report_elderly_request"),
+    path("elderly/<int:request_id>/edit/",views.edit_elderly_request,name="edit_elderly_request"),
+    path("elderly/<int:request_id>/delete/",views.delete_elderly_request,name="delete_elderly_request"),
+    path("annonces/<str:post_type>/<int:post_id>/",views.announcement_detail,name="announcement_detail"),
+
+]
