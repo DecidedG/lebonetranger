@@ -10,6 +10,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -88,6 +89,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serves the files gathered by collectstatic (CSS, JS) in production.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     # Picks French or English from the FR/EN switch (cookie), then the browser.
     'django.middleware.locale.LocaleMiddleware',
@@ -184,6 +187,16 @@ USE_TZ = True
 STATIC_URL = 'static/'
 # Where `python manage.py collectstatic` gathers files for the production web server.
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Compressed files with a fingerprint in the name (site.3f9a1c.css), so
+# browsers can cache them for a long time and still get each new version.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+# Tests run without collectstatic, so they use the plain file names.
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 
 LOGIN_URL = "/login/"
 LOGOUT_REDIRECT_URL = "/login/"

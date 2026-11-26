@@ -1,2 +1,7 @@
 Django==6.0.7
 python-dotenv==1.2.4
+# Serves the CSS/JS files when DEBUG is False.
+whitenoise==6.12.0
+# Production web server. It only runs on Linux/macOS (where the site is hosted),
+# so Windows skips it and you keep using runserver locally.
+gunicorn==27.0.1; sys_platform != "win32"
