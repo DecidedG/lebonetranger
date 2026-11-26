@@ -63,15 +63,9 @@ if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
         "get_random_secret_key; print(get_random_secret_key())\""
     )
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", [
-    "localhost",
-    "127.0.0.1",
-    "coffee-spearhead-ruse.ngrok-free.dev",
-])
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [
-    "https://coffee-spearhead-ruse.ngrok-free.dev",
-])
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [])
 
 # Application definition
 
@@ -215,8 +209,18 @@ EMAIL_TIMEOUT = 15
 EMAIL_HOST_USER = env_str("BREVO_SMTP_LOGIN")
 EMAIL_HOST_PASSWORD = env_str("BREVO_SMTP_KEY")
 
-# Use an address on your own domain, verified in Brevo, before launch.
-DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", "adamtrad2005@gmail.com")
+# An address on your own domain, verified as a sender in Brevo.
+DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", "LeBonEtranger <no-reply@lebonetranger.com>")
+
+
+# Legal pages (mentions légales, conditions, confidentialité)
+# Address shown for questions, privacy requests and illegal-content reports.
+SITE_CONTACT_EMAIL = env_str("SITE_CONTACT_EMAIL", "contact@lebonetranger.com")
+# Publisher's name. Leave empty if you publish as a private individual: the
+# page then says your details were given to the host (allowed by French law).
+LEGAL_PUBLISHER = env_str("LEGAL_PUBLISHER", "")
+# Host's name, address and phone, as the host company gives them.
+LEGAL_HOST = env_str("LEGAL_HOST", "")
 
 
 # Production security

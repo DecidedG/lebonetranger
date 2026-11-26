@@ -1,0 +1,35 @@
+{% extends "accounts/legal/_layout.html" %}
+
+{% block legal_title %}Mentions légales{% endblock %}
+{% block legal_heading %}Mentions légales{% endblock %}
+
+{% block legal_body %}
+<h2>Éditeur du site</h2>
+{% if publisher %}
+<p>Le site LeBonEtranger est édité par {{ publisher }}, à titre non professionnel.</p>
+<p>Directeur de la publication : {{ publisher }}.</p>
+{% else %}
+<p>Le site LeBonEtranger est édité par un particulier, à titre non professionnel et gratuit.</p>
+<p>Conformément à l'article 6, III-2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'éditeur a choisi de préserver son anonymat ; ses coordonnées ont été communiquées à l'hébergeur ci-dessous.</p>
+{% endif %}
+<p>Contact : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+
+<h2>Hébergeur</h2>
+{% if host %}
+<p>{{ host|linebreaksbr }}</p>
+{% else %}
+<p class="legal-todo">Les coordonnées de l'hébergeur seront indiquées ici lors de la mise en ligne.</p>
+{% endif %}
+
+<h2>Rôle du site</h2>
+<p>LeBonEtranger met en relation des membres : des voyageurs qui proposent de la place dans leurs bagages ou d'accompagner un proche, et des membres qui en ont besoin. Le site ne transporte rien lui-même, n'est partie à aucun accord entre membres et ne traite aucun paiement. Pour les contenus publiés par les membres, il agit en qualité d'hébergeur au sens de la LCEN.</p>
+
+<h2>Signaler un contenu illicite</h2>
+<p>Chaque annonce et chaque profil disposent d'un bouton « Signaler ». Vous pouvez aussi écrire à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> en indiquant l'adresse de la page, le contenu en cause et la raison de votre signalement. Nous retirons rapidement tout contenu manifestement illicite.</p>
+
+<h2>Propriété intellectuelle</h2>
+<p>Le nom LeBonEtranger, le design et les textes du site sont protégés. Toute reproduction sans autorisation est interdite. Les membres restent propriétaires de ce qu'ils publient et autorisent le site à l'afficher pour le fonctionnement du service.</p>
+
+<h2>Données personnelles et cookies</h2>
+<p>La manière dont nous traitons vos données et les cookies utilisés sont décrits dans la <a href="{% url 'privacy' %}">politique de confidentialité</a>. L'utilisation du site est soumise aux <a href="{% url 'terms' %}">conditions d'utilisation</a>.</p>
+{% endblock %}

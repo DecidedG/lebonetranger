@@ -1,0 +1,67 @@
+{% extends "accounts/legal/_layout.html" %}
+
+{% block legal_title %}Politique de confidentialité{% endblock %}
+{% block legal_heading %}Politique de confidentialité{% endblock %}
+
+{% block legal_body %}
+<p class="legal-lead">Nous collectons uniquement ce qui est nécessaire pour faire fonctionner LeBonEtranger. Nous ne vendons aucune donnée, nous n'affichons pas de publicité et nous n'utilisons aucun cookie de suivi.</p>
+
+<h2>1. Responsable du traitement</h2>
+<p>Le responsable du traitement est l'éditeur du site, présenté dans les <a href="{% url 'legal_notice' %}">mentions légales</a>. Pour toute question ou demande concernant vos données : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
+<h2>2. Données collectées</h2>
+<ul>
+    <li><strong>Compte :</strong> prénom, nom, nom d'utilisateur, adresse e-mail, numéro de téléphone, mot de passe (enregistré uniquement sous forme chiffrée), langue choisie et préférences d'e-mails.</li>
+    <li><strong>Annonces :</strong> dates, aéroports, horaires, numéros de vol, poids, descriptions et notes que vous publiez.</li>
+    <li><strong>Échanges :</strong> vos messages avec d'autres membres, les avis donnés et reçus, vos signalements et vos alertes de trajet.</li>
+    <li><strong>Données techniques :</strong> votre adresse IP, utilisée quelques minutes pour limiter les tentatives de connexion abusives, et les journaux du serveur en cas d'erreur.</li>
+</ul>
+
+<h2>3. Qui voit quoi</h2>
+<ul>
+    <li>Vos annonces, votre prénom avec l'initiale de votre nom et votre profil public (avis reçus) sont visibles par les membres connectés.</li>
+    <li>Vos messages ne sont visibles que par vous et votre interlocuteur. Un contenu signalé peut être consulté pour la modération.</li>
+    <li>Votre adresse e-mail et votre numéro de téléphone ne sont jamais affichés aux autres membres.</li>
+</ul>
+
+<h2>4. Pourquoi et sur quelle base</h2>
+<ul>
+    <li><strong>Faire fonctionner le service</strong> (compte, annonces, messagerie, e-mails de vérification et de réinitialisation du mot de passe) : exécution des conditions d'utilisation que vous acceptez.</li>
+    <li><strong>Sécurité, prévention des fraudes et modération</strong> : notre intérêt légitime à protéger les membres.</li>
+    <li><strong>E-mails de nouveaux messages et alertes de trajet</strong> : ils sont facultatifs et se désactivent à tout moment dans « Mon compte ».</li>
+</ul>
+
+<h2>5. Prestataires</h2>
+<p>Vos données ne sont partagées qu'avec les prestataires nécessaires au service, qui ne peuvent les utiliser que pour notre compte :</p>
+<ul>
+    <li>l'hébergeur du site (voir les <a href="{% url 'legal_notice' %}">mentions légales</a>) ;</li>
+    <li>Brevo (Sendinblue SAS, France), pour l'envoi des e-mails ;</li>
+    <li>Google Fonts et jsDelivr, qui fournissent une police d'écriture et le calendrier de sélection des dates : votre navigateur leur transmet votre adresse IP lors du chargement des pages. Ces services peuvent traiter des données hors de l'Union européenne, avec les garanties prévues par le RGPD.</li>
+</ul>
+
+<h2>6. Durée de conservation</h2>
+<p>Vos données sont conservées tant que votre compte existe. Lorsque vous supprimez votre compte depuis « Mon compte », votre profil, vos annonces, vos conversations, vos avis et vos alertes sont supprimés définitivement. Les conversations supprimées disparaissent aussi pour votre interlocuteur. Les adresses IP utilisées contre les abus sont effacées au bout de quelques minutes.</p>
+
+<h2>7. Cookies</h2>
+<p>Le site n'utilise que des cookies indispensables à son fonctionnement, qui ne nécessitent pas votre consentement :</p>
+<ul>
+    <li><code>sessionid</code> : vous garder connecté ;</li>
+    <li><code>csrftoken</code> : protéger les formulaires contre les attaques ;</li>
+    <li><code>django_language</code> : retenir le choix français ou anglais ;</li>
+    <li><code>messages</code> : afficher une confirmation après une action.</li>
+</ul>
+<p>Aucun cookie de mesure d'audience ou de publicité n'est utilisé.</p>
+
+<h2>8. Vos droits</h2>
+<p>Conformément au RGPD, vous pouvez accéder à vos données, les corriger, les effacer, en demander une copie, vous opposer à certains traitements ou en demander la limitation. Vous pouvez modifier la plupart de vos informations et supprimer votre compte directement dans « Mon compte ». Pour toute autre demande, écrivez à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> ; nous répondons sous un mois.</p>
+<p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" rel="noopener" target="_blank">cnil.fr</a>) ou de l'autorité de protection des données de votre pays.</p>
+
+<h2>9. Sécurité</h2>
+<p>Les mots de passe sont chiffrés, les échanges avec le site passent par une connexion sécurisée (HTTPS) et les tentatives de connexion répétées sont limitées. Aucun système n'est infaillible : choisissez un mot de passe unique et ne le partagez jamais.</p>
+
+<h2>10. Mineurs</h2>
+<p>Le site est réservé aux personnes de 18 ans et plus. Nous supprimons tout compte dont nous apprenons qu'il appartient à un mineur.</p>
+
+<h2>11. Modifications</h2>
+<p>Cette politique peut évoluer. La date de mise à jour figure en haut de la page ; en cas de changement important, nous vous en informerons.</p>
+{% endblock %}

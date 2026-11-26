@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% block legal_title %}{% endblock %} | LeBonEtranger{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container container-narrow page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "shield" 16 %} {% translate "Informations légales" %}</span>
+            <h1>{% block legal_heading %}{% endblock %}</h1>
+            <p>{% blocktranslate with date=updated|date:"j F Y" %}Dernière mise à jour : {{ date }}{% endblocktranslate %}</p>
+        </div>
+    </div>
+</section>
+
+<div class="container container-narrow lift">
+    <nav class="tabs legal-tabs" aria-label="{% translate 'Pages légales' %}">
+        <a class="tab" href="{% url 'legal_notice' %}"{% if page == "legal" %} aria-selected="true" aria-current="page"{% endif %}>{% translate "Mentions légales" %}</a>
+        <a class="tab" href="{% url 'terms' %}"{% if page == "terms" %} aria-selected="true" aria-current="page"{% endif %}>{% translate "Conditions d'utilisation" %}</a>
+        <a class="tab" href="{% url 'privacy' %}"{% if page == "privacy" %} aria-selected="true" aria-current="page"{% endif %}>{% translate "Confidentialité" %}</a>
+    </nav>
+
+    <article class="card legal-prose">
+        {% block legal_body %}{% endblock %}
+        <p class="legal-contact">{% icon "mail" 16 %} <span>{% translate "Une question sur ces pages ?" %} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></span></p>
+    </article>
+</div>
+{% endblock %}

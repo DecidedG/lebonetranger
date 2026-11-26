@@ -1,0 +1,69 @@
+{% extends "accounts/legal/_layout.html" %}
+
+{% block legal_title %}Privacy policy{% endblock %}
+{% block legal_heading %}Privacy policy{% endblock %}
+
+{% block legal_body %}
+<p class="legal-note">This is a translation for convenience. The French version is the reference text.</p>
+
+<p class="legal-lead">We only collect what is needed to run LeBonEtranger. We sell no data, show no advertising and use no tracking cookies.</p>
+
+<h2>1. Data controller</h2>
+<p>The data controller is the site's publisher, described in the <a href="{% url 'legal_notice' %}">legal notice</a>. For any question or request about your data: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
+<h2>2. Data we collect</h2>
+<ul>
+    <li><strong>Account:</strong> first name, last name, username, e-mail address, phone number, password (stored only in encrypted form), chosen language and e-mail preferences.</li>
+    <li><strong>Listings:</strong> the dates, airports, times, flight numbers, weights, descriptions and notes you post.</li>
+    <li><strong>Exchanges:</strong> your messages with other members, reviews given and received, your reports and your route alerts.</li>
+    <li><strong>Technical data:</strong> your IP address, used for a few minutes to limit abusive sign-in attempts, and server logs when an error occurs.</li>
+</ul>
+
+<h2>3. Who sees what</h2>
+<ul>
+    <li>Your listings, your first name with your last initial and your public profile (reviews received) are visible to signed-in members.</li>
+    <li>Your messages are only visible to you and the person you are talking to. Reported content may be viewed for moderation.</li>
+    <li>Your e-mail address and phone number are never shown to other members.</li>
+</ul>
+
+<h2>4. Why, and on what basis</h2>
+<ul>
+    <li><strong>Running the service</strong> (account, listings, messages, verification and password-reset e-mails): performance of the terms of use you accept.</li>
+    <li><strong>Security, fraud prevention and moderation</strong>: our legitimate interest in protecting members.</li>
+    <li><strong>New-message e-mails and route alerts</strong>: these are optional and can be turned off at any time in "My account".</li>
+</ul>
+
+<h2>5. Service providers</h2>
+<p>Your data is only shared with the providers the service needs, who may only use it on our behalf:</p>
+<ul>
+    <li>the site's host (see the <a href="{% url 'legal_notice' %}">legal notice</a>);</li>
+    <li>Brevo (Sendinblue SAS, France), to send e-mails;</li>
+    <li>Google Fonts and jsDelivr, which provide a typeface and the date-picker calendar: your browser sends them your IP address when pages load. These services may process data outside the European Union, with the safeguards required by the GDPR.</li>
+</ul>
+
+<h2>6. How long we keep data</h2>
+<p>Your data is kept for as long as your account exists. When you delete your account from "My account", your profile, listings, conversations, reviews and alerts are permanently deleted. Deleted conversations also disappear for the other member. IP addresses used against abuse are erased after a few minutes.</p>
+
+<h2>7. Cookies</h2>
+<p>The site only uses cookies that are essential for it to work, which do not require your consent:</p>
+<ul>
+    <li><code>sessionid</code>: keeps you signed in;</li>
+    <li><code>csrftoken</code>: protects forms against attacks;</li>
+    <li><code>django_language</code>: remembers your choice of French or English;</li>
+    <li><code>messages</code>: shows a confirmation after an action.</li>
+</ul>
+<p>No audience-measurement or advertising cookies are used.</p>
+
+<h2>8. Your rights</h2>
+<p>Under the GDPR, you can access your data, correct it, erase it, ask for a copy, object to some processing or ask for it to be restricted. You can change most of your details and delete your account yourself in "My account". For anything else, write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>; we reply within one month.</p>
+<p>If you believe your rights are not being respected, you can complain to the CNIL, the French data-protection authority (<a href="https://www.cnil.fr" rel="noopener" target="_blank">cnil.fr</a>), or to the data-protection authority of your country.</p>
+
+<h2>9. Security</h2>
+<p>Passwords are encrypted, exchanges with the site use a secure connection (HTTPS) and repeated sign-in attempts are limited. No system is infallible: choose a unique password and never share it.</p>
+
+<h2>10. Minors</h2>
+<p>The site is for people aged 18 and over. We delete any account we learn belongs to a minor.</p>
+
+<h2>11. Changes</h2>
+<p>This policy may change. The date of the last update is shown at the top of the page; we will let you know about any important change.</p>
+{% endblock %}

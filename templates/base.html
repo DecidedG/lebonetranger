@@ -128,6 +128,12 @@
             {% endif %}
         </nav>
         <p class="footer-note">{% translate "LeBonEtranger · Voyagez et échangez en toute simplicité. Le site met les membres en relation ; il ne transporte rien lui-même." %}</p>
+        <nav class="footer-legal" aria-label="{% translate 'Pages légales' %}">
+            <a href="{% url 'legal_notice' %}">{% translate "Mentions légales" %}</a>
+            <a href="{% url 'terms' %}">{% translate "Conditions d'utilisation" %}</a>
+            <a href="{% url 'privacy' %}">{% translate "Politique de confidentialité" %}</a>
+            <span>© {% now "Y" %} LeBonEtranger</span>
+        </nav>
     </div>
 </footer>
 

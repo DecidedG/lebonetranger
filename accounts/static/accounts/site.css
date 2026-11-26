@@ -366,6 +366,62 @@ p { margin: 0; }
 .footer-links a { color: rgba(255, 255, 255, .8); text-decoration: none; font-size: 14px; }
 .footer-links a:hover { color: #fff; text-decoration: underline; }
 .footer-note { width: 100%; font-size: 13px; color: rgba(255, 255, 255, .5); }
+.footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    width: 100%;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    font-size: 13px;
+}
+.footer-legal a { color: rgba(255, 255, 255, .7); text-decoration: none; }
+.footer-legal a:hover { color: #fff; text-decoration: underline; }
+.footer-legal span { margin-left: auto; color: rgba(255, 255, 255, .45); }
+@media (max-width: 560px) { .footer-legal span { margin-left: 0; width: 100%; } }
+
+/* Legal pages (mentions légales, conditions, confidentialité) */
+.legal-tabs { display: flex; width: max-content; max-width: 100%; margin-bottom: 18px; overflow-x: auto; }
+.legal-tabs .tab { white-space: nowrap; }
+@media (max-width: 600px) {
+    .legal-tabs { flex-wrap: wrap; justify-content: center; border-radius: 20px; }
+    .legal-tabs .tab { padding: 8px 13px; font-size: 13.5px; }
+}
+.legal-prose { padding: clamp(22px, 4vw, 40px); line-height: 1.7; }
+.legal-prose h2 {
+    margin: 30px 0 10px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    letter-spacing: .01em;
+}
+.legal-prose h2:first-child { margin-top: 0; }
+.legal-prose p, .legal-prose ul { margin: 0 0 12px; }
+.legal-prose ul { padding-left: 22px; }
+.legal-prose li { margin-bottom: 6px; }
+.legal-prose li::marker { color: var(--blue-600); }
+.legal-prose a { color: var(--blue-700); }
+.legal-prose code { padding: 1px 6px; border-radius: 6px; background: var(--blue-50); font-size: .9em; }
+.legal-lead {
+    padding: 16px 18px;
+    border-left: 4px solid var(--blue);
+    border-radius: var(--radius-sm);
+    background: var(--blue-50);
+    color: var(--navy);
+}
+.legal-note { color: var(--muted); font-size: 14px; font-style: italic; }
+.legal-todo { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--red-50); color: var(--red); }
+.legal-contact {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 30px 0 0 !important;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+}
+.legal-contact svg { flex: none; color: var(--blue-600); }
+.consent-note { margin: 4px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.consent-note a { color: var(--blue-700); }
 
 .dock { display: none; }
 

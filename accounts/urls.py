@@ -58,3 +58,9 @@ path("profile/<int:user_id>/", views.public_profile, name="public_profile"),
 path("mon-compte/", views.account, name="account"),
 path("langue/", views.switch_language, name="set_language"),
 ]
+
+urlpatterns += [
+    path("mentions-legales/", views.legal_page, {"page": "legal"}, name="legal_notice"),
+    path("conditions-utilisation/", views.legal_page, {"page": "terms"}, name="terms"),
+    path("confidentialite/", views.legal_page, {"page": "privacy"}, name="privacy"),
+]

@@ -253,3 +253,37 @@ class LanguageTests(TestCase):
         self.client.logout()
         response = self.client.post(reverse("set_language"), {"language": "en", "next": reverse("login")}, follow=True)
         self.assertContains(response, "Good to see you again.")
+
+
+class LegalPageTests(TestCase):
+    def test_pages_open_without_an_account(self):
+        for name, heading in [("legal_notice", "Mentions légales"),
+                              ("terms", "Conditions d'utilisation"),
+                              ("privacy", "Politique de confidentialité")]:
+            response = self.client.get(reverse(name))
+            self.assertContains(response, f"<h1>{heading}</h1>", html=True)
+
+    def test_footer_links_on_every_page(self):
+        response = self.client.get(reverse("login"))
+        for name in ("legal_notice", "terms", "privacy"):
+            self.assertContains(response, f'href="{reverse(name)}"')
+
+    def test_english_version(self):
+        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
+        response = self.client.get(reverse("terms"))
+        self.assertContains(response, "<h1>Terms of use</h1>", html=True)
+        self.assertContains(response, "Prohibited items")
+
+    def test_publisher_and_host_come_from_settings(self):
+        response = self.client.get(reverse("legal_notice"))
+        self.assertContains(response, "seront indiquées ici")
+        with self.settings(LEGAL_PUBLISHER="Jean Exemple", LEGAL_HOST="Hébergeur SAS, 1 rue X"):
+            response = self.client.get(reverse("legal_notice"))
+        self.assertContains(response, "Jean Exemple")
+        self.assertContains(response, "Hébergeur SAS, 1 rue X")
+        self.assertNotContains(response, "seront indiquées ici")
+
+    def test_register_page_links_the_terms(self):
+        response = self.client.get(reverse("register"))
+        self.assertContains(response, "18 ans ou plus")
+        self.assertContains(response, f'href="{reverse("terms")}"')

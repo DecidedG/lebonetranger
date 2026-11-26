@@ -1,4 +1,5 @@
 import logging
+import datetime
 
 from django.conf import settings
 from django.contrib import messages
@@ -9,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -406,3 +408,24 @@ def account(request):
         "delete_error": delete_error,
         "section": section,
     }, status=400 if has_errors else 200)
+
+
+# Legal pages ---------------------------------------------------------------
+
+# Change this date whenever the text of a legal page changes.
+LEGAL_UPDATED = datetime.date(2026, 11, 26)
+LEGAL_PAGES = {"legal", "terms", "privacy"}
+
+
+def legal_page(request, page):
+    """Mentions légales, conditions and privacy policy, written once per language."""
+    if page not in LEGAL_PAGES:
+        raise Http404
+    lang = "en" if (get_language() or "fr").startswith("en") else "fr"
+    return render(request, f"accounts/legal/{lang}/{page}.html", {
+        "page": page,
+        "updated": LEGAL_UPDATED,
+        "contact_email": settings.SITE_CONTACT_EMAIL,
+        "publisher": settings.LEGAL_PUBLISHER,
+        "host": settings.LEGAL_HOST,
+    })

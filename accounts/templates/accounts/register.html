@@ -48,6 +48,8 @@
             <button type="button" class="password-toggle" data-password-toggle aria-pressed="false" aria-label="{% translate 'Afficher le mot de passe' %}">{% icon "eye" %}</button>
         </div>
     </div>
+    {% url 'terms' as terms_url %}{% url 'privacy' as privacy_url %}
+    <p class="consent-note">{% blocktranslate %}En créant un compte, vous confirmez avoir 18 ans ou plus et acceptez les <a href="{{ terms_url }}">conditions d'utilisation</a> et la <a href="{{ privacy_url }}">politique de confidentialité</a>.{% endblocktranslate %}</p>
     <button type="submit" class="btn btn-primary btn-lg btn-block">{% translate "Créer mon compte" %}</button>
 </form>
 

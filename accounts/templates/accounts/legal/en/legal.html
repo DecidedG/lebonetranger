@@ -1,0 +1,37 @@
+{% extends "accounts/legal/_layout.html" %}
+
+{% block legal_title %}Legal notice{% endblock %}
+{% block legal_heading %}Legal notice{% endblock %}
+
+{% block legal_body %}
+<p class="legal-note">This is a translation for convenience. The French version is the reference text.</p>
+
+<h2>Publisher</h2>
+{% if publisher %}
+<p>LeBonEtranger is published by {{ publisher }}, on a non-professional basis.</p>
+<p>Publication director: {{ publisher }}.</p>
+{% else %}
+<p>LeBonEtranger is published by a private individual, on a non-professional and free basis.</p>
+<p>Under article 6, III-2 of French law no. 2004-575 of 21 June 2004 (LCEN), the publisher has chosen to remain anonymous; their details have been given to the host listed below.</p>
+{% endif %}
+<p>Contact: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+
+<h2>Host</h2>
+{% if host %}
+<p>{{ host|linebreaksbr }}</p>
+{% else %}
+<p class="legal-todo">The host's details will be given here when the site goes live.</p>
+{% endif %}
+
+<h2>What the site does</h2>
+<p>LeBonEtranger puts members in touch: travellers who offer space in their luggage or to accompany a relative, and members who need it. The site carries nothing itself, is not a party to any agreement between members and handles no payments. For content posted by members, it acts as a host within the meaning of the LCEN.</p>
+
+<h2>Reporting illegal content</h2>
+<p>Every listing and profile has a "Report" button. You can also write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>, giving the page address, the content concerned and why you are reporting it. We promptly remove any clearly illegal content.</p>
+
+<h2>Intellectual property</h2>
+<p>The LeBonEtranger name, the site's design and its texts are protected. Reproduction without permission is not allowed. Members keep ownership of what they post and allow the site to display it in order to run the service.</p>
+
+<h2>Personal data and cookies</h2>
+<p>How we handle your data and which cookies we use are described in the <a href="{% url 'privacy' %}">privacy policy</a>. Use of the site is subject to the <a href="{% url 'terms' %}">terms of use</a>.</p>
+{% endblock %}

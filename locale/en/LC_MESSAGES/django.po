@@ -2250,3 +2250,38 @@ msgstr "LeBonEtranger · Travel and help each other, simply. The site connects m
 #: .\templates\base.html:135
 msgid "Navigation mobile"
 msgstr "Mobile navigation"
+
+msgid "Pages légales"
+msgstr "Legal pages"
+
+msgid "Mentions légales"
+msgstr "Legal notice"
+
+msgid "Conditions d'utilisation"
+msgstr "Terms of use"
+
+msgid "Confidentialité"
+msgstr "Privacy"
+
+msgid "Une question sur ces pages ?"
+msgstr "A question about these pages?"
+
+msgid "Politique de confidentialité"
+msgstr "Privacy policy"
+
+msgid "Informations légales"
+msgstr "Legal information"
+
+#, python-format
+msgid "Dernière mise à jour : %(date)s"
+msgstr "Last updated: %(date)s"
+
+#, python-format
+msgid ""
+"En créant un compte, vous confirmez avoir 18 ans ou plus et acceptez les <a "
+"href=\"%(terms_url)s\">conditions d'utilisation</a> et la <a href="
+"\"%(privacy_url)s\">politique de confidentialité</a>."
+msgstr ""
+"By creating an account, you confirm you are 18 or older and accept the <a "
+"href=\"%(terms_url)s\">terms of use</a> and the <a href=\"%(privacy_url)s"
+"\">privacy policy</a>."
