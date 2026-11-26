@@ -1,0 +1,15 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Bonjour {{ recipient_name }},{% endblocktranslate %}
+
+{% blocktranslate %}{{ sender_name }} vous a écrit sur LeBonEtranger :{% endblocktranslate %}
+
+« {{ excerpt }} »
+
+{% translate "Lire et répondre :" %}
+{{ link }}
+
+{% translate "Pour votre sécurité, gardez vos échanges sur la messagerie du site jusqu'à ce que vous vous soyez rencontrés." %}
+
+{% translate "Vous ne voulez plus recevoir ces e-mails ? Désactivez-les dans Mon compte :" %} {{ settings_link }}
+
+{% translate "L'équipe LeBonEtranger" %}
+{% endautoescape %}

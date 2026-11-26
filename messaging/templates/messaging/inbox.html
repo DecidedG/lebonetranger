@@ -1,178 +1,69 @@
-
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
-{% block title %}Messages | LeBonEtranger{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'messaging/inbox.css' %}">
-{% endblock %}
+{% block title %}{% translate "Mes messages" %} | LeBonEtranger{% endblock %}
 
 {% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container container-narrow">
+        <span class="eyebrow">{% icon "message" 16 %} {% translate "Votre espace personnel" %}</span>
+        <h1>{% translate "Mes messages" %}</h1>
+        <p>{% translate "Retrouvez toutes vos conversations avec les autres membres de LeBonEtranger." %}</p>
+    </div>
+</section>
 
-<main class="page-container">
-
-    <section class="page-heading">
-        <span class="eyebrow">VOTRE ESPACE PERSONNEL</span>
-        <h1>Mes messages</h1>
-        <p>
-            Retrouvez toutes vos conversations avec les autres membres de LeBonEtranger.
-        </p>
-    </section>
-
-    <section class="inbox-card">
-
-        <div class="inbox-header">
+<div class="container container-narrow lift">
+    <section class="card">
+        <div class="card-body card-head mt-0" style="margin-bottom:0">
             <div>
-                <h2>Boîte de réception</h2>
-                <p>Vos conversations</p>
+                <h2>{% translate "Boîte de réception" %}</h2>
+                <p>{% blocktranslate count counter=conversations|length %}{{ counter }} conversation{% plural %}{{ counter }} conversations{% endblocktranslate %}</p>
             </div>
-
-            <span class="conversation-count">
-                {{ conversations|length }} conversation{{ conversations|length|pluralize }}
-            </span>
         </div>
 
-        <div class="conversation-list">
-
+        <div class="inbox-list">
             {% for conversation in conversations %}
-
-                <div class="conversation-item{% if conversation.is_unread %} is-unread{% endif %}">
-
-                    <div class="conversation-link">
-
-                        <a href="{% url 'public_profile' conversation.other_user.id %}"
-                           class="avatar conversation-profile-link">
-                            {{ conversation.other_user.username|first|upper }}
-                        </a>
-
-                        <div class="conversation-info">
-
-                            <div class="conversation-top">
-
-                                <div class="conversation-name-rating">
-
-                                    <a href="{% url 'public_profile' conversation.other_user.id %}"
-                                       class="conversation-profile-name">
-                                        {{ conversation.other_user.get_full_name|default:conversation.other_user.username }}
-                                    </a>
-                                    {% if conversation.is_unread %}
-                                        <span class="unread-dot" title="Nouveau message"></span>
-                                        <span class="visually-hidden">Nouveau message</span>
-                                    {% endif %}
-
-                                    {% if conversation.rating_count %}
-                                        <span class="inbox-user-rating">
-                                            <span class="rating-star">★</span>
-                                            {{ conversation.average_rating|floatformat:1 }}
-                                            <span class="rating-count">
-                                                ({{ conversation.rating_count }} avis)
-                                            </span>
-                                        </span>
-                                    {% else %}
-                                        <span class="inbox-no-rating">
-                                            <span class="rating-star-empty">☆</span>
-                                            (0 avis)
-                                        </span>
-                                    {% endif %}
-
-                                </div>
-
-                                {% if conversation.last_message_at %}
-                                    <a href="{% url 'chat' conversation.id %}"
-                                       class="message-date">
-                                        {{ conversation.last_message_at|date:"d/m H:i" }}
-                                    </a>
-                                {% endif %}
-
-                            </div>
-
-                            <a href="{% url 'chat' conversation.id %}"
-                               class="last-message-link">
-
-                                <p class="last-message">
-                                    {% if conversation.last_message_at %}
-                                        {% if conversation.last_message_sender_id == request.user.id %}
-                                            <span class="you-label">Vous :</span>
-                                        {% endif %}
-                                        {{ conversation.last_message_content|truncatechars:65 }}
-                                    {% else %}
-                                        Aucun message pour le moment.
-                                    {% endif %}
-                                </p>
-
-                            </a>
-
+                {% with other=conversation.other_user %}
+                <div class="inbox-item{% if conversation.is_unread %} is-unread{% endif %}">
+                    <a class="avatar" href="{% url 'public_profile' other.id %}" aria-label="{% blocktranslate with name=other|public_name %}Profil de {{ name }}{% endblocktranslate %}">{{ other|initial }}</a>
+                    <a class="inbox-main" href="{% url 'chat' conversation.id %}">
+                        <div class="inbox-top">
+                            <span class="inbox-name">
+                                {{ other.get_full_name|default:other.username }}
+                                {% if conversation.is_unread %}<span class="unread-dot" aria-hidden="true"></span><span class="visually-hidden">{% translate "Nouveau message" %}</span>{% endif %}
+                            </span>
+                            {% if conversation.last_message_at %}<time class="inbox-time">{{ conversation.last_message_at|date:"d/m H:i" }}</time>{% endif %}
                         </div>
-
-                        <a href="{% url 'chat' conversation.id %}"
-                           class="conversation-arrow">
-                            <span>›</span>
-                        </a>
-
-                    </div>
-
-                    <form method="POST"
-                          action="{% url 'delete_conversation' conversation.id %}"
-                          class="delete-conversation-form"
-                          onsubmit="return confirm('Retirer cette conversation de votre boîte de réception ?');">
-
-                        {% csrf_token %}
-
-                        <button type="submit"
-                                class="delete-conversation-button"
-                                title="Supprimer la conversation"
-                                aria-label="Supprimer la conversation">
-
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                 width="20"
-                                 height="20"
-                                 viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="2"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round">
-
-                                <polyline points="3 6 5 6 21 6"/>
-                                <path d="M19 6l-1 14H6L5 6"/>
-                                <path d="M10 11v6"/>
-                                <path d="M14 11v6"/>
-                                <path d="M9 6V4h6v2"/>
-
-                            </svg>
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-            {% empty %}
-
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <span>✉</span>
-                    </div>
-
-                    <h3>Aucune conversation pour le moment</h3>
-
-                    <p>
-                        Lorsque vous contacterez un voyageur ou qu'un membre vous écrira,
-                        vos conversations apparaîtront ici.
-                    </p>
-
-                    <a href="{% url 'offres' %}" class="primary-button">
-                        Découvrir les offres
+                        <p class="inbox-preview">
+                            {% if conversation.last_message_at %}
+                                {% if conversation.last_message_sender_id == request.user.id %}<span class="muted">{% translate "Vous :" %}</span>{% endif %}
+                                {{ conversation.last_message_content|truncatechars:80 }}
+                            {% else %}
+                                {% translate "Aucun message pour le moment." %}
+                            {% endif %}
+                        </p>
+                        {% if conversation.rating_count %}
+                            <span class="rating"><span class="star" aria-hidden="true">★</span><strong>{{ conversation.average_rating|floatformat:1 }}</strong>
+                                ({% blocktranslate count counter=conversation.rating_count %}{{ counter }} avis{% plural %}{{ counter }} avis{% endblocktranslate %})</span>
+                        {% endif %}
                     </a>
+                    <form method="POST" action="{% url 'delete_conversation' conversation.id %}" data-confirm="{% translate 'Retirer cette conversation de votre boîte de réception ?' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="icon-button" title="{% translate 'Supprimer la conversation' %}" aria-label="{% translate 'Supprimer la conversation' %}">{% icon "trash" %}</button>
+                    </form>
                 </div>
-
+                {% endwith %}
+            {% empty %}
+                <div class="card-body">
+                    <div class="empty-state" style="border:0">
+                        <div class="icon-circle">{% icon "mail" %}</div>
+                        <h2>{% translate "Aucune conversation pour le moment" %}</h2>
+                        <p>{% translate "Lorsque vous contacterez un voyageur ou qu'un membre vous écrira, vos conversations apparaîtront ici." %}</p>
+                        <a href="{% url 'offres' %}" class="btn btn-primary">{% translate "Découvrir les offres" %}</a>
+                    </div>
+                </div>
             {% endfor %}
-
         </div>
-
     </section>
-
-</main>
-
+</div>
 {% endblock %}

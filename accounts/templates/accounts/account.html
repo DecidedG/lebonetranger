@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Mon compte" %} | LeBonEtranger{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "settings" 16 %} {% translate "Votre espace" %}</span>
+            <h1>{% translate "Mon compte" %}</h1>
+            <p>{% translate "Vos informations, vos e-mails, vos alertes de trajet et votre mot de passe." %}</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'public_profile' user.id %}" class="btn btn-light">{% icon "user" %}{% translate "Voir mon profil public" %}</a>
+        </div>
+    </div>
+</section>
+
+<div class="container lift">
+    <div class="account-layout">
+        <nav class="card account-nav" aria-label="{% translate 'Sections du compte' %}">
+            <a href="#infos">{% translate "Mes informations" %}</a>
+            <a href="#emails">{% translate "E-mails" %}</a>
+            <a href="#alertes">{% translate "Alertes de trajet" %}</a>
+            <a href="#mot-de-passe">{% translate "Mot de passe" %}</a>
+            <a href="#supprimer">{% translate "Supprimer le compte" %}</a>
+        </nav>
+
+        <div class="account-sections">
+
+            <section class="card" id="infos">
+                <form method="POST" class="card-body stack" novalidate data-validate>
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="details">
+                    <div class="card-head mt-0">
+                        <div>
+                            <h2>{% translate "Mes informations" %}</h2>
+                            <p>{% blocktranslate with email=user.email %}Connecté avec {{ email }}. Votre téléphone n'est jamais affiché sur vos annonces.{% endblocktranslate %}</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="id_first_name">{% translate "Prénom" %}</label>
+                            <input type="text" id="id_first_name" name="first_name" maxlength="150" autocomplete="given-name" required
+                                   value="{{ details_form.first_name.value|default:'' }}"{% if details_form.first_name.errors %} aria-invalid="true"{% endif %}>
+                            {% include "posts/partials/_field_errors.html" with errors=details_form.first_name.errors %}
+                        </div>
+                        <div class="field">
+                            <label for="id_last_name">{% translate "Nom" %}</label>
+                            <input type="text" id="id_last_name" name="last_name" maxlength="150" autocomplete="family-name" required
+                                   value="{{ details_form.last_name.value|default:'' }}"{% if details_form.last_name.errors %} aria-invalid="true"{% endif %}>
+                            {% include "posts/partials/_field_errors.html" with errors=details_form.last_name.errors %}
+                        </div>
+                        <div class="field span-2">
+                            <label for="id_tel">{% translate "Téléphone / WhatsApp" %}</label>
+                            <input type="tel" id="id_tel" name="tel" maxlength="20" autocomplete="tel" required
+                                   value="{{ details_form.tel.value|default:'' }}"{% if details_form.tel.errors %} aria-invalid="true"{% endif %}>
+                            {% include "posts/partials/_field_errors.html" with errors=details_form.tel.errors %}
+                        </div>
+                    </div>
+                    <div class="form-actions mt-0">
+                        <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card" id="emails">
+                <form method="POST" class="card-body stack">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="emails">
+                    <div class="card-head mt-0">
+                        <div>
+                            <h2>{% translate "E-mails" %}</h2>
+                            <p>{% translate "Choisissez quand nous vous écrivons. Les e-mails partent dans la langue que vous utilisez sur le site." %}</p>
+                        </div>
+                    </div>
+                    <label class="check-card">
+                        <span class="switch"><input type="checkbox" name="notify_messages"{% if acct.notify_messages %} checked{% endif %}><i></i></span>
+                        <span><strong>{% translate "Quand quelqu'un m'écrit" %}</strong>
+                            <span>{% translate "Un seul e-mail par conversation, jusqu'à ce que vous l'ouvriez." %}</span></span>
+                    </label>
+                    <label class="check-card">
+                        <span class="switch"><input type="checkbox" name="notify_alerts"{% if acct.notify_alerts %} checked{% endif %}><i></i></span>
+                        <span><strong>{% translate "Quand une annonce correspond à mes trajets" %}</strong>
+                            <span>{% translate "Un voyageur fait le trajet de votre demande, quelqu'un a besoin de votre trajet, ou une alerte se déclenche." %}</span></span>
+                    </label>
+                    <div class="form-actions mt-0">
+                        <button type="submit" class="btn btn-primary">{% translate "Enregistrer mes préférences" %}</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card" id="alertes">
+                <div class="card-body stack">
+                    <div class="card-head mt-0">
+                        <div>
+                            <h2>{% translate "Mes alertes de trajet" %}</h2>
+                            <p>{% blocktranslate with max=10 %}Créez une alerte depuis une recherche sur les pages Voyageurs ou Demandes (jusqu'à {{ max }}).{% endblocktranslate %}</p>
+                        </div>
+                        <span class="icon-circle">{% icon "bell" %}</span>
+                    </div>
+                    {% if alerts %}
+                        <div class="alert-rows">
+                            {% for alert in alerts %}
+                                <div class="alert-row">
+                                    <div>
+                                        <strong>{{ alert.depart }} → {{ alert.destination }}</strong>
+                                        <small>{{ alert.get_want_display }}{% if alert.last_sent_at %} · {% blocktranslate with date=alert.last_sent_at|date:"d/m/Y" %}dernier e-mail le {{ date }}{% endblocktranslate %}{% endif %}</small>
+                                    </div>
+                                    <form method="POST" action="{% url 'delete_alert' alert.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="muted">{% translate "Aucune alerte pour le moment. Cherchez un trajet (départ et arrivée), puis cliquez sur « Me prévenir »." %}</p>
+                        <div class="row">
+                            <a href="{% url 'offres' %}" class="btn btn-outline btn-sm">{% translate "Chercher un voyageur" %}</a>
+                            <a href="{% url 'demandes' %}" class="btn btn-outline btn-sm">{% translate "Chercher une demande" %}</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card" id="mot-de-passe">
+                <form method="POST" class="card-body stack" novalidate data-validate>
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="password">
+                    <div class="card-head mt-0"><h2>{% translate "Mot de passe" %}</h2></div>
+                    {% include "posts/partials/_form_errors.html" with form=password_form %}
+                    <div class="field">
+                        <label for="id_old_password">{% translate "Mot de passe actuel" %}</label>
+                        <input type="password" id="id_old_password" name="old_password" autocomplete="current-password" required{% if password_form.old_password.errors %} aria-invalid="true"{% endif %}>
+                        {% include "posts/partials/_field_errors.html" with errors=password_form.old_password.errors %}
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="id_new_password1">{% translate "Nouveau mot de passe" %}</label>
+                            <input type="password" id="id_new_password1" name="new_password1" autocomplete="new-password" required{% if password_form.new_password1.errors %} aria-invalid="true"{% endif %}>
+                            {% include "posts/partials/_field_errors.html" with errors=password_form.new_password1.errors %}
+                        </div>
+                        <div class="field">
+                            <label for="id_new_password2">{% translate "Confirmer le mot de passe" %}</label>
+                            <input type="password" id="id_new_password2" name="new_password2" autocomplete="new-password" required{% if password_form.new_password2.errors %} aria-invalid="true"{% endif %}>
+                            {% include "posts/partials/_field_errors.html" with errors=password_form.new_password2.errors %}
+                        </div>
+                    </div>
+                    <div class="form-actions mt-0">
+                        <button type="submit" class="btn btn-primary">{% translate "Changer le mot de passe" %}</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card danger-zone" id="supprimer">
+                <form method="POST" class="card-body stack" data-confirm="{% translate 'Supprimer définitivement votre compte ? Cette action est irréversible.' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="delete">
+                    <div class="card-head mt-0">
+                        <div>
+                            <h2>{% translate "Supprimer mon compte" %}</h2>
+                            <p>{% translate "Vos annonces, messages, avis et alertes seront supprimés définitivement. Cette action est irréversible." %}</p>
+                        </div>
+                    </div>
+                    {% if delete_error %}<p class="notice notice-error" role="alert">{{ delete_error }}</p>{% endif %}
+                    <div class="field">
+                        <label for="id_delete_password">{% translate "Votre mot de passe" %}</label>
+                        <input type="password" id="id_delete_password" name="password" autocomplete="current-password">
+                    </div>
+                    <label class="choice">
+                        <input type="checkbox" name="confirm">
+                        <span>{% translate "Je comprends que mon compte et toutes mes données seront supprimés." %}</span>
+                    </label>
+                    <div class="form-actions mt-0">
+                        <button type="submit" class="btn btn-danger">{% icon "trash" %}{% translate "Supprimer mon compte" %}</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

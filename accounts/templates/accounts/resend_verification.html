@@ -1,83 +1,28 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "accounts/_auth.html" %}
+{% load i18n ui %}
 
-    <title>Renvoyer l'e-mail de vérification | LeBonEtranger</title>
+{% block title %}{% translate "Renvoyer l'e-mail de vérification" %} | LeBonEtranger{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
-</head>
+{% block auth_card %}
+<h2>{% translate "Activez votre compte" %}</h2>
+<p class="lead">{% translate "Saisissez l'adresse utilisée lors de votre inscription : nous vous renverrons le lien de vérification." %}</p>
 
-<body>
-
-<main class="login-page">
-
-    <header class="login-header">
-        <h1>LeBonEtranger</h1>
-        <p>Activez votre compte</p>
-    </header>
-
-    <div class="login">
-
-        <div class="form-heading">
-            <h2>Renvoyer l'e-mail de vérification</h2>
-            <p>Saisissez l'adresse utilisée lors de votre inscription.</p>
-        </div>
-
-        {% if sent %}
-            <div class="notice" role="status">
-                Si un compte non vérifié existe avec cette adresse, un nouveau lien
-                vient de lui être envoyé. Pensez à regarder dans vos courriers indésirables.
-            </div>
-        {% endif %}
-
-        {% if error %}
-            <div class="error" role="alert">{{ error }}</div>
-        {% endif %}
-
-        {% if form.email.errors %}
-            <div class="error" role="alert">
-                {% for error in form.email.errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endif %}
-
-        <form method="POST" novalidate>
-            {% csrf_token %}
-
-            <div class="form-group">
-                <label for="id_email">Adresse e-mail</label>
-                <input
-                    type="email"
-                    name="email"
-                    id="id_email"
-                    placeholder="vous@exemple.com"
-                    autocomplete="email"
-                    maxlength="254"
-                    value="{{ form.email.value|default:'' }}"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="submit-button">
-                Envoyer un nouveau lien
-            </button>
-        </form>
-
-        <p class="register-prompt">
-            <a href="{% url 'login' %}">Retour à la connexion</a>
-        </p>
-
+<form method="POST" novalidate data-validate>
+    {% csrf_token %}
+    {% if sent %}
+        <div class="notice notice-success" role="status">{% translate "Si un compte non vérifié existe avec cette adresse, un nouveau lien vient de lui être envoyé. Pensez à regarder dans vos courriers indésirables." %}</div>
+    {% endif %}
+    {% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
+    {% if form.email.errors %}
+        <div class="notice notice-error" role="alert">{% for error in form.email.errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="field">
+        <label for="id_email">{% translate "Adresse e-mail" %}</label>
+        <input type="email" name="email" id="id_email" placeholder="{% translate 'vous@exemple.com' %}" autocomplete="email"
+               maxlength="254" value="{{ form.email.value|default:'' }}" required>
     </div>
+    <button type="submit" class="btn btn-primary btn-lg btn-block">{% icon "mail" %}{% translate "Envoyer un nouveau lien" %}</button>
+</form>
 
-    <footer class="login-footer">
-        LeBonEtranger · Voyagez et échangez en toute simplicité.
-    </footer>
-
-</main>
-
-</body>
-</html>
+<div class="auth-foot"><p><a href="{% url 'login' %}">{% translate "Retour à la connexion" %}</a></p></div>
+{% endblock %}

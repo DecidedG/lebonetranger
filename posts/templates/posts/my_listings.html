@@ -1,220 +1,120 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
-{% block title %}Mes annonces | LeBonEtranger{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'posts/my_listings.css' %}">
-{% endblock %}
+{% block title %}{% translate "Mes annonces" %} | LeBonEtranger{% endblock %}
 
 {% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "list" 16 %} {% translate "Votre espace" %}</span>
+            <h1>{% translate "Mes annonces" %}</h1>
+            <p>{% translate "Retrouvez et gérez toutes vos annonces." %}</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'travel' %}" class="btn btn-light">{% icon "plane" %}{% translate "Publier un trajet" %}</a>
+            <a href="{% url 'send' %}" class="btn btn-light">{% icon "package" %}{% translate "Publier une demande" %}</a>
+        </div>
+    </div>
+</section>
 
-<main class="my-listings-container">
+<div class="container lift">
+    <div class="stat-row">
+        <div class="stat"><strong>{{ travel_offers|length }}</strong><span>{% translate "Mes offres" %}</span></div>
+        <div class="stat"><strong>{{ package_requests|length }}</strong><span>{% translate "Mes demandes" %}</span></div>
+        <div class="stat"><strong>{{ elderly_requests|length }}</strong><span>{% translate "Accompagnements" %}</span></div>
+    </div>
 
-    <h1>Mes annonces</h1>
-
-    <p class="page-description">
-        Retrouvez et gérez toutes vos annonces.
-    </p>
-
-    <!-- MES OFFRES -->
-    <section class="listings-section">
-
-        <h2>Mes offres</h2>
-
-        {% for offer in travel_offers %}
-
-            <div class="listing-card">
-
-                <div class="listing-info">
-
-                    <h3>
-                        {{ offer.airport }} → {{ offer.airport2 }}
-                        {% if offer.date < today %}<span class="expired-badge">Expirée</span>{% endif %}
-                    </h3>
-
-                    <p>
-                        <strong>Date :</strong>
-                        {{ offer.date|date:"d/m/Y" }}
-                    </p>
-
-                    <p>
-                        <strong>Heure de départ :</strong>
-                        {{ offer.departure|time:"H:i" }}
-                    </p>
-
-                    <p>
-                        <strong>Poids disponible :</strong>
-                        {{ offer.poids|floatformat:"-1" }} kg
-                    </p>
-
-                    {% if offer.elder %}
-                        <p>
-                            Accompagnement d'une personne âgée proposé
-                        </p>
-                    {% endif %}
-
+    <section class="section">
+        <div class="section-head"><h2>{% icon "plane" 20 %} {% translate "Mes offres" %}</h2></div>
+        <div class="mine-list">
+            {% for offer in travel_offers %}
+                <div class="mine{% if offer.date < today %} is-expired{% endif %}">
+                    <div>
+                        <a class="route" href="{% url 'announcement_detail' 'travel' offer.id %}">{{ offer.airport }} <span class="route-arrow">{% icon "arrow-right" %}</span> {{ offer.airport2 }}</a>
+                        <div class="mine-facts">
+                            <span>{{ offer.date|date:"d/m/Y" }} · {{ offer.departure|time:"H:i" }}</span>
+                            <span>{% blocktranslate with weight=offer.poids|floatformat:"-1" %}{{ weight }} kg disponibles{% endblocktranslate %}</span>
+                            {% if offer.elder %}<span class="tag tag--green">{% translate "Accompagnement proposé" %}</span>{% endif %}
+                            {% if offer.date < today %}<span class="tag tag--muted">{% translate "Expirée" %}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mine-actions">
+                        <a href="{% url 'edit_offer' offer.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                        <form method="POST" action="{% url 'delete_offer' offer.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette offre ?' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                        </form>
+                    </div>
                 </div>
-
-                <div class="listing-actions">
-
-                    <a href="{% url 'edit_offer' offer.id %}"
-                       class="edit-button">
-                        Modifier
-                    </a>
-
-                    <form method="POST"
-                          action="{% url 'delete_offer' offer.id %}"
-                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette offre ?');">
-                        {% csrf_token %}
-
-                        <button type="submit" class="delete-button">
-                            Supprimer
-                        </button>
-                    </form>
-
+            {% empty %}
+                <div class="empty-state">
+                    <p>{% translate "Vous n'avez publié aucune offre." %}</p>
+                    <a href="{% url 'travel' %}" class="btn btn-outline btn-sm">{% translate "Publier un trajet" %}</a>
                 </div>
-
-            </div>
-
-        {% empty %}
-
-            <p class="empty-message">
-                Vous n'avez publié aucune offre.
-            </p>
-
-        {% endfor %}
-
+            {% endfor %}
+        </div>
     </section>
 
-    <!-- MES DEMANDES -->
-    <section class="listings-section">
-
-        <h2>Mes demandes</h2>
-
-        {% for package in package_requests %}
-
-            <div class="listing-card">
-
-                <div class="listing-info">
-
-                    <h3>
-                        {{ package.depart }} → {{ package.destination }}
-                        {% if package.date < today %}<span class="expired-badge">Expirée</span>{% endif %}
-                    </h3>
-
-                    <p>
-                        <strong>Description :</strong>
-                        {{ package.description }}
-                    </p>
-
-                    <p>
-                        <strong>Poids :</strong>
-                        {{ package.poids|floatformat:"-1" }} kg
-                    </p>
-
-                    <p>
-                        <strong>Date :</strong>
-                        {{ package.date|date:"d/m/Y" }}
-                    </p>
-
+    <section class="section">
+        <div class="section-head"><h2>{% icon "package" 20 %} {% translate "Mes demandes" %}</h2></div>
+        <div class="mine-list">
+            {% for package in package_requests %}
+                <div class="mine{% if package.date < today %} is-expired{% endif %}">
+                    <div>
+                        <a class="route" href="{% url 'announcement_detail' 'package' package.id %}">{{ package.depart }} <span class="route-arrow">{% icon "arrow-right" %}</span> {{ package.destination }}</a>
+                        <div class="mine-facts">
+                            <span>{{ package.description }}</span>
+                            <span>{{ package.poids|floatformat:"-1" }} kg</span>
+                            <span>{% blocktranslate with date=package.date|date:"d/m/Y" %}avant le {{ date }}{% endblocktranslate %}</span>
+                            {% if package.date < today %}<span class="tag tag--muted">{% translate "Expirée" %}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mine-actions">
+                        <a href="{% url 'edit_request' package.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                        <form method="POST" action="{% url 'delete_request' package.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette demande ?' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                        </form>
+                    </div>
                 </div>
-
-                <div class="listing-actions">
-
-                    <a href="{% url 'edit_request' package.id %}"
-                       class="edit-button">
-                        Modifier
-                    </a>
-
-                    <form method="POST"
-                          action="{% url 'delete_request' package.id %}"
-                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette demande ?');">
-                        {% csrf_token %}
-
-                        <button type="submit" class="delete-button">
-                            Supprimer
-                        </button>
-                    </form>
-
+            {% empty %}
+                <div class="empty-state">
+                    <p>{% translate "Vous n'avez publié aucune demande." %}</p>
+                    <a href="{% url 'send' %}" class="btn btn-outline btn-sm">{% translate "Publier une demande" %}</a>
                 </div>
-
-            </div>
-
-        {% empty %}
-
-            <p class="empty-message">
-                Vous n'avez publié aucune demande.
-            </p>
-
-        {% endfor %}
-
+            {% endfor %}
+        </div>
     </section>
 
-    <!-- MES DEMANDES D'ACCOMPAGNEMENT -->
-    <section class="listings-section">
-
-        <h2>Mes demandes d'accompagnement</h2>
-
-        {% for elderly in elderly_requests %}
-
-            <div class="listing-card">
-
-                <div class="listing-info">
-
-                    <h3>
-                        Départ de {{ elderly.airport }}
-                        {% if elderly.flight_date < today %}<span class="expired-badge">Expirée</span>{% endif %}
-                    </h3>
-
-                    <p>
-                        <strong>Date du vol :</strong>
-                        {{ elderly.flight_date|date:"d/m/Y" }}
-                    </p>
-
-                    <p>
-                        <strong>Heure :</strong>
-                        {{ elderly.heure|time:"H:i" }}
-                    </p>
-
-                    <p>
-                        <strong>Vol :</strong>
-                        {{ elderly.flight_number }}
-                    </p>
-
+    <section class="section">
+        <div class="section-head"><h2>{% icon "users" 20 %} {% translate "Mes demandes d'accompagnement" %}</h2></div>
+        <div class="mine-list">
+            {% for elderly in elderly_requests %}
+                <div class="mine{% if elderly.flight_date < today %} is-expired{% endif %}">
+                    <div>
+                        <a class="route" href="{% url 'announcement_detail' 'elderly' elderly.id %}">{% blocktranslate with airport=elderly.airport %}Départ de {{ airport }}{% endblocktranslate %}</a>
+                        <div class="mine-facts">
+                            <span>{{ elderly.flight_date|date:"d/m/Y" }} · {{ elderly.heure|time:"H:i" }}</span>
+                            <span>{% blocktranslate with flight=elderly.flight_number %}Vol {{ flight }}{% endblocktranslate %}</span>
+                            {% if elderly.flight_date < today %}<span class="tag tag--muted">{% translate "Expirée" %}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mine-actions">
+                        <a href="{% url 'edit_elderly_request' elderly.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                        <form method="POST" action="{% url 'delete_elderly_request' elderly.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette demande ?' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                        </form>
+                    </div>
                 </div>
-
-                <div class="listing-actions">
-
-                    <a href="{% url 'edit_elderly_request' elderly.id %}"
-                       class="edit-button">
-                        Modifier
-                    </a>
-
-                    <form method="POST"
-                          action="{% url 'delete_elderly_request' elderly.id %}"
-                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette demande ?');">
-                        {% csrf_token %}
-
-                        <button type="submit" class="delete-button">
-                            Supprimer
-                        </button>
-                    </form>
-
+            {% empty %}
+                <div class="empty-state">
+                    <p>{% translate "Vous n'avez publié aucune demande d'accompagnement." %}</p>
+                    <a href="{% url 'send' %}?type=elderly" class="btn btn-outline btn-sm">{% translate "Faire accompagner un proche" %}</a>
                 </div>
-
-            </div>
-
-        {% empty %}
-
-            <p class="empty-message">
-                Vous n'avez publié aucune demande d'accompagnement.
-            </p>
-
-        {% endfor %}
-
+            {% endfor %}
+        </div>
     </section>
-
-</main>
-
-{% endblock %}
+</div>
+{% endblock %}

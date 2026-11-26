@@ -1,0 +1,50 @@
+{% load i18n ui %}
+<form method="GET" class="card filter-bar" role="search">
+    <div class="field">
+        <label for="origin">{% translate "Départ" %}</label>
+        <input type="text" id="origin" name="origin" data-airport-picker maxlength="100"
+               placeholder="{% translate 'Ville ou aéroport' %}" value="{{ request.GET.origin|default:'' }}">
+    </div>
+    <div class="field">
+        <label for="destination">{% translate "Arrivée" %}</label>
+        <input type="text" id="destination" name="destination" data-airport-picker maxlength="100"
+               placeholder="{% translate 'Ville ou aéroport' %}" value="{{ request.GET.destination|default:'' }}">
+    </div>
+    <div class="field">
+        <label for="date">{{ date_label }}</label>
+        <input type="text" id="date" name="date" data-date="future" autocomplete="off"
+               placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ request.GET.date|default:'' }}">
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">{% icon "search" %}{% translate "Rechercher" %}</button>
+        {% if request.GET.origin or request.GET.destination or request.GET.date %}
+            <a href="{{ reset_url }}" class="btn btn-ghost">{% translate "Réinitialiser" %}</a>
+        {% endif %}
+    </div>
+    {% if form.errors %}
+        <div class="filter-errors notice notice-error" role="alert">
+            {% for field in form %}{% for error in field.errors %}<p>{{ field.label }} : {{ error }}</p>{% endfor %}{% endfor %}
+        </div>
+    {% endif %}
+</form>
+
+{% if alert_route %}
+    <div class="alert-box{% if has_alert %} is-on{% endif %}">
+        {% if has_alert %}
+            <p>{% icon "check" 18 %} {% blocktranslate with origin=alert_route.origin destination=alert_route.destination %}Alerte activée pour {{ origin }} → {{ destination }}{% endblocktranslate %}
+                <small>{% translate "Vous recevrez un e-mail dès qu'une nouvelle annonce correspond." %}</small></p>
+            <a href="{% url 'account' %}#alertes" class="btn btn-outline btn-sm">{% translate "Gérer mes alertes" %}</a>
+        {% else %}
+            <p>{% blocktranslate with origin=alert_route.origin destination=alert_route.destination %}Rien qui vous convient pour {{ origin }} → {{ destination }} ?{% endblocktranslate %}
+                <small>{{ alert_hint }}</small></p>
+            <form method="POST" action="{% url 'create_alert' %}">
+                {% csrf_token %}
+                <input type="hidden" name="origin" value="{{ alert_route.origin }}">
+                <input type="hidden" name="destination" value="{{ alert_route.destination }}">
+                <input type="hidden" name="want" value="{{ alert_route.want }}">
+                <input type="hidden" name="query" value="{{ request.GET.urlencode }}">
+                <button type="submit" class="btn btn-blue btn-sm">{% icon "bell" %}{% translate "Me prévenir" %}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endif %}

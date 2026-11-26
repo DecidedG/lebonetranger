@@ -4,16 +4,18 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 
 from accounts import ratelimit
 from accounts.forms import UserRatingForm
 from accounts.models import UserRating
 
 from .models import MESSAGE_MAX_LENGTH, Conversation, Message, UserReport, unread_conversations
+from .notifications import notify_new_message
 
-TOO_MANY_MESSAGES = (
-    "Vous avez envoyé beaucoup de messages en peu de temps. Patientez quelques minutes avant de continuer."
-)
+
+def _too_many_messages():
+    return _("Vous avez envoyé beaucoup de messages en peu de temps. Patientez quelques minutes avant de continuer.")
 
 
 def _user_conversations(user):
@@ -33,13 +35,13 @@ def _clean_message(request):
     if len(content) > MESSAGE_MAX_LENGTH:
         messages.error(
             request,
-            f"Votre message est trop long ({len(content)} caractères). "
-            f"La limite est de {MESSAGE_MAX_LENGTH} caractères."
+            _("Votre message est trop long (%(length)d caractères). La limite est de %(max)d caractères.")
+            % {"length": len(content), "max": MESSAGE_MAX_LENGTH}
         )
         return None
 
     if ratelimit.hit("message", request.user.pk, limit=60, window_seconds=600):
-        messages.error(request, TOO_MANY_MESSAGES)
+        messages.error(request, _too_many_messages())
         return None
 
     return content
@@ -109,13 +111,13 @@ def chat(request, conversation_id):
     if request.method == "POST":
 
         if not other_user.is_active:
-            messages.error(request, "Ce membre n'est plus actif : vous ne pouvez plus lui écrire.")
+            messages.error(request, _("Ce membre n'est plus actif : vous ne pouvez plus lui écrire."))
             return redirect("chat", conversation_id=conversation.id)
 
         content = _clean_message(request)
 
         if content:
-            Message.objects.create(
+            message = Message.objects.create(
                 conversation=conversation,
                 sender=request.user,
                 content=content
@@ -126,6 +128,7 @@ def chat(request, conversation_id):
                 person2_deleted=False
             )
             conversation.mark_read_by(request.user)
+            notify_new_message(request, conversation, message)
 
         return redirect("chat", conversation_id=conversation.id)
 
@@ -186,13 +189,13 @@ def start_conversation(request, user_id):
         ):
             messages.error(
                 request,
-                "Vous avez démarré beaucoup de conversations aujourd'hui. Réessayez demain."
+                _("Vous avez démarré beaucoup de conversations aujourd'hui. Réessayez demain.")
             )
             return redirect("start_conversation", user_id=other_user.id)
 
         with transaction.atomic():
             conversation, _ = Conversation.get_or_create_between(request.user, other_user)
-            Message.objects.create(
+            message = Message.objects.create(
                 conversation=conversation,
                 sender=request.user,
                 content=content,
@@ -203,6 +206,7 @@ def start_conversation(request, user_id):
             )
             conversation.mark_read_by(request.user)
 
+        notify_new_message(request, conversation, message)
         return redirect("chat", conversation_id=conversation.id)
 
     # First contact: show an empty conversation with a message box.
@@ -238,7 +242,7 @@ def delete_conversation(request, conversation_id):
 
         conversation.save()
 
-        messages.success(request, "La conversation a été retirée de votre boîte de réception.")
+        messages.success(request, _("La conversation a été retirée de votre boîte de réception."))
 
     return redirect("inbox")
 
@@ -252,7 +256,7 @@ def report_user(request, user_id):
 
     # Prevent users from reporting themselves
     if reported_user == request.user:
-        messages.error(request, "Vous ne pouvez pas signaler votre propre compte.")
+        messages.error(request, _("Vous ne pouvez pas signaler votre propre compte."))
         return redirect("inbox")
 
     # Check whether this user has already been reported by the current user
@@ -262,7 +266,7 @@ def report_user(request, user_id):
     ).exists()
 
     if already_reported:
-        messages.info(request, "Vous avez déjà signalé cet utilisateur.")
+        messages.info(request, _("Vous avez déjà signalé cet utilisateur."))
         return redirect("inbox")
 
     if request.method == "POST":
@@ -276,7 +280,8 @@ def report_user(request, user_id):
         if reason not in valid_reasons:
             return render(request, "messaging/report_user.html", {
                 "reported_user": reported_user,
-                "error_message": "Veuillez sélectionner un motif valide.",
+                "reasons": UserReport.REASON_CHOICES,
+                "error_message": _("Veuillez sélectionner un motif valide."),
                 "description": description,
             })
 
@@ -284,7 +289,8 @@ def report_user(request, user_id):
         if len(description) > 1000:
             return render(request, "messaging/report_user.html", {
                 "reported_user": reported_user,
-                "error_message": "Votre description ne peut pas dépasser 1000 caractères.",
+                "reasons": UserReport.REASON_CHOICES,
+                "error_message": _("Votre description ne peut pas dépasser 1000 caractères."),
                 "selected_reason": reason,
                 "description": description,
             })
@@ -299,14 +305,15 @@ def report_user(request, user_id):
             )
 
         except IntegrityError:
-            messages.info(request, "Vous avez déjà signalé cet utilisateur.")
+            messages.info(request, _("Vous avez déjà signalé cet utilisateur."))
             return redirect("inbox")
 
-        messages.success(request, "Votre signalement a bien été envoyé.")
+        messages.success(request, _("Votre signalement a bien été envoyé."))
         return redirect("inbox")
 
     return render(request, "messaging/report_user.html", {
         "reported_user": reported_user,
+                "reasons": UserReport.REASON_CHOICES,
     })
 
 
@@ -326,7 +333,7 @@ def rate_user(request, conversation_id):
     if not conversation.both_participants_have_written():
         messages.info(
             request,
-            "Vous pourrez laisser un avis une fois que vous aurez tous les deux échangé des messages."
+            _("Vous pourrez laisser un avis une fois que vous aurez tous les deux échangé des messages.")
         )
         return redirect("chat", conversation_id=conversation.id)
 
@@ -339,7 +346,7 @@ def rate_user(request, conversation_id):
     if already_rated:
         messages.info(
             request,
-            "Vous avez déjà laissé un avis sur cet utilisateur."
+            _("Vous avez déjà laissé un avis sur cet utilisateur.")
         )
         return redirect("chat", conversation_id=conversation.id)
 
@@ -358,13 +365,13 @@ def rate_user(request, conversation_id):
         except IntegrityError:
             messages.info(
                 request,
-                "Vous avez déjà laissé un avis sur cet utilisateur."
+                _("Vous avez déjà laissé un avis sur cet utilisateur.")
             )
             return redirect("chat", conversation_id=conversation.id)
 
         messages.success(
             request,
-            "Votre avis a bien été envoyé. Merci !"
+            _("Votre avis a bien été envoyé. Merci !")
         )
 
         return redirect("chat", conversation_id=conversation.id)

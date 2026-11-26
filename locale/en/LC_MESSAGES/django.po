@@ -1,0 +1,2252 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr "Project-Id-Version: PACKAGE VERSION\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-11-25 17:13+0100\nPO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\nLast-Translator: FULL NAME <EMAIL@ADDRESS>\nLanguage-Team: LANGUAGE <LL@li.org>\nLanguage: en\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\accounts\context_processors.py:9
+msgid "Ce champ est obligatoire."
+msgstr "This field is required."
+
+#: .\accounts\context_processors.py:10
+msgid "Veuillez saisir une adresse e-mail valide."
+msgstr "Please enter a valid email address."
+
+#: .\accounts\context_processors.py:11
+msgid "Veuillez saisir un nombre valide."
+msgstr "Please enter a valid number."
+
+#: .\accounts\context_processors.py:12
+#: .\accounts\templates\accounts\login.html:32
+#: .\accounts\templates\accounts\password_reset_confirm.html:23
+#: .\accounts\templates\accounts\register.html:48
+msgid "Afficher le mot de passe"
+msgstr "Show password"
+
+#: .\accounts\context_processors.py:13
+msgid "Masquer le mot de passe"
+msgstr "Hide password"
+
+#: .\accounts\context_processors.py:14
+msgid "Aucun aéroport trouvé — vous pouvez garder votre saisie."
+msgstr "No airport found — you can keep what you typed."
+
+#: .\accounts\context_processors.py:15
+msgid "Afficher la liste des aéroports"
+msgstr "Show the list of airports"
+
+#: .\accounts\forms.py:15
+msgid "Saisissez un numéro de téléphone valide, par exemple +33 6 12 34 56 78."
+msgstr "Enter a valid phone number, for example +33 6 12 34 56 78."
+
+#: .\accounts\forms.py:19 .\accounts\forms.py:73
+#: .\accounts\templates\accounts\account.html:44
+#: .\accounts\templates\accounts\register.html:19
+msgid "Prénom"
+msgstr "First name"
+
+#: .\accounts\forms.py:20 .\accounts\forms.py:74
+#: .\accounts\templates\accounts\account.html:50
+#: .\accounts\templates\accounts\register.html:23
+msgid "Nom"
+msgstr "Last name"
+
+#: .\accounts\forms.py:22 .\accounts\templates\accounts\register.html:28
+msgid "Nom d'utilisateur"
+msgstr "Username"
+
+#: .\accounts\forms.py:27 .\accounts\forms.py:67
+#: .\accounts\templates\accounts\login.html:21
+#: .\accounts\templates\accounts\password_reset.html:19
+#: .\accounts\templates\accounts\register.html:33
+#: .\accounts\templates\accounts\resend_verification.html:20
+msgid "Adresse e-mail"
+msgstr "Email address"
+
+#: .\accounts\forms.py:28
+msgid "Téléphone"
+msgstr "Phone"
+
+#: .\accounts\forms.py:29 .\accounts\templates\accounts\account.html:26
+#: .\accounts\templates\accounts\account.html:132
+#: .\accounts\templates\accounts\login.html:27
+#: .\accounts\templates\accounts\register.html:44
+msgid "Mot de passe"
+msgstr "Password"
+
+#: .\accounts\forms.py:34
+msgid "Le nom d'utilisateur choisi existe déjà, veuillez en choisir un autre."
+msgstr "That username is already taken, please choose another one."
+
+#: .\accounts\forms.py:40
+msgid "Il existe déjà un compte avec cet e-mail, veuillez vous connecter."
+msgstr "An account with this email already exists, please log in."
+
+#: .\accounts\forms.py:75 .\accounts\templates\accounts\account.html:56
+#: .\accounts\templates\accounts\register.html:38
+msgid "Téléphone / WhatsApp"
+msgstr "Phone / WhatsApp"
+
+#: .\accounts\forms.py:96 .\messaging\templates\messaging\rate_user.html:23
+msgid "Votre note"
+msgstr "Your rating"
+
+#: .\accounts\forms.py:104
+msgid "Votre commentaire (facultatif)"
+msgstr "Your comment (optional)"
+
+#: .\accounts\forms.py:113
+msgid "Partagez votre expérience avec cet utilisateur..."
+msgstr "Share your experience with this member..."
+
+#: .\accounts\templates\accounts\_auth.html:8
+msgid "Diaspora · entraide"
+msgstr "Diaspora · mutual help"
+
+#: .\accounts\templates\accounts\_auth.html:9
+msgid "Quelqu'un fait <span>déjà le trajet.</span>"
+msgstr "Someone is <span>already making the trip.</span>"
+
+#: .\accounts\templates\accounts\_auth.html:10
+msgid "LeBonEtranger met en relation les voyageurs et ceux qui ont besoin d'eux : un colis à faire passer, un proche à accompagner."
+msgstr "LeBonEtranger connects travellers with the people who need them: a parcel to deliver, a relative to accompany."
+
+#: .\accounts\templates\accounts\_auth.html:12
+msgid "Des voyageurs vers Beyrouth et le monde entier"
+msgstr "Travellers to Beirut and all over the world"
+
+#: .\accounts\templates\accounts\_auth.html:13
+msgid "Accompagnement des proches sur le même vol"
+msgstr "Someone on the same flight for your relatives"
+
+#: .\accounts\templates\accounts\_auth.html:14
+msgid "Avis, signalements et messagerie privée"
+msgstr "Reviews, reporting and private messaging"
+
+#: .\accounts\templates\accounts\account.html:4
+#: .\accounts\templates\accounts\account.html:11 .\templates\base.html:72
+#: .\templates\base.html:80 .\templates\base.html:124
+msgid "Mon compte"
+msgstr "My account"
+
+#: .\accounts\templates\accounts\account.html:10
+#: .\posts\templates\posts\my_listings.html:10
+msgid "Votre espace"
+msgstr "Your space"
+
+#: .\accounts\templates\accounts\account.html:12
+msgid "Vos informations, vos e-mails, vos alertes de trajet et votre mot de passe."
+msgstr "Your details, your emails, your route alerts and your password."
+
+#: .\accounts\templates\accounts\account.html:15
+msgid "Voir mon profil public"
+msgstr "See my public profile"
+
+#: .\accounts\templates\accounts\account.html:22
+msgid "Sections du compte"
+msgstr "Account sections"
+
+#: .\accounts\templates\accounts\account.html:23
+#: .\accounts\templates\accounts\account.html:38
+msgid "Mes informations"
+msgstr "My details"
+
+#: .\accounts\templates\accounts\account.html:24
+#: .\accounts\templates\accounts\account.html:74
+msgid "E-mails"
+msgstr "Emails"
+
+#: .\accounts\templates\accounts\account.html:25
+msgid "Alertes de trajet"
+msgstr "Route alerts"
+
+#: .\accounts\templates\accounts\account.html:27
+msgid "Supprimer le compte"
+msgstr "Delete the account"
+
+#: .\accounts\templates\accounts\account.html:39
+#, python-format
+msgid "Connecté avec %(email)s. Votre téléphone n'est jamais affiché sur vos annonces."
+msgstr "Signed in as %(email)s. Your phone number is never shown on your listings."
+
+#: .\accounts\templates\accounts\account.html:63
+msgid "Enregistrer"
+msgstr "Save"
+
+#: .\accounts\templates\accounts\account.html:75
+msgid "Choisissez quand nous vous écrivons. Les e-mails partent dans la langue que vous utilisez sur le site."
+msgstr "Choose when we email you. Emails are sent in the language you use on the site."
+
+#: .\accounts\templates\accounts\account.html:80
+msgid "Quand quelqu'un m'écrit"
+msgstr "When someone writes to me"
+
+#: .\accounts\templates\accounts\account.html:81
+msgid "Un seul e-mail par conversation, jusqu'à ce que vous l'ouvriez."
+msgstr "Only one email per conversation, until you open it."
+
+#: .\accounts\templates\accounts\account.html:85
+msgid "Quand une annonce correspond à mes trajets"
+msgstr "When a listing matches my routes"
+
+#: .\accounts\templates\accounts\account.html:86
+msgid "Un voyageur fait le trajet de votre demande, quelqu'un a besoin de votre trajet, ou une alerte se déclenche."
+msgstr "A traveller is making the trip of your request, someone needs your trip, or one of your alerts goes off."
+
+#: .\accounts\templates\accounts\account.html:89
+msgid "Enregistrer mes préférences"
+msgstr "Save my preferences"
+
+#: .\accounts\templates\accounts\account.html:98
+#: .\accounts\templates\accounts\home.html:43
+msgid "Mes alertes de trajet"
+msgstr "My route alerts"
+
+#: .\accounts\templates\accounts\account.html:99
+#, python-format
+msgid "Créez une alerte depuis une recherche sur les pages Voyageurs ou Demandes (jusqu'à %(max)s)."
+msgstr "Create an alert from a search on the Travellers or Requests pages (up to %(max)s)."
+
+#: .\accounts\templates\accounts\account.html:109
+#, python-format
+msgid "dernier e-mail le %(date)s"
+msgstr "last email on %(date)s"
+
+#: .\accounts\templates\accounts\account.html:113
+#: .\posts\templates\posts\my_listings.html:46
+#: .\posts\templates\posts\my_listings.html:77
+#: .\posts\templates\posts\my_listings.html:107
+#: .\posts\templates\posts\partials\_pass_elderly.html:27
+#: .\posts\templates\posts\partials\_pass_offer.html:35
+#: .\posts\templates\posts\partials\_pass_package.html:29
+msgid "Supprimer"
+msgstr "Delete"
+
+#: .\accounts\templates\accounts\account.html:119
+msgid "Aucune alerte pour le moment. Cherchez un trajet (départ et arrivée), puis cliquez sur « Me prévenir »."
+msgstr "No alerts yet. Search for a route (departure and arrival), then click “Alert me”."
+
+#: .\accounts\templates\accounts\account.html:121
+msgid "Chercher un voyageur"
+msgstr "Find a traveller"
+
+#: .\accounts\templates\accounts\account.html:122
+msgid "Chercher une demande"
+msgstr "Find a request"
+
+#: .\accounts\templates\accounts\account.html:135
+msgid "Mot de passe actuel"
+msgstr "Current password"
+
+#: .\accounts\templates\accounts\account.html:141
+#: .\accounts\templates\accounts\password_reset_confirm.html:4
+#: .\accounts\templates\accounts\password_reset_confirm.html:8
+#: .\accounts\templates\accounts\password_reset_confirm.html:20
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+#: .\accounts\templates\accounts\account.html:146
+#: .\accounts\templates\accounts\password_reset_confirm.html:28
+msgid "Confirmer le mot de passe"
+msgstr "Confirm the password"
+
+#: .\accounts\templates\accounts\account.html:152
+msgid "Changer le mot de passe"
+msgstr "Change password"
+
+#: .\accounts\templates\accounts\account.html:158
+msgid "Supprimer définitivement votre compte ? Cette action est irréversible."
+msgstr "Permanently delete your account? This cannot be undone."
+
+#: .\accounts\templates\accounts\account.html:163
+#: .\accounts\templates\accounts\account.html:177
+msgid "Supprimer mon compte"
+msgstr "Delete my account"
+
+#: .\accounts\templates\accounts\account.html:164
+msgid "Vos annonces, messages, avis et alertes seront supprimés définitivement. Cette action est irréversible."
+msgstr "Your listings, messages, reviews and alerts will be permanently deleted. This cannot be undone."
+
+#: .\accounts\templates\accounts\account.html:169
+msgid "Votre mot de passe"
+msgstr "Your password"
+
+#: .\accounts\templates\accounts\account.html:174
+msgid "Je comprends que mon compte et toutes mes données seront supprimés."
+msgstr "I understand that my account and all my data will be deleted."
+
+#: .\accounts\templates\accounts\email_verification_email.txt:1
+#: .\accounts\templates\accounts\password_reset_email.txt:1
+msgid "Bonjour,"
+msgstr "Hello,"
+
+#: .\accounts\templates\accounts\email_verification_email.txt:3
+msgid "Bienvenue sur LeBonEtranger !"
+msgstr "Welcome to LeBonEtranger!"
+
+#: .\accounts\templates\accounts\email_verification_email.txt:5
+msgid "Pour activer votre compte, cliquez sur le lien ci-dessous :"
+msgstr "To activate your account, click the link below:"
+
+#: .\accounts\templates\accounts\email_verification_email.txt:9
+msgid "Si vous n'avez pas créé de compte sur LeBonEtranger, ignorez cet e-mail."
+msgstr "If you did not create an account on LeBonEtranger, you can ignore this email."
+
+#: .\accounts\templates\accounts\email_verification_email.txt:11
+#: .\accounts\templates\accounts\password_reset_email.txt:11
+#: .\messaging\templates\messaging\new_message_email.txt:14
+#: .\posts\templates\posts\alert_email.txt:11
+msgid "L'équipe LeBonEtranger"
+msgstr "The LeBonEtranger team"
+
+#: .\accounts\templates\accounts\home.html:4 .\templates\base.html:136
+msgid "Accueil"
+msgstr "Home"
+
+#: .\accounts\templates\accounts\home.html:9
+msgid "Voyagez autrement"
+msgstr "Travel differently"
+
+#: .\accounts\templates\accounts\home.html:10
+#, python-format
+msgid "Bonjour %(name)s."
+msgstr "Hello %(name)s."
+
+#: .\accounts\templates\accounts\home.html:10
+msgid "Où va-t-on ?"
+msgstr "Where to?"
+
+#: .\accounts\templates\accounts\home.html:11
+msgid "Connectez-vous avec des voyageurs et trouvez des solutions simples pour vos envois et vos proches."
+msgstr "Connect with travellers and find simple ways to send parcels and help your relatives travel."
+
+#: .\accounts\templates\accounts\home.html:26 .\templates\base.html:62
+msgid "Je voyage"
+msgstr "I'm travelling"
+
+#: .\accounts\templates\accounts\home.html:27
+msgid "Vous partez bientôt ? Publiez votre trajet et proposez de transporter des colis ou d'accompagner une personne âgée."
+msgstr "Leaving soon? Post your trip and offer to carry parcels or to accompany an elderly traveller."
+
+#: .\accounts\templates\accounts\home.html:28
+#: .\posts\templates\posts\demandes.html:43
+#: .\posts\templates\posts\offres.html:17
+msgid "Publier mon trajet"
+msgstr "Post my trip"
+
+#: .\accounts\templates\accounts\home.html:33
+msgid "Je cherche un voyageur"
+msgstr "I need a traveller"
+
+#: .\accounts\templates\accounts\home.html:34
+msgid "Un colis à faire passer, un proche à faire accompagner ? Publiez votre demande et trouvez quelqu'un qui fait le trajet."
+msgstr "A parcel to send, a relative who needs company? Post your request and find someone making the trip."
+
+#: .\accounts\templates\accounts\home.html:35
+#: .\posts\templates\posts\demandes.html:17
+#: .\posts\templates\posts\demandes.html:49
+#: .\posts\templates\posts\my_listings.html:16
+#: .\posts\templates\posts\my_listings.html:84
+#: .\posts\templates\posts\offres.html:49 .\posts\templates\posts\send.html:4
+msgid "Publier une demande"
+msgstr "Post a request"
+
+#: .\accounts\templates\accounts\home.html:41
+msgid "Mes trajets à venir"
+msgstr "My upcoming trips"
+
+#: .\accounts\templates\accounts\home.html:42
+msgid "Mes demandes en cours"
+msgstr "My open requests"
+
+#: .\accounts\templates\accounts\home.html:49
+#: .\posts\templates\posts\offres.html:33
+msgid "Prochains départs"
+msgstr "Next departures"
+
+#: .\accounts\templates\accounts\home.html:50
+msgid "Des membres qui partent bientôt avec de la place dans leurs bagages."
+msgstr "Members leaving soon with room in their luggage."
+
+#: .\accounts\templates\accounts\home.html:52 .\templates\404.html:15
+msgid "Voir les offres de voyage"
+msgstr "See travel offers"
+
+#: .\accounts\templates\accounts\home.html:61
+#: .\accounts\templates\accounts\public_profile.html:54
+#: .\posts\templates\posts\announcement_detail.html:24
+#: .\posts\templates\posts\partials\_pass_offer.html:5
+msgid "Voyageur"
+msgstr "Traveller"
+
+#: .\accounts\templates\accounts\home.html:64
+msgid "Aucun départ prévu pour le moment. Revenez bientôt, ou créez une alerte depuis la page des offres."
+msgstr "No departures planned yet. Come back soon, or create an alert from the offers page."
+
+#: .\accounts\templates\accounts\home.html:72
+msgid "Dernières demandes"
+msgstr "Latest requests"
+
+#: .\accounts\templates\accounts\home.html:73
+msgid "Vous faites l'un de ces trajets ? Proposez votre aide."
+msgstr "Making one of these trips? Offer your help."
+
+#: .\accounts\templates\accounts\home.html:75
+msgid "Voir les demandes d'envoi"
+msgstr "See delivery requests"
+
+#: .\accounts\templates\accounts\home.html:82
+#: .\accounts\templates\accounts\public_profile.html:64
+#: .\posts\templates\posts\my_listings.html:69
+#, python-format
+msgid "avant le %(date)s"
+msgstr "before %(date)s"
+
+#: .\accounts\templates\accounts\home.html:84
+#: .\accounts\templates\accounts\public_profile.html:67
+#: .\posts\templates\posts\announcement_detail.html:37
+#: .\posts\templates\posts\partials\_pass_package.html:5
+msgid "Colis"
+msgstr "Parcel"
+
+#: .\accounts\templates\accounts\home.html:87
+msgid "Aucune demande pour le moment."
+msgstr "No requests yet."
+
+#: .\accounts\templates\accounts\home.html:93
+msgid "Comment ça marche"
+msgstr "How it works"
+
+#: .\accounts\templates\accounts\home.html:95
+msgid "Publiez"
+msgstr "Post"
+
+#: .\accounts\templates\accounts\home.html:95
+msgid "Votre trajet ou votre demande, en une minute."
+msgstr "Your trip or your request, in a minute."
+
+#: .\accounts\templates\accounts\home.html:96
+msgid "Échangez"
+msgstr "Talk"
+
+#: .\accounts\templates\accounts\home.html:96
+msgid "Discutez par la messagerie privée et rencontrez-vous avant le départ."
+msgstr "Chat through private messages and meet before departure."
+
+#: .\accounts\templates\accounts\home.html:97
+msgid "Remerciez"
+msgstr "Say thanks"
+
+#: .\accounts\templates\accounts\home.html:97
+msgid "Laissez un avis : la confiance se construit membre après membre."
+msgstr "Leave a review: trust is built one member at a time."
+
+#: .\accounts\templates\accounts\login.html:4
+msgid "Connexion"
+msgstr "Log in"
+
+#: .\accounts\templates\accounts\login.html:7
+msgid "Heureux de vous revoir."
+msgstr "Good to see you again."
+
+#: .\accounts\templates\accounts\login.html:8
+msgid "Connectez-vous pour retrouver vos annonces et vos messages."
+msgstr "Log in to see your listings and your messages."
+
+#: .\accounts\templates\accounts\login.html:15
+#: .\accounts\templates\accounts\resend_verification.html:4
+msgid "Renvoyer l'e-mail de vérification"
+msgstr "Resend the verification email"
+
+#: .\accounts\templates\accounts\login.html:22
+#: .\accounts\templates\accounts\password_reset.html:20
+#: .\accounts\templates\accounts\register.html:35
+#: .\accounts\templates\accounts\resend_verification.html:21
+msgid "vous@exemple.com"
+msgstr "you@example.com"
+
+#: .\accounts\templates\accounts\login.html:28
+#: .\accounts\templates\accounts\password_reset.html:7
+msgid "Mot de passe oublié ?"
+msgstr "Forgot your password?"
+
+#: .\accounts\templates\accounts\login.html:31
+msgid "Entrez votre mot de passe"
+msgstr "Enter your password"
+
+#: .\accounts\templates\accounts\login.html:35
+#: .\accounts\templates\accounts\password_reset_complete.html:6
+#: .\accounts\templates\accounts\verify_email.html:6 .\templates\base.html:90
+#: .\templates\base.html:126
+msgid "Se connecter"
+msgstr "Log in"
+
+#: .\accounts\templates\accounts\login.html:39
+msgid "Vous n'avez pas encore de compte ?"
+msgstr "Don't have an account yet?"
+
+#: .\accounts\templates\accounts\login.html:39
+msgid "Inscrivez-vous"
+msgstr "Sign up"
+
+#: .\accounts\templates\accounts\password_reset.html:4
+msgid "Mot de passe oublié"
+msgstr "Forgotten password"
+
+#: .\accounts\templates\accounts\password_reset.html:8
+msgid "Entrez votre adresse e-mail pour recevoir un lien de réinitialisation."
+msgstr "Enter your email address to receive a reset link."
+
+#: .\accounts\templates\accounts\password_reset.html:23
+msgid "Envoyer le lien"
+msgstr "Send the link"
+
+#: .\accounts\templates\accounts\password_reset.html:26
+#: .\accounts\templates\accounts\password_reset_done.html:9
+#: .\accounts\templates\accounts\resend_verification.html:27
+#: .\accounts\templates\accounts\verification_failed.html:10
+msgid "Retour à la connexion"
+msgstr "Back to log in"
+
+#: .\accounts\templates\accounts\password_reset_complete.html:3
+msgid "Mot de passe modifié"
+msgstr "Password changed"
+
+#: .\accounts\templates\accounts\password_reset_complete.html:4
+msgid "Mot de passe modifié !"
+msgstr "Password changed!"
+
+#: .\accounts\templates\accounts\password_reset_complete.html:5
+msgid "Votre mot de passe a été réinitialisé avec succès."
+msgstr "Your password has been reset."
+
+#: .\accounts\templates\accounts\password_reset_confirm.html:9
+msgid "Choisissez votre nouveau mot de passe."
+msgstr "Choose your new password."
+
+#: .\accounts\templates\accounts\password_reset_confirm.html:25
+msgid "Au moins 8 caractères, pas uniquement des chiffres."
+msgstr "At least 8 characters, not only digits."
+
+#: .\accounts\templates\accounts\password_reset_confirm.html:31
+msgid "Modifier le mot de passe"
+msgstr "Change the password"
+
+#: .\accounts\templates\accounts\password_reset_confirm.html:36
+#: .\accounts\templates\accounts\verification_failed.html:3
+#: .\accounts\templates\accounts\verification_failed.html:6
+msgid "Lien invalide ou expiré"
+msgstr "Invalid or expired link"
+
+#: .\accounts\templates\accounts\password_reset_confirm.html:37
+msgid "Ce lien a déjà servi ou n'est plus valable."
+msgstr "This link has already been used or is no longer valid."
+
+#: .\accounts\templates\accounts\password_reset_confirm.html:38
+msgid "Demander un nouveau lien"
+msgstr "Request a new link"
+
+#: .\accounts\templates\accounts\password_reset_done.html:3
+#: .\accounts\templates\accounts\password_reset_done.html:6
+msgid "Vérifiez votre boîte mail"
+msgstr "Check your inbox"
+
+#: .\accounts\templates\accounts\password_reset_done.html:7
+msgid "Si un compte existe avec cette adresse e-mail, vous recevrez un lien pour réinitialiser votre mot de passe."
+msgstr "If an account exists with this email address, you will receive a link to reset your password."
+
+#: .\accounts\templates\accounts\password_reset_done.html:8
+msgid "Pensez à regarder dans vos courriers indésirables."
+msgstr "Remember to check your spam folder."
+
+#: .\accounts\templates\accounts\password_reset_email.txt:3
+msgid "Vous avez demandé la réinitialisation de votre mot de passe LeBonEtranger."
+msgstr "You asked to reset your LeBonEtranger password."
+
+#: .\accounts\templates\accounts\password_reset_email.txt:5
+msgid "Cliquez sur le lien ci-dessous pour choisir un nouveau mot de passe :"
+msgstr "Click the link below to choose a new password:"
+
+#: .\accounts\templates\accounts\password_reset_email.txt:9
+msgid "Si vous n'avez pas demandé cette réinitialisation, ignorez cet e-mail."
+msgstr "If you did not ask for this, you can ignore this email."
+
+#: .\accounts\templates\accounts\password_reset_subject.txt:1
+msgid "Réinitialisation de votre mot de passe - LeBonEtranger"
+msgstr "Reset your password - LeBonEtranger"
+
+#: .\accounts\templates\accounts\public_profile.html:4
+#: .\messaging\templates\messaging\inbox.html:28
+#, python-format
+msgid "Profil de %(name)s"
+msgstr "%(name)s's profile"
+
+#: .\accounts\templates\accounts\public_profile.html:12
+msgid "Profil membre"
+msgstr "Member profile"
+
+#: .\accounts\templates\accounts\public_profile.html:16
+#: .\posts\templates\posts\announcement_detail.html:65
+#, python-format
+msgid "Membre depuis %(date)s"
+msgstr "Member since %(date)s"
+
+#: .\accounts\templates\accounts\public_profile.html:19
+#: .\messaging\templates\messaging\inbox.html:47
+#: .\posts\templates\posts\partials\_person.html:7
+#, python-format
+msgid "%(counter)s avis"
+msgid_plural "%(counter)s avis"
+msgstr[0] "%(counter)s review"
+msgstr[1] "%(counter)s reviews"
+
+#: .\accounts\templates\accounts\public_profile.html:21
+msgid "Pas encore d'avis"
+msgstr "No reviews yet"
+
+#: .\accounts\templates\accounts\public_profile.html:28
+#: .\posts\templates\posts\announcement_detail.html:70
+msgid "Envoyer un message"
+msgstr "Send a message"
+
+#: .\accounts\templates\accounts\public_profile.html:29
+#: .\messaging\templates\messaging\conversation.html:23
+#: .\posts\templates\posts\partials\_pass_elderly.html:31
+#: .\posts\templates\posts\partials\_pass_offer.html:39
+#: .\posts\templates\posts\partials\_pass_package.html:33
+msgid "Signaler"
+msgstr "Report"
+
+#: .\accounts\templates\accounts\public_profile.html:31
+msgid "Modifier mon compte"
+msgstr "Edit my account"
+
+#: .\accounts\templates\accounts\public_profile.html:41
+msgid "Annonces"
+msgstr "Listings"
+
+#: .\accounts\templates\accounts\public_profile.html:50
+#: .\posts\templates\posts\my_listings.html:37
+#, python-format
+msgid "%(weight)s kg disponibles"
+msgstr "%(weight)s kg available"
+
+#: .\accounts\templates\accounts\public_profile.html:51
+msgid "Accompagnement possible"
+msgstr "Can accompany"
+
+#: .\accounts\templates\accounts\public_profile.html:73
+#: .\posts\templates\posts\announcement_detail.html:15
+#: .\posts\templates\posts\my_listings.html:96
+#: .\posts\templates\posts\partials\_pass_elderly.html:9
+#, python-format
+msgid "Départ de %(airport)s"
+msgstr "Departing from %(airport)s"
+
+#: .\accounts\templates\accounts\public_profile.html:76
+#: .\posts\templates\posts\my_listings.html:99
+#, python-format
+msgid "Vol %(flight)s"
+msgstr "Flight %(flight)s"
+
+#: .\accounts\templates\accounts\public_profile.html:79 .\posts\forms.py:77
+#: .\posts\templates\posts\announcement_detail.html:47
+#: .\posts\templates\posts\demandes.html:61
+#: .\posts\templates\posts\edit_elderly_request.html:13
+#: .\posts\templates\posts\partials\_pass_elderly.html:5
+msgid "Accompagnement"
+msgstr "Accompaniment"
+
+#: .\accounts\templates\accounts\public_profile.html:84
+msgid "Aucune annonce pour le moment."
+msgstr "No listings yet."
+
+#: .\accounts\templates\accounts\public_profile.html:91
+msgid "Avis"
+msgstr "Reviews"
+
+#: .\accounts\templates\accounts\public_profile.html:98
+#: .\messaging\templates\messaging\rate_user.html:27
+#, python-format
+msgid "%(n)s sur 5"
+msgstr "%(n)s out of 5"
+
+#: .\accounts\templates\accounts\public_profile.html:106
+msgid "Aucun avis pour le moment."
+msgstr "No reviews yet."
+
+#: .\accounts\templates\accounts\register.html:4 .\templates\base.html:91
+#: .\templates\base.html:127
+msgid "Créer un compte"
+msgstr "Sign up"
+
+#: .\accounts\templates\accounts\register.html:5
+msgid "Votre prochain voyage <span>commence ici.</span>"
+msgstr "Your next trip <span>starts here.</span>"
+
+#: .\accounts\templates\accounts\register.html:8
+msgid "Créez votre compte"
+msgstr "Create your account"
+
+#: .\accounts\templates\accounts\register.html:9
+msgid "Gratuit, en une minute. Vous recevrez un e-mail pour confirmer votre adresse."
+msgstr "Free, in one minute. You'll receive an email to confirm your address."
+
+#: .\accounts\templates\accounts\register.html:30
+msgid "Choisissez un nom d’utilisateur"
+msgstr "Choose a username"
+
+#: .\accounts\templates\accounts\register.html:40
+msgid "Ex. : +33 6 12 34 56 78"
+msgstr "E.g. +33 6 12 34 56 78"
+
+#: .\accounts\templates\accounts\register.html:41
+msgid "Jamais affiché sur vos annonces."
+msgstr "Never shown on your listings."
+
+#: .\accounts\templates\accounts\register.html:47
+msgid "Au moins 8 caractères"
+msgstr "At least 8 characters"
+
+#: .\accounts\templates\accounts\register.html:51
+msgid "Créer mon compte"
+msgstr "Create my account"
+
+#: .\accounts\templates\accounts\register.html:55
+msgid "Vous avez déjà un compte ?"
+msgstr "Already have an account?"
+
+#: .\accounts\templates\accounts\register.html:55
+msgid "Connectez-vous"
+msgstr "Log in"
+
+#: .\accounts\templates\accounts\resend_verification.html:7
+msgid "Activez votre compte"
+msgstr "Activate your account"
+
+#: .\accounts\templates\accounts\resend_verification.html:8
+msgid "Saisissez l'adresse utilisée lors de votre inscription : nous vous renverrons le lien de vérification."
+msgstr "Enter the address you signed up with: we'll send you the verification link again."
+
+#: .\accounts\templates\accounts\resend_verification.html:13
+msgid "Si un compte non vérifié existe avec cette adresse, un nouveau lien vient de lui être envoyé. Pensez à regarder dans vos courriers indésirables."
+msgstr "If an unverified account exists with this address, a new link has just been sent to it. Remember to check your spam folder."
+
+#: .\accounts\templates\accounts\resend_verification.html:24
+msgid "Envoyer un nouveau lien"
+msgstr "Send a new link"
+
+#: .\accounts\templates\accounts\verification_failed.html:7
+msgid "Nous n'avons pas pu vérifier votre adresse e-mail. Le lien est peut-être invalide ou a expiré."
+msgstr "We could not verify your email address. The link may be invalid or expired."
+
+#: .\accounts\templates\accounts\verification_failed.html:9
+msgid "Recevoir un nouveau lien"
+msgstr "Get a new link"
+
+#: .\accounts\templates\accounts\verification_sent.html:3
+#: .\accounts\templates\accounts\verification_sent.html:6
+msgid "Vérifiez votre adresse e-mail"
+msgstr "Verify your email address"
+
+#: .\accounts\templates\accounts\verification_sent.html:8
+msgid "Votre compte a été créé avec succès !"
+msgstr "Your account has been created!"
+
+#: .\accounts\templates\accounts\verification_sent.html:9
+msgid "Nous vous avons envoyé un e-mail contenant un lien pour vérifier votre adresse. Cliquez sur ce lien pour activer votre compte, puis connectez-vous."
+msgstr "We've sent you an email with a link to verify your address. Click the link to activate your account, then log in."
+
+#: .\accounts\templates\accounts\verification_sent.html:12
+msgid "Rien reçu après quelques minutes ?"
+msgstr "Nothing after a few minutes?"
+
+#: .\accounts\templates\accounts\verification_sent.html:12
+msgid "Renvoyer l'e-mail"
+msgstr "Resend the email"
+
+#: .\accounts\templates\accounts\verify_email.html:3
+msgid "Adresse e-mail vérifiée"
+msgstr "Email address verified"
+
+#: .\accounts\templates\accounts\verify_email.html:4
+msgid "Adresse e-mail vérifiée !"
+msgstr "Email address verified!"
+
+#: .\accounts\templates\accounts\verify_email.html:5
+msgid "Votre compte a été activé avec succès. Vous pouvez maintenant vous connecter."
+msgstr "Your account is now active. You can log in."
+
+#: .\accounts\views.py:38
+msgid "Trop de tentatives en peu de temps. Veuillez patienter quelques minutes avant de réessayer."
+msgstr "Too many attempts in a short time. Please wait a few minutes before trying again."
+
+#: .\accounts\views.py:56
+msgid "Vérification de votre adresse e-mail - LeBonEtranger"
+msgstr "Verify your email address - LeBonEtranger"
+
+#: .\accounts\views.py:104
+msgid "Ce nom d'utilisateur vient d'être pris, veuillez en choisir un autre."
+msgstr "This username was just taken, please choose another one."
+
+#: .\accounts\views.py:117
+msgid "Nous n'avons pas pu envoyer l'e-mail de vérification. Votre compte n'a pas été créé : veuillez réessayer dans quelques minutes."
+msgstr "We couldn't send the verification email. Your account was not created: please try again in a few minutes."
+
+#: .\accounts\views.py:237
+msgid "Veuillez saisir votre adresse e-mail et votre mot de passe."
+msgstr "Please enter your email address and your password."
+
+#: .\accounts\views.py:261
+msgid "Ce compte a été suspendu. Contactez l'équipe LeBonEtranger si vous pensez qu'il s'agit d'une erreur."
+msgstr "This account has been suspended. Contact the LeBonEtranger team if you think this is a mistake."
+
+#: .\accounts\views.py:265
+msgid "Votre adresse e-mail n'est pas encore vérifiée. Cliquez sur le lien reçu par e-mail pour activer votre compte."
+msgstr "Your email address is not verified yet. Click the link we emailed you to activate your account."
+
+#: .\accounts\views.py:270
+msgid "E-mail ou mot de passe incorrect."
+msgstr "Incorrect email or password."
+
+#: .\accounts\views.py:371
+msgid "Vos informations sont enregistrées."
+msgstr "Your details have been saved."
+
+#: .\accounts\views.py:378
+msgid "Vos préférences d'e-mail sont enregistrées."
+msgstr "Your email preferences have been saved."
+
+#: .\accounts\views.py:386
+msgid "Votre mot de passe est modifié."
+msgstr "Your password has been changed."
+
+#: .\accounts\views.py:391
+msgid "Mot de passe incorrect."
+msgstr "Incorrect password."
+
+#: .\accounts\views.py:393
+msgid "Cochez la case pour confirmer."
+msgstr "Tick the box to confirm."
+
+#: .\accounts\views.py:397
+msgid "Votre compte et vos annonces sont supprimés. Merci d'être passé par LeBonEtranger."
+msgstr "Your account and listings have been deleted. Thank you for using LeBonEtranger."
+
+#: .\messaging\models.py:117
+msgid "Harcèlement ou intimidation"
+msgstr "Harassment or intimidation"
+
+#: .\messaging\models.py:118
+msgid "Arnaque ou tentative de fraude"
+msgstr "Scam or attempted fraud"
+
+#: .\messaging\models.py:119
+msgid "Spam ou messages répétitifs"
+msgstr "Spam or repeated messages"
+
+#: .\messaging\models.py:120
+msgid "Messages inappropriés"
+msgstr "Inappropriate messages"
+
+#: .\messaging\models.py:121
+msgid "Faux profil ou usurpation d'identité"
+msgstr "Fake profile or impersonation"
+
+#: .\messaging\models.py:122 .\posts\models.py:111
+msgid "Autre"
+msgstr "Other"
+
+#: .\messaging\models.py:126 .\posts\models.py:115
+msgid "En attente"
+msgstr "Pending"
+
+#: .\messaging\models.py:127 .\posts\models.py:116
+msgid "Examiné"
+msgstr "Reviewed"
+
+#: .\messaging\models.py:128 .\posts\models.py:117
+msgid "Rejeté"
+msgstr "Dismissed"
+
+#: .\messaging\models.py:129 .\posts\models.py:118
+msgid "Action prise"
+msgstr "Action taken"
+
+#: .\messaging\notifications.py:39
+#, python-format
+msgid "%(name)s vous a écrit sur LeBonEtranger"
+msgstr "%(name)s wrote to you on LeBonEtranger"
+
+#: .\messaging\templates\messaging\conversation.html:4
+#, python-format
+msgid "Conversation avec %(name)s"
+msgstr "Conversation with %(name)s"
+
+#: .\messaging\templates\messaging\conversation.html:11
+#: .\messaging\templates\messaging\report_user.html:9
+msgid "Retour aux messages"
+msgstr "Back to messages"
+
+#: .\messaging\templates\messaging\conversation.html:15
+msgid "Conversation privée"
+msgstr "Private conversation"
+
+#: .\messaging\templates\messaging\conversation.html:19
+msgid "Avis envoyé"
+msgstr "Review sent"
+
+#: .\messaging\templates\messaging\conversation.html:21
+msgid "Évaluer"
+msgstr "Rate"
+
+#: .\messaging\templates\messaging\conversation.html:23
+msgid "Signaler cet utilisateur"
+msgstr "Report this member"
+
+#: .\messaging\templates\messaging\conversation.html:27
+msgid "Rencontrez-vous avant de confier quoi que ce soit, et ne partagez jamais de codes ou de mots de passe."
+msgstr "Meet before handing anything over, and never share codes or passwords."
+
+#: .\messaging\templates\messaging\conversation.html:43
+#: .\messaging\templates\messaging\inbox.html:42
+msgid "Aucun message pour le moment."
+msgstr "No messages yet."
+
+#: .\messaging\templates\messaging\conversation.html:44
+msgid "Envoyez le premier message pour commencer la conversation !"
+msgstr "Send the first message to start the conversation!"
+
+#: .\messaging\templates\messaging\conversation.html:52
+msgid "Écrivez votre message…"
+msgstr "Write your message…"
+
+#: .\messaging\templates\messaging\conversation.html:52
+msgid "Votre message"
+msgstr "Your message"
+
+#: .\messaging\templates\messaging\conversation.html:54
+msgid "Envoyer le message"
+msgstr "Send the message"
+
+#: .\messaging\templates\messaging\conversation.html:54
+msgid "Envoyer"
+msgstr "Send"
+
+#: .\messaging\templates\messaging\conversation.html:57
+msgid "Ce membre n'est plus actif sur LeBonEtranger."
+msgstr "This member is no longer active on LeBonEtranger."
+
+#: .\messaging\templates\messaging\inbox.html:4
+#: .\messaging\templates\messaging\inbox.html:10
+msgid "Mes messages"
+msgstr "My messages"
+
+#: .\messaging\templates\messaging\inbox.html:9
+msgid "Votre espace personnel"
+msgstr "Your personal space"
+
+#: .\messaging\templates\messaging\inbox.html:11
+msgid "Retrouvez toutes vos conversations avec les autres membres de LeBonEtranger."
+msgstr "All your conversations with other LeBonEtranger members."
+
+#: .\messaging\templates\messaging\inbox.html:19
+msgid "Boîte de réception"
+msgstr "Inbox"
+
+#: .\messaging\templates\messaging\inbox.html:20
+#, python-format
+msgid "%(counter)s conversation"
+msgid_plural "%(counter)s conversations"
+msgstr[0] "%(counter)s conversation"
+msgstr[1] "%(counter)s conversations"
+
+#: .\messaging\templates\messaging\inbox.html:33
+msgid "Nouveau message"
+msgstr "New message"
+
+#: .\messaging\templates\messaging\inbox.html:39
+msgid "Vous :"
+msgstr "You:"
+
+#: .\messaging\templates\messaging\inbox.html:50
+msgid "Retirer cette conversation de votre boîte de réception ?"
+msgstr "Remove this conversation from your inbox?"
+
+#: .\messaging\templates\messaging\inbox.html:52
+msgid "Supprimer la conversation"
+msgstr "Delete the conversation"
+
+#: .\messaging\templates\messaging\inbox.html:60
+msgid "Aucune conversation pour le moment"
+msgstr "No conversations yet"
+
+#: .\messaging\templates\messaging\inbox.html:61
+msgid "Lorsque vous contacterez un voyageur ou qu'un membre vous écrira, vos conversations apparaîtront ici."
+msgstr "When you contact a traveller or a member writes to you, your conversations will appear here."
+
+#: .\messaging\templates\messaging\inbox.html:62
+msgid "Découvrir les offres"
+msgstr "Browse travel offers"
+
+#: .\messaging\templates\messaging\new_message_email.txt:1
+#, python-format
+msgid "Bonjour %(recipient_name)s,"
+msgstr "Hello %(recipient_name)s,"
+
+#: .\messaging\templates\messaging\new_message_email.txt:3
+#, python-format
+msgid "%(sender_name)s vous a écrit sur LeBonEtranger :"
+msgstr "%(sender_name)s wrote to you on LeBonEtranger:"
+
+#: .\messaging\templates\messaging\new_message_email.txt:7
+msgid "Lire et répondre :"
+msgstr "Read and reply:"
+
+#: .\messaging\templates\messaging\new_message_email.txt:10
+msgid "Pour votre sécurité, gardez vos échanges sur la messagerie du site jusqu'à ce que vous vous soyez rencontrés."
+msgstr "For your safety, keep your conversation on the site's messaging until you have met in person."
+
+#: .\messaging\templates\messaging\new_message_email.txt:12
+msgid "Vous ne voulez plus recevoir ces e-mails ? Désactivez-les dans Mon compte :"
+msgstr "Don't want these emails any more? Turn them off in My account:"
+
+#: .\messaging\templates\messaging\rate_user.html:4
+#: .\messaging\templates\messaging\rate_user.html:11
+msgid "Évaluer cet utilisateur"
+msgstr "Rate this member"
+
+#: .\messaging\templates\messaging\rate_user.html:9
+msgid "Retour à la conversation"
+msgstr "Back to the conversation"
+
+#: .\messaging\templates\messaging\rate_user.html:10
+msgid "Votre avis compte"
+msgstr "Your review matters"
+
+#: .\messaging\templates\messaging\rate_user.html:12
+#, python-format
+msgid "Partagez votre expérience avec %(name)s."
+msgstr "Share your experience with %(name)s."
+
+#: .\messaging\templates\messaging\rate_user.html:34
+msgid "Votre commentaire"
+msgstr "Your comment"
+
+#: .\messaging\templates\messaging\rate_user.html:34
+#: .\messaging\templates\messaging\report_user.html:53
+#: .\posts\templates\posts\partials\_elderly_fields.html:31
+#: .\posts\templates\posts\partials\_package_fields.html:59
+#: .\posts\templates\posts\partials\_trip_fields.html:69
+#: .\posts\templates\posts\report_post.html:50
+msgid "facultatif"
+msgstr "optional"
+
+#: .\messaging\templates\messaging\rate_user.html:40
+msgid "Votre avis ne pourra pas être modifié après son envoi."
+msgstr "Your review can't be changed once it's sent."
+
+#: .\messaging\templates\messaging\rate_user.html:43
+#: .\messaging\templates\messaging\report_user.html:60
+#: .\posts\templates\posts\edit_elderly_request.html:26
+#: .\posts\templates\posts\edit_offer.html:26
+#: .\posts\templates\posts\edit_request.html:26
+#: .\posts\templates\posts\report_post.html:57
+#: .\posts\templates\posts\send.html:51 .\posts\templates\posts\send.html:90
+#: .\posts\templates\posts\travel.html:37
+msgid "Annuler"
+msgstr "Cancel"
+
+#: .\messaging\templates\messaging\rate_user.html:44
+msgid "Envoyer mon avis"
+msgstr "Send my review"
+
+#: .\messaging\templates\messaging\report_user.html:4
+#: .\messaging\templates\messaging\report_user.html:11
+msgid "Signaler un utilisateur"
+msgstr "Report a member"
+
+#: .\messaging\templates\messaging\report_user.html:10
+msgid "Sécurité de la communauté"
+msgstr "Community safety"
+
+#: .\messaging\templates\messaging\report_user.html:12
+msgid "Aidez-nous à garder LeBonEtranger sûr et agréable pour tout le monde."
+msgstr "Help us keep LeBonEtranger safe and pleasant for everyone."
+
+#: .\messaging\templates\messaging\report_user.html:23
+msgid "Utilisateur signalé"
+msgstr "Reported member"
+
+#: .\messaging\templates\messaging\report_user.html:30
+msgid "Pourquoi signalez-vous cet utilisateur ?"
+msgstr "Why are you reporting this member?"
+
+#: .\messaging\templates\messaging\report_user.html:31
+msgid "Sélectionnez le motif qui correspond le mieux à votre signalement."
+msgstr "Choose the reason that best matches your report."
+
+#: .\messaging\templates\messaging\report_user.html:36
+msgid "Comportement agressif, menaces ou harcèlement."
+msgstr "Aggressive behaviour, threats or harassment."
+
+#: .\messaging\templates\messaging\report_user.html:37
+msgid "Tentative d'escroquerie ou comportement frauduleux."
+msgstr "Attempted scam or fraudulent behaviour."
+
+#: .\messaging\templates\messaging\report_user.html:38
+msgid "Messages non sollicités ou répétitifs."
+msgstr "Unwanted or repeated messages."
+
+#: .\messaging\templates\messaging\report_user.html:39
+msgid "Contenu offensant ou inadapté."
+msgstr "Offensive or unsuitable content."
+
+#: .\messaging\templates\messaging\report_user.html:40
+msgid "Compte suspect ou identité usurpée."
+msgstr "Suspicious account or stolen identity."
+
+#: .\messaging\templates\messaging\report_user.html:41
+#: .\posts\templates\posts\report_post.html:38
+msgid "Une autre raison qui n'est pas listée ci-dessus."
+msgstr "Another reason that isn't listed above."
+
+#: .\messaging\templates\messaging\report_user.html:53 .\posts\forms.py:79
+#: .\posts\forms.py:121
+#: .\posts\templates\posts\partials\_package_fields.html:59
+#: .\posts\templates\posts\partials\_trip_fields.html:69
+#: .\posts\templates\posts\report_post.html:50
+msgid "Informations complémentaires"
+msgstr "Additional information"
+
+#: .\messaging\templates\messaging\report_user.html:55
+msgid "Décrivez ce qui s’est passé…"
+msgstr "Describe what happened…"
+
+#: .\messaging\templates\messaging\report_user.html:61
+#: .\posts\templates\posts\report_post.html:58
+msgid "Envoyer le signalement"
+msgstr "Send the report"
+
+#: .\messaging\views.py:18
+msgid "Vous avez envoyé beaucoup de messages en peu de temps. Patientez quelques minutes avant de continuer."
+msgstr "You've sent a lot of messages in a short time. Please wait a few minutes before continuing."
+
+#: .\messaging\views.py:38
+#, python-format
+msgid "Votre message est trop long (%(length)d caractères). La limite est de %(max)d caractères."
+msgstr "Your message is too long (%(length)d characters). The limit is %(max)d characters."
+
+#: .\messaging\views.py:114
+msgid "Ce membre n'est plus actif : vous ne pouvez plus lui écrire."
+msgstr "This member is no longer active: you can't write to them any more."
+
+#: .\messaging\views.py:192
+msgid "Vous avez démarré beaucoup de conversations aujourd'hui. Réessayez demain."
+msgstr "You've started a lot of conversations today. Try again tomorrow."
+
+#: .\messaging\views.py:245
+msgid "La conversation a été retirée de votre boîte de réception."
+msgstr "The conversation has been removed from your inbox."
+
+#: .\messaging\views.py:259
+msgid "Vous ne pouvez pas signaler votre propre compte."
+msgstr "You can't report your own account."
+
+#: .\messaging\views.py:269 .\messaging\views.py:308
+msgid "Vous avez déjà signalé cet utilisateur."
+msgstr "You have already reported this member."
+
+#: .\messaging\views.py:284
+msgid "Veuillez sélectionner un motif valide."
+msgstr "Please choose a valid reason."
+
+#: .\messaging\views.py:293 .\posts\views.py:403
+msgid "Votre description ne peut pas dépasser 1000 caractères."
+msgstr "Your description can't be longer than 1000 characters."
+
+#: .\messaging\views.py:311
+msgid "Votre signalement a bien été envoyé."
+msgstr "Your report has been sent."
+
+#: .\messaging\views.py:336
+msgid "Vous pourrez laisser un avis une fois que vous aurez tous les deux échangé des messages."
+msgstr "You can leave a review once you have both exchanged messages."
+
+#: .\messaging\views.py:349 .\messaging\views.py:368
+msgid "Vous avez déjà laissé un avis sur cet utilisateur."
+msgstr "You have already reviewed this member."
+
+#: .\messaging\views.py:374
+msgid "Votre avis a bien été envoyé. Merci !"
+msgstr "Your review has been sent. Thank you!"
+
+#: .\posts\alerts.py:116
+#, python-format
+msgid "votre demande d'envoi %(origin)s → %(destination)s"
+msgstr "your delivery request %(origin)s → %(destination)s"
+
+#: .\posts\alerts.py:118
+#, python-format
+msgid "votre trajet %(origin)s → %(destination)s"
+msgstr "your trip %(origin)s → %(destination)s"
+
+#: .\posts\alerts.py:119
+#, python-format
+msgid "votre alerte %(origin)s → %(destination)s"
+msgstr "your alert %(origin)s → %(destination)s"
+
+#: .\posts\alerts.py:127
+#, python-format
+msgid "Un voyageur fait votre trajet : %(origin)s → %(destination)s le %(date)s"
+msgstr "A traveller is making your trip: %(origin)s → %(destination)s on %(date)s"
+
+#: .\posts\alerts.py:130
+#, python-format
+msgid "%(name)s part de %(origin)s à %(destination)s le %(date)s et a %(weight)s kg de place dans ses bagages."
+msgstr "%(name)s is flying from %(origin)s to %(destination)s on %(date)s and has %(weight)s kg of room in their luggage."
+
+#: .\posts\alerts.py:136
+msgid "Cette personne peut aussi accompagner un proche."
+msgstr "They can also accompany a relative."
+
+#: .\posts\alerts.py:138
+#, python-format
+msgid "Quelqu'un a besoin de votre trajet : %(origin)s → %(destination)s"
+msgstr "Someone needs your trip: %(origin)s → %(destination)s"
+
+#: .\posts\alerts.py:141
+#, python-format
+msgid "%(name)s cherche quelqu'un qui va de %(origin)s à %(destination)s avant le %(date)s pour un colis (%(item)s)."
+msgstr "%(name)s is looking for someone going from %(origin)s to %(destination)s before %(date)s to carry a parcel (%(item)s)."
+
+#: .\posts\forms.py:7
+msgid "La date ne peut pas être dans le passé."
+msgstr "The date can't be in the past."
+
+#: .\posts\forms.py:72 .\posts\templates\posts\announcement_detail.html:26
+#: .\posts\templates\posts\offres.html:23
+#: .\posts\templates\posts\partials\_pass_offer.html:14
+#: .\posts\templates\posts\partials\_trip_fields.html:22
+msgid "Date du voyage"
+msgstr "Travel date"
+
+#: .\posts\forms.py:73 .\posts\forms.py:118
+#: .\posts\templates\posts\partials\_elderly_fields.html:16
+#: .\posts\templates\posts\partials\_package_fields.html:19
+#: .\posts\templates\posts\partials\_trip_fields.html:4
+msgid "Aéroport de départ"
+msgstr "Departure airport"
+
+#: .\posts\forms.py:74 .\posts\forms.py:119
+#: .\posts\templates\posts\partials\_package_fields.html:27
+#: .\posts\templates\posts\partials\_trip_fields.html:12
+msgid "Aéroport d'arrivée"
+msgstr "Arrival airport"
+
+#: .\posts\forms.py:75 .\posts\templates\posts\announcement_detail.html:27
+msgid "Heure de départ"
+msgstr "Departure time"
+
+#: .\posts\forms.py:76
+msgid "Poids maximal"
+msgstr "Maximum weight"
+
+#: .\posts\forms.py:78 .\posts\templates\posts\announcement_detail.html:51
+#: .\posts\templates\posts\partials\_trip_fields.html:60
+msgid "Numéro de vol"
+msgstr "Flight number"
+
+#: .\posts\forms.py:83
+msgid "Ex. : pas de liquides, je peux récupérer le colis à Paris 15e, remise à l'arrivée à l'aéroport…"
+msgstr "E.g. no liquids, I can pick the parcel up in Paris 15th, handover at the arrival airport…"
+
+#: .\posts\forms.py:97
+msgid "Le numéro de vol est obligatoire pour proposer un accompagnement."
+msgstr "A flight number is required to offer to accompany someone."
+
+#: .\posts\forms.py:106
+msgid "L'aéroport d'arrivée doit être différent de l'aéroport de départ."
+msgstr "The arrival airport must be different from the departure airport."
+
+#: .\posts\forms.py:116 .\posts\templates\posts\partials\_package_fields.html:3
+msgid "Nom de l'article"
+msgstr "Item"
+
+#: .\posts\forms.py:117 .\posts\templates\posts\announcement_detail.html:40
+#: .\posts\templates\posts\send.html:65
+msgid "Poids"
+msgstr "Weight"
+
+#: .\posts\forms.py:120 .\posts\templates\posts\announcement_detail.html:41
+#: .\posts\templates\posts\demandes.html:23
+#: .\posts\templates\posts\partials\_pass_package.html:16
+msgid "Date limite"
+msgstr "Deadline"
+
+#: .\posts\forms.py:125
+msgid "Ex. : dimensions du colis, fragile, où le récupérer, qui le reçoit à l'arrivée…"
+msgstr "E.g. parcel size, fragile, where to pick it up, who receives it on arrival…"
+
+#: .\posts\forms.py:135
+msgid "La destination doit être différente de la ville de départ."
+msgstr "The destination must be different from the departure city."
+
+#: .\posts\forms.py:140
+msgid "Ville de départ"
+msgstr "Departure city"
+
+#: .\posts\forms.py:141
+msgid "Destination"
+msgstr "Destination"
+
+#: .\posts\forms.py:142 .\posts\templates\posts\travel.html:50
+msgid "Date"
+msgstr "Date"
+
+#: .\posts\forms.py:161 .\posts\templates\posts\announcement_detail.html:49
+#: .\posts\templates\posts\partials\_elderly_fields.html:4
+#: .\posts\templates\posts\partials\_pass_elderly.html:12
+msgid "Date du vol"
+msgstr "Flight date"
+
+#: .\posts\forms.py:162
+msgid "Heure du vol"
+msgstr "Flight time"
+
+#: .\posts\forms.py:163
+msgid "Aéroport"
+msgstr "Airport"
+
+#: .\posts\forms.py:164 .\posts\forms.py:189
+#: .\posts\templates\posts\partials\_elderly_fields.html:23
+msgid "Numéro du vol"
+msgstr "Flight number"
+
+#: .\posts\forms.py:165
+#: .\posts\templates\posts\partials\_elderly_fields.html:31
+msgid "Détails à ajouter"
+msgstr "Details"
+
+#: .\posts\forms.py:183
+#: .\posts\templates\posts\partials\_elderly_fields.html:18
+#: .\posts\templates\posts\partials\_trip_fields.html:6
+msgid "Ville ou aéroport, ex. : Paris"
+msgstr "City or airport, e.g. Paris"
+
+#: .\posts\forms.py:196
+msgid "Précisez le type d'accompagnement souhaité : aide à l'enregistrement, au dépôt des bagages, au contrôle de sécurité ou pendant le trajet jusqu'à l'arrivée.\n\nVous pouvez également mentionner les besoins pratiques que l'accompagnateur devrait connaître."
+msgstr "Describe the help you need: check-in, bag drop, security, or company during the journey until arrival.\n\nYou can also mention any practical needs the companion should know about."
+
+#: .\posts\models.py:12
+msgid "Le poids doit être d'au moins 0,1 kg."
+msgstr "The weight must be at least 0.1 kg."
+
+#: .\posts\models.py:13
+msgid "Le poids ne peut pas dépasser 100 kg."
+msgstr "The weight can't be more than 100 kg."
+
+#: .\posts\models.py:79
+msgid "Un voyageur fait ce trajet"
+msgstr "A traveller makes this trip"
+
+#: .\posts\models.py:80
+msgid "Quelqu'un a un envoi sur ce trajet"
+msgstr "Someone has something to send on this route"
+
+#: .\posts\models.py:107
+msgid "Annonce frauduleuse ou arnaque"
+msgstr "Fraudulent listing or scam"
+
+#: .\posts\models.py:108
+msgid "Informations fausses ou trompeuses"
+msgstr "False or misleading information"
+
+#: .\posts\models.py:109
+msgid "Contenu inapproprié"
+msgstr "Inappropriate content"
+
+#: .\posts\models.py:110
+msgid "Annonce interdite"
+msgstr "Prohibited listing"
+
+#: .\posts\templates\posts\alert_email.txt:1
+#, python-format
+msgid "Bonjour %(name)s,"
+msgstr "Hello %(name)s,"
+
+#: .\posts\templates\posts\alert_email.txt:5
+msgid "Voir l'annonce et écrire à cette personne :"
+msgstr "See the listing and write to this member:"
+
+#: .\posts\templates\posts\alert_email.txt:8
+#, python-format
+msgid "Vous recevez cet e-mail à cause de %(why)s."
+msgstr "You're receiving this email because of %(why)s."
+
+#: .\posts\templates\posts\alert_email.txt:9
+msgid "Gérer vos alertes ou les désactiver :"
+msgstr "Manage or turn off your alerts:"
+
+#: .\posts\templates\posts\announcement_detail.html:10
+#: .\posts\templates\posts\report_post.html:9
+msgid "Retour aux annonces"
+msgstr "Back to listings"
+
+#: .\posts\templates\posts\announcement_detail.html:28
+#: .\posts\templates\posts\partials\_pass_offer.html:16
+msgid "Place disponible"
+msgstr "Space available"
+
+#: .\posts\templates\posts\announcement_detail.html:31
+msgid "Accompagnement de personne âgée possible"
+msgstr "Can accompany an elderly traveller"
+
+#: .\posts\templates\posts\announcement_detail.html:34
+#: .\posts\templates\posts\partials\_pass_offer.html:25
+msgid "Infos du voyageur"
+msgstr "Traveller's notes"
+
+#: .\posts\templates\posts\announcement_detail.html:38
+msgid "Article"
+msgstr "Item"
+
+#: .\posts\templates\posts\announcement_detail.html:44
+#: .\posts\templates\posts\partials\_pass_package.html:19
+msgid "Précisions"
+msgstr "Details"
+
+#: .\posts\templates\posts\announcement_detail.html:50
+#: .\posts\templates\posts\partials\_pass_elderly.html:13
+msgid "Heure"
+msgstr "Time"
+
+#: .\posts\templates\posts\announcement_detail.html:54
+#: .\posts\templates\posts\partials\_pass_elderly.html:17
+msgid "Besoins"
+msgstr "Needs"
+
+#: .\posts\templates\posts\announcement_detail.html:57
+#: .\posts\templates\posts\partials\_pass_elderly.html:6
+#: .\posts\templates\posts\partials\_pass_offer.html:6
+#: .\posts\templates\posts\partials\_pass_package.html:6
+#, python-format
+msgid "Publié le %(date)s"
+msgstr "Posted on %(date)s"
+
+#: .\posts\templates\posts\announcement_detail.html:63
+msgid "Publié par"
+msgstr "Posted by"
+
+#: .\posts\templates\posts\announcement_detail.html:68
+msgid "Gérer mes annonces"
+msgstr "Manage my listings"
+
+#: .\posts\templates\posts\announcement_detail.html:71
+msgid "Voir le profil"
+msgstr "View profile"
+
+#: .\posts\templates\posts\demandes.html:4
+#: .\posts\templates\posts\demandes.html:13
+msgid "Demandes d'envoi"
+msgstr "Delivery requests"
+
+#: .\posts\templates\posts\demandes.html:12
+msgid "Ils cherchent un voyageur"
+msgstr "They need a traveller"
+
+#: .\posts\templates\posts\demandes.html:14
+msgid "Des colis à emporter et des proches à accompagner. Vous faites ce trajet ? Écrivez-leur."
+msgstr "Parcels to carry and relatives to accompany. Making this trip? Write to them."
+
+#: .\posts\templates\posts\demandes.html:24
+msgid "Nous vous écrirons dès que quelqu'un publie une demande sur ce trajet."
+msgstr "We'll email you as soon as someone posts a request on this route."
+
+#: .\posts\templates\posts\demandes.html:29
+msgid "Colis à emporter"
+msgstr "Parcels to carry"
+
+#: .\posts\templates\posts\demandes.html:30
+#: .\posts\templates\posts\demandes.html:65
+#, python-format
+msgid "%(counter)s demande"
+msgid_plural "%(counter)s demandes"
+msgstr[0] "%(counter)s request"
+msgstr[1] "%(counter)s requests"
+
+#: .\posts\templates\posts\demandes.html:40
+msgid "Aucune demande correspondante"
+msgstr "No matching requests"
+
+#: .\posts\templates\posts\demandes.html:41
+msgid "Personne n'a encore de colis sur ce trajet. Vous partez ? Publiez votre trajet pour être trouvé."
+msgstr "Nobody has a parcel on this route yet. Leaving soon? Post your trip so people can find you."
+
+#: .\posts\templates\posts\demandes.html:44
+msgid "Voir toutes les demandes"
+msgstr "See all requests"
+
+#: .\posts\templates\posts\demandes.html:47
+msgid "Aucune demande pour le moment"
+msgstr "No requests yet"
+
+#: .\posts\templates\posts\demandes.html:48
+msgid "Les nouvelles demandes apparaîtront ici. Vous pouvez être le premier à en publier une."
+msgstr "New requests will appear here. You can be the first to post one."
+
+#: .\posts\templates\posts\demandes.html:55
+msgid "Pages des demandes d'envoi"
+msgstr "Delivery request pages"
+
+#: .\posts\templates\posts\demandes.html:62
+msgid "Demandes d'accompagnement"
+msgstr "Accompaniment requests"
+
+#: .\posts\templates\posts\demandes.html:63
+msgid "Des familles cherchent quelqu'un sur le même vol pour aider un proche : enregistrement, bagages, correspondances."
+msgstr "Families looking for someone on the same flight to help a relative: check-in, luggage, connections."
+
+#: .\posts\templates\posts\demandes.html:74
+msgid "Aucune demande d'accompagnement pour le moment"
+msgstr "No accompaniment requests yet"
+
+#: .\posts\templates\posts\demandes.html:75
+msgid "Les nouvelles demandes apparaîtront ici."
+msgstr "New requests will appear here."
+
+#: .\posts\templates\posts\demandes.html:80
+msgid "Pages des demandes d'accompagnement"
+msgstr "Accompaniment request pages"
+
+#: .\posts\templates\posts\edit_elderly_request.html:4
+msgid "Modifier la demande"
+msgstr "Edit the request"
+
+#: .\posts\templates\posts\edit_elderly_request.html:12
+#: .\posts\templates\posts\edit_offer.html:12
+#: .\posts\templates\posts\edit_request.html:12
+#: .\posts\templates\posts\my_listings.html:4
+#: .\posts\templates\posts\my_listings.html:11 .\templates\base.html:78
+#: .\templates\base.html:123
+msgid "Mes annonces"
+msgstr "My listings"
+
+#: .\posts\templates\posts\edit_elderly_request.html:14
+msgid "Modifier la demande d'accompagnement"
+msgstr "Edit the accompaniment request"
+
+#: .\posts\templates\posts\edit_elderly_request.html:15
+msgid "Modifiez les informations concernant le voyage et les besoins d'accompagnement."
+msgstr "Update the travel details and the help needed."
+
+#: .\posts\templates\posts\edit_elderly_request.html:27
+#: .\posts\templates\posts\edit_offer.html:27
+#: .\posts\templates\posts\edit_request.html:27
+msgid "Enregistrer les modifications"
+msgstr "Save changes"
+
+#: .\posts\templates\posts\edit_offer.html:4
+#: .\posts\templates\posts\edit_offer.html:14
+msgid "Modifier mon offre"
+msgstr "Edit my offer"
+
+#: .\posts\templates\posts\edit_offer.html:13 .\posts\views.py:435
+msgid "Offre de voyage"
+msgstr "Travel offer"
+
+#: .\posts\templates\posts\edit_request.html:4
+#: .\posts\templates\posts\edit_request.html:14
+msgid "Modifier ma demande"
+msgstr "Edit my request"
+
+#: .\posts\templates\posts\edit_request.html:13
+msgid "Demande d'envoi"
+msgstr "Delivery request"
+
+#: .\posts\templates\posts\my_listings.html:12
+msgid "Retrouvez et gérez toutes vos annonces."
+msgstr "Find and manage all your listings."
+
+#: .\posts\templates\posts\my_listings.html:15
+#: .\posts\templates\posts\my_listings.html:53
+#: .\posts\templates\posts\travel.html:4
+msgid "Publier un trajet"
+msgstr "Post a trip"
+
+#: .\posts\templates\posts\my_listings.html:23
+#: .\posts\templates\posts\my_listings.html:29
+msgid "Mes offres"
+msgstr "My offers"
+
+#: .\posts\templates\posts\my_listings.html:24
+#: .\posts\templates\posts\my_listings.html:60
+msgid "Mes demandes"
+msgstr "My requests"
+
+#: .\posts\templates\posts\my_listings.html:25
+msgid "Accompagnements"
+msgstr "Accompaniments"
+
+#: .\posts\templates\posts\my_listings.html:38
+msgid "Accompagnement proposé"
+msgstr "Offers to accompany"
+
+#: .\posts\templates\posts\my_listings.html:39
+#: .\posts\templates\posts\my_listings.html:70
+#: .\posts\templates\posts\my_listings.html:100
+msgid "Expirée"
+msgstr "Expired"
+
+#: .\posts\templates\posts\my_listings.html:43
+#: .\posts\templates\posts\my_listings.html:74
+#: .\posts\templates\posts\my_listings.html:104
+#: .\posts\templates\posts\partials\_pass_elderly.html:24
+#: .\posts\templates\posts\partials\_pass_offer.html:32
+#: .\posts\templates\posts\partials\_pass_package.html:26
+msgid "Modifier"
+msgstr "Edit"
+
+#: .\posts\templates\posts\my_listings.html:44
+#: .\posts\templates\posts\partials\_pass_offer.html:33
+msgid "Voulez-vous vraiment supprimer cette offre ?"
+msgstr "Do you really want to delete this offer?"
+
+#: .\posts\templates\posts\my_listings.html:52
+msgid "Vous n'avez publié aucune offre."
+msgstr "You haven't posted any offers."
+
+#: .\posts\templates\posts\my_listings.html:75
+#: .\posts\templates\posts\my_listings.html:105
+#: .\posts\templates\posts\partials\_pass_elderly.html:25
+#: .\posts\templates\posts\partials\_pass_package.html:27
+msgid "Voulez-vous vraiment supprimer cette demande ?"
+msgstr "Do you really want to delete this request?"
+
+#: .\posts\templates\posts\my_listings.html:83
+msgid "Vous n'avez publié aucune demande."
+msgstr "You haven't posted any requests."
+
+#: .\posts\templates\posts\my_listings.html:91
+msgid "Mes demandes d'accompagnement"
+msgstr "My accompaniment requests"
+
+#: .\posts\templates\posts\my_listings.html:113
+msgid "Vous n'avez publié aucune demande d'accompagnement."
+msgstr "You haven't posted any accompaniment requests."
+
+#: .\posts\templates\posts\my_listings.html:114
+#: .\posts\templates\posts\send.html:79
+msgid "Faire accompagner un proche"
+msgstr "Find company for a relative"
+
+#: .\posts\templates\posts\offres.html:4 .\templates\base.html:38
+#: .\templates\base.html:121 .\templates\base.html:137
+msgid "Voyageurs"
+msgstr "Travellers"
+
+#: .\posts\templates\posts\offres.html:12
+msgid "Trajets disponibles"
+msgstr "Available trips"
+
+#: .\posts\templates\posts\offres.html:13
+msgid "Offres de voyage"
+msgstr "Travel offers"
+
+#: .\posts\templates\posts\offres.html:14
+msgid "Des membres qui partent bientôt et ont de la place dans leurs bagages. Trouvez celui qui fait votre trajet."
+msgstr "Members leaving soon with room in their luggage. Find the one making your trip."
+
+#: .\posts\templates\posts\offres.html:24
+msgid "Nous vous écrirons dès qu'un voyageur publie ce trajet."
+msgstr "We'll email you as soon as a traveller posts this route."
+
+#: .\posts\templates\posts\offres.html:31
+msgid "Résultats de votre recherche"
+msgstr "Your search results"
+
+#: .\posts\templates\posts\offres.html:36
+#, python-format
+msgid "%(counter)s trajet"
+msgid_plural "%(counter)s trajets"
+msgstr[0] "%(counter)s trip"
+msgstr[1] "%(counter)s trips"
+
+#: .\posts\templates\posts\offres.html:46
+msgid "Aucune offre correspondante"
+msgstr "No matching offers"
+
+#: .\posts\templates\posts\offres.html:47
+msgid "Personne ne fait encore ce trajet. Publiez votre demande : les voyageurs qui passeront par là la verront."
+msgstr "Nobody is making this trip yet. Post your request: travellers on this route will see it."
+
+#: .\posts\templates\posts\offres.html:50
+msgid "Voir toutes les offres"
+msgstr "See all offers"
+
+#: .\posts\templates\posts\offres.html:53
+msgid "Aucune offre pour le moment"
+msgstr "No offers yet"
+
+#: .\posts\templates\posts\offres.html:54
+msgid "Les nouveaux trajets apparaîtront ici. Soyez le premier à publier une offre !"
+msgstr "New trips will appear here. Be the first to post one!"
+
+#: .\posts\templates\posts\offres.html:55
+msgid "Publier une offre"
+msgstr "Post an offer"
+
+#: .\posts\templates\posts\offres.html:61
+msgid "Pages des offres"
+msgstr "Offer pages"
+
+#: .\posts\templates\posts\partials\_elderly_fields.html:6
+#: .\posts\templates\posts\partials\_filters.html:16
+#: .\posts\templates\posts\partials\_package_fields.html:53
+#: .\posts\templates\posts\partials\_trip_fields.html:24
+msgid "JJ/MM/AAAA"
+msgstr "DD/MM/YYYY"
+
+#: .\posts\templates\posts\partials\_elderly_fields.html:10
+msgid "Heure de départ du vol"
+msgstr "Flight departure time"
+
+#: .\posts\templates\posts\partials\_elderly_fields.html:25
+#: .\posts\templates\posts\partials\_trip_fields.html:62
+msgid "Ex. : ME212"
+msgstr "E.g. ME212"
+
+#: .\posts\templates\posts\partials\_elderly_fields.html:33
+msgid "Précisez le type d’accompagnement souhaité : aide à l’enregistrement, au dépôt des bagages, au contrôle de sécurité ou pendant le trajet jusqu’à l’arrivée."
+msgstr "Describe the help you need: check-in, bag drop, security, or company during the journey until arrival."
+
+#: .\posts\templates\posts\partials\_filters.html:4
+#: .\posts\templates\posts\partials\_pass_offer.html:15
+#: .\posts\templates\posts\send.html:61 .\posts\templates\posts\travel.html:47
+#: .\posts\templates\posts\travel.html:51
+msgid "Départ"
+msgstr "Departure"
+
+#: .\posts\templates\posts\partials\_filters.html:6
+#: .\posts\templates\posts\partials\_filters.html:11
+msgid "Ville ou aéroport"
+msgstr "City or airport"
+
+#: .\posts\templates\posts\partials\_filters.html:9
+#: .\posts\templates\posts\send.html:62 .\posts\templates\posts\travel.html:48
+msgid "Arrivée"
+msgstr "Arrival"
+
+#: .\posts\templates\posts\partials\_filters.html:19
+msgid "Rechercher"
+msgstr "Search"
+
+#: .\posts\templates\posts\partials\_filters.html:21
+msgid "Réinitialiser"
+msgstr "Reset"
+
+#: .\posts\templates\posts\partials\_filters.html:34
+#, python-format
+msgid "Alerte activée pour %(origin)s → %(destination)s"
+msgstr "Alert on for %(origin)s → %(destination)s"
+
+#: .\posts\templates\posts\partials\_filters.html:35
+msgid "Vous recevrez un e-mail dès qu'une nouvelle annonce correspond."
+msgstr "You'll get an email as soon as a new listing matches."
+
+#: .\posts\templates\posts\partials\_filters.html:36
+msgid "Gérer mes alertes"
+msgstr "Manage my alerts"
+
+#: .\posts\templates\posts\partials\_filters.html:38
+#, python-format
+msgid "Rien qui vous convient pour %(origin)s → %(destination)s ?"
+msgstr "Nothing right for %(origin)s → %(destination)s?"
+
+#: .\posts\templates\posts\partials\_filters.html:46
+msgid "Me prévenir"
+msgstr "Alert me"
+
+#: .\posts\templates\posts\partials\_package_fields.html:5
+msgid "Ex. : documents, vêtements, médicaments…"
+msgstr "E.g. documents, clothes, medicine…"
+
+#: .\posts\templates\posts\partials\_package_fields.html:8
+msgid "Documents"
+msgstr "Documents"
+
+#: .\posts\templates\posts\partials\_package_fields.html:8
+msgid "Vêtements"
+msgstr "Clothes"
+
+#: .\posts\templates\posts\partials\_package_fields.html:8
+msgid "Médicaments"
+msgstr "Medicine"
+
+#: .\posts\templates\posts\partials\_package_fields.html:8
+msgid "Cadeau"
+msgstr "Gift"
+
+#: .\posts\templates\posts\partials\_package_fields.html:21
+msgid "Ville ou aéroport, ex. : Lyon"
+msgstr "City or airport, e.g. Lyon"
+
+#: .\posts\templates\posts\partials\_package_fields.html:25
+#: .\posts\templates\posts\partials\_trip_fields.html:10
+msgid "Inverser départ et arrivée"
+msgstr "Swap departure and arrival"
+
+#: .\posts\templates\posts\partials\_package_fields.html:29
+#: .\posts\templates\posts\partials\_trip_fields.html:14
+msgid "Ville ou aéroport, ex. : Beyrouth"
+msgstr "City or airport, e.g. Beirut"
+
+#: .\posts\templates\posts\partials\_package_fields.html:37
+msgid "Poids de l'article"
+msgstr "Item weight"
+
+#: .\posts\templates\posts\partials\_package_fields.html:40
+msgid "Ex. : 2.5"
+msgstr "E.g. 2.5"
+
+#: .\posts\templates\posts\partials\_package_fields.html:51
+msgid "Date limite d'envoi"
+msgstr "Send before"
+
+#: .\posts\templates\posts\partials\_package_fields.html:61
+msgid "Ex. : dimensions du colis, fragile, où le récupérer, qui le reçoit à l’arrivée…"
+msgstr "E.g. parcel size, fragile, where to pick it up, who receives it on arrival…"
+
+#: .\posts\templates\posts\partials\_pagination.html:4
+#: .\posts\templates\posts\partials\_pagination.html:6
+msgid "Précédent"
+msgstr "Previous"
+
+#: .\posts\templates\posts\partials\_pagination.html:8
+#, python-format
+msgid "Page %(number)s sur %(total)s"
+msgstr "Page %(number)s of %(total)s"
+
+#: .\posts\templates\posts\partials\_pagination.html:10
+#: .\posts\templates\posts\partials\_pagination.html:12
+msgid "Suivant"
+msgstr "Next"
+
+#: .\posts\templates\posts\partials\_pass_elderly.html:14
+#: .\posts\templates\posts\partials\_pass_offer.html:18
+msgid "Vol"
+msgstr "Flight"
+
+#: .\posts\templates\posts\partials\_pass_elderly.html:30
+msgid "Je suis sur ce vol"
+msgstr "I'm on this flight"
+
+#: .\posts\templates\posts\partials\_pass_offer.html:10
+#: .\posts\templates\posts\partials\_pass_package.html:10
+msgid "vers"
+msgstr "to"
+
+#: .\posts\templates\posts\partials\_pass_offer.html:22
+msgid "Peut accompagner un proche"
+msgstr "Can accompany a relative"
+
+#: .\posts\templates\posts\partials\_pass_offer.html:38
+msgid "Contacter"
+msgstr "Contact"
+
+#: .\posts\templates\posts\partials\_pass_package.html:15
+msgid "Poids du colis"
+msgstr "Parcel weight"
+
+#: .\posts\templates\posts\partials\_pass_package.html:32
+msgid "Je peux l'emporter"
+msgstr "I can take it"
+
+#: .\posts\templates\posts\partials\_person.html:9
+msgid "Nouveau membre"
+msgstr "New member"
+
+#: .\posts\templates\posts\partials\_trip_fields.html:28
+msgid "Heure de départ prévue"
+msgstr "Planned departure time"
+
+#: .\posts\templates\posts\partials\_trip_fields.html:36
+msgid "Place disponible dans vos bagages"
+msgstr "Room in your luggage"
+
+#: .\posts\templates\posts\partials\_trip_fields.html:39
+msgid "Ex. : 5"
+msgstr "E.g. 5"
+
+#: .\posts\templates\posts\partials\_trip_fields.html:46
+msgid "Une valise (23 kg)"
+msgstr "A suitcase (23 kg)"
+
+#: .\posts\templates\posts\partials\_trip_fields.html:54
+msgid "Je peux aussi accompagner une personne âgée"
+msgstr "I can also accompany an elderly traveller"
+
+#: .\posts\templates\posts\partials\_trip_fields.html:55
+msgid "Aider un proche d'un autre membre pendant le voyage : enregistrement, bagages, correspondance."
+msgstr "Help another member's relative during the trip: check-in, luggage, connections."
+
+#: .\posts\templates\posts\partials\_trip_fields.html:64
+msgid "Pour que la famille vérifie que vous êtes sur le même vol."
+msgstr "So the family can check you're on the same flight."
+
+#: .\posts\templates\posts\partials\_trip_fields.html:71
+msgid "Ex. : pas de liquides, je peux récupérer le colis à Paris 15e, remise à l’arrivée à l’aéroport…"
+msgstr "E.g. no liquids, I can pick the parcel up in Paris 15th, handover at the arrival airport…"
+
+#: .\posts\templates\posts\report_post.html:4
+#: .\posts\templates\posts\report_post.html:11
+msgid "Signaler une annonce"
+msgstr "Report a listing"
+
+#: .\posts\templates\posts\report_post.html:10
+msgid "Sécurité et confiance"
+msgstr "Safety and trust"
+
+#: .\posts\templates\posts\report_post.html:12
+msgid "Aidez-nous à maintenir une communauté sûre et fiable. Chaque signalement est examiné par notre équipe."
+msgstr "Help us keep the community safe and reliable. Every report is reviewed by our team."
+
+#: .\posts\templates\posts\report_post.html:23
+msgid "Vous signalez l'annonce :"
+msgstr "You're reporting the listing:"
+
+#: .\posts\templates\posts\report_post.html:30
+msgid "Pourquoi souhaitez-vous signaler cette annonce ?"
+msgstr "Why are you reporting this listing?"
+
+#: .\posts\templates\posts\report_post.html:31
+msgid "Sélectionnez la raison qui correspond le mieux à votre signalement."
+msgstr "Choose the reason that best matches your report."
+
+#: .\posts\templates\posts\report_post.html:34
+msgid "Suspicion d'escroquerie ou de tentative de fraude."
+msgstr "Suspected scam or attempted fraud."
+
+#: .\posts\templates\posts\report_post.html:35
+msgid "Informations incorrectes concernant l'annonce."
+msgstr "Incorrect information about the listing."
+
+#: .\posts\templates\posts\report_post.html:36
+msgid "Contenu offensant, abusif ou inadapté."
+msgstr "Offensive, abusive or unsuitable content."
+
+#: .\posts\templates\posts\report_post.html:37
+msgid "Annonce qui ne respecte pas les règles de la plateforme."
+msgstr "A listing that breaks the site's rules."
+
+#: .\posts\templates\posts\report_post.html:52
+msgid "Décrivez les détails qui pourraient nous aider à examiner votre signalement…"
+msgstr "Describe anything that could help us review your report…"
+
+#: .\posts\templates\posts\send.html:19
+msgid "Votre demande, en quelques étapes"
+msgstr "Your request, in a few steps"
+
+#: .\posts\templates\posts\send.html:20
+msgid "Que souhaitez-vous organiser ?"
+msgstr "What do you need?"
+
+#: .\posts\templates\posts\send.html:21
+msgid "Envoyez un colis grâce à un voyageur ou trouvez quelqu'un pour accompagner votre proche."
+msgstr "Send a parcel with a traveller, or find someone to accompany your relative."
+
+#: .\posts\templates\posts\send.html:27
+msgid "Type de demande"
+msgstr "Type of request"
+
+#: .\posts\templates\posts\send.html:28
+msgid "Un colis"
+msgstr "A parcel"
+
+#: .\posts\templates\posts\send.html:29
+msgid "Un proche à accompagner"
+msgstr "A relative to accompany"
+
+#: .\posts\templates\posts\send.html:40
+msgid "Envoyer un colis"
+msgstr "Send a parcel"
+
+#: .\posts\templates\posts\send.html:41
+msgid "Confiez votre article à un voyageur qui effectue le même trajet."
+msgstr "Hand your item to a traveller making the same trip."
+
+#: .\posts\templates\posts\send.html:52 .\posts\templates\posts\send.html:91
+msgid "Publier ma demande"
+msgstr "Post my request"
+
+#: .\posts\templates\posts\send.html:58
+msgid "Étiquette colis"
+msgstr "Parcel tag"
+
+#: .\posts\templates\posts\send.html:64
+msgid "Contenu"
+msgstr "Contents"
+
+#: .\posts\templates\posts\send.html:66
+msgid "Avant le"
+msgstr "Before"
+
+#: .\posts\templates\posts\send.html:67
+msgid "Prêt à partir"
+msgstr "Ready to go"
+
+#: .\posts\templates\posts\send.html:80
+msgid "Trouvez un voyageur sur le même vol pour aider votre proche pendant le trajet."
+msgstr "Find a traveller on the same flight to help your relative during the journey."
+
+#: .\posts\templates\posts\travel.html:13
+msgid "Partagez votre trajet"
+msgstr "Share your trip"
+
+#: .\posts\templates\posts\travel.html:14
+msgid "Publier une offre de voyage"
+msgstr "Post a travel offer"
+
+#: .\posts\templates\posts\travel.html:15
+msgid "Indiquez votre vol : les membres qui ont un colis ou un proche sur ce trajet pourront vous écrire."
+msgstr "Tell us about your flight: members with a parcel or a relative on this route can write to you."
+
+#: .\posts\templates\posts\travel.html:27
+msgid "Votre voyage"
+msgstr "Your trip"
+
+#: .\posts\templates\posts\travel.html:28
+msgid "Les champs sans mention « facultatif » sont obligatoires."
+msgstr "All fields are required unless marked “optional”."
+
+#: .\posts\templates\posts\travel.html:38
+msgid "Publier mon offre"
+msgstr "Post my offer"
+
+#: .\posts\templates\posts\travel.html:44
+msgid "Étiquette bagage"
+msgstr "Luggage tag"
+
+#: .\posts\templates\posts\travel.html:52
+msgid "Place"
+msgstr "Space"
+
+#: .\posts\templates\posts\travel.html:53
+msgid "Bon voyage"
+msgstr "Bon voyage"
+
+#: .\posts\views.py:34
+#, python-format
+msgid "%(count)d personne sur ce trajet a été prévenue par e-mail."
+msgid_plural "%(count)d personnes sur ce trajet ont été prévenues par e-mail."
+msgstr[0] "%(count)d person on this route was told by email."
+msgstr[1] "%(count)d people on this route were told by email."
+
+#: .\posts\views.py:70
+msgid "Votre offre de voyage a été publiée."
+msgstr "Your travel offer has been posted."
+
+#: .\posts\views.py:131
+msgid "Votre demande d'envoi a été publiée."
+msgstr "Your delivery request has been posted."
+
+#: .\posts\views.py:148
+msgid "Votre demande d'accompagnement a été publiée."
+msgstr "Your accompaniment request has been posted."
+
+#: .\posts\views.py:221
+msgid "Votre offre a été modifiée."
+msgstr "Your offer has been updated."
+
+#: .\posts\views.py:257
+msgid "Votre demande a été modifiée."
+msgstr "Your request has been updated."
+
+#: .\posts\views.py:276
+msgid "Votre offre a été supprimée."
+msgstr "Your offer has been deleted."
+
+#: .\posts\views.py:291
+msgid "Votre demande a été supprimée."
+msgstr "Your request has been deleted."
+
+#: .\posts\views.py:314
+msgid "Votre demande d'accompagnement a été modifiée."
+msgstr "Your accompaniment request has been updated."
+
+#: .\posts\views.py:338
+msgid "Votre demande d'accompagnement a été supprimée."
+msgstr "Your accompaniment request has been deleted."
+
+#: .\posts\views.py:357
+#, python-format
+msgid "Accompagnement depuis %(airport)s"
+msgstr "Accompaniment from %(airport)s"
+
+#: .\posts\views.py:365 .\posts\views.py:456
+msgid "Type d'annonce introuvable."
+msgstr "Unknown listing type."
+
+#: .\posts\views.py:378
+msgid "Vous ne pouvez pas signaler votre propre annonce."
+msgstr "You can't report your own listing."
+
+#: .\posts\views.py:387 .\posts\views.py:415
+msgid "Vous avez déjà signalé cette annonce."
+msgstr "You have already reported this listing."
+
+#: .\posts\views.py:400
+msgid "Veuillez sélectionner un motif."
+msgstr "Please choose a reason."
+
+#: .\posts\views.py:418
+msgid "Votre signalement a bien été envoyé. Merci de votre vigilance."
+msgstr "Your report has been sent. Thank you for looking out for others."
+
+#: .\posts\views.py:444
+msgid "Demande de colis"
+msgstr "Parcel request"
+
+#: .\posts\views.py:453
+msgid "Demande d'accompagnement"
+msgstr "Accompaniment request"
+
+#: .\posts\views.py:474
+msgid "Type d'alerte introuvable."
+msgstr "Unknown alert type."
+
+#: .\posts\views.py:480
+msgid "Indiquez une ville de départ et une ville d'arrivée pour créer une alerte."
+msgstr "Enter a departure and an arrival to create an alert."
+
+#: .\posts\views.py:487
+msgid "Vous avez déjà une alerte pour ce trajet."
+msgstr "You already have an alert for this route."
+
+#: .\posts\views.py:492
+#, python-format
+msgid "Vous avez déjà %(max)d alertes. Supprimez-en une dans Mon compte pour en créer une autre."
+msgstr "You already have %(max)d alerts. Delete one in My account to create another."
+
+#: .\posts\views.py:498
+#, python-format
+msgid "Alerte créée : nous vous écrirons dès qu'une annonce %(origin)s → %(destination)s sera publiée."
+msgstr "Alert created: we'll email you as soon as a %(origin)s → %(destination)s listing is posted."
+
+#: .\posts\views.py:508
+#, python-format
+msgid "Alerte %(origin)s → %(destination)s supprimée."
+msgstr "Alert %(origin)s → %(destination)s deleted."
+
+#: .\templates\404.html:4
+msgid "Page introuvable"
+msgstr "Page not found"
+
+#: .\templates\404.html:10
+msgid "Erreur 404"
+msgstr "Error 404"
+
+#: .\templates\404.html:11
+msgid "Cette page a raté son vol."
+msgstr "This page missed its flight."
+
+#: .\templates\404.html:12
+msgid "Cette page n'existe pas, ou l'annonce a expiré ou été supprimée."
+msgstr "This page doesn't exist, or the listing has expired or been deleted."
+
+#: .\templates\404.html:14 .\templates\500.html:18
+msgid "Retour à l'accueil"
+msgstr "Back to home"
+
+#: .\templates\500.html:7
+msgid "Erreur du serveur"
+msgstr "Server error"
+
+#: .\templates\500.html:15
+msgid "Erreur 500"
+msgstr "Error 500"
+
+#: .\templates\500.html:16
+msgid "Turbulences…"
+msgstr "Turbulence…"
+
+#: .\templates\500.html:17
+msgid "Une erreur inattendue s'est produite de notre côté. Réessayez dans quelques instants."
+msgstr "Something went wrong on our side. Please try again in a moment."
+
+#: .\templates\_lang_switch.html:2
+msgid "Langue"
+msgstr "Language"
+
+#: .\templates\base.html:9
+msgid "Des voyageurs de la diaspora libanaise transportent vos colis et accompagnent vos proches. Gratuit, entre membres."
+msgstr "Travellers from the Lebanese diaspora carry your parcels and accompany your relatives. Free, between members."
+
+#: .\templates\base.html:25
+msgid "Aller au contenu"
+msgstr "Skip to content"
+
+#: .\templates\base.html:36
+msgid "Navigation principale"
+msgstr "Main navigation"
+
+#: .\templates\base.html:41 .\templates\base.html:122 .\templates\base.html:139
+msgid "Demandes"
+msgstr "Requests"
+
+#: .\templates\base.html:44 .\templates\base.html:141
+msgid "Messages"
+msgstr "Messages"
+
+#: .\templates\base.html:46
+#, python-format
+msgid "%(counter)s conversation non lue"
+msgid_plural "%(counter)s conversations non lues"
+msgstr[0] "%(counter)s unread conversation"
+msgstr[1] "%(counter)s unread conversations"
+
+#: .\templates\base.html:58 .\templates\base.html:138
+msgid "Publier"
+msgstr "Post"
+
+#: .\templates\base.html:62
+msgid "Proposer de la place dans mes bagages"
+msgstr "Offer room in my luggage"
+
+#: .\templates\base.html:66
+msgid "J'ai besoin d'un voyageur"
+msgstr "I need a traveller"
+
+#: .\templates\base.html:66
+msgid "Envoyer un colis, faire accompagner un proche"
+msgstr "Send a parcel, find company for a relative"
+
+#: .\templates\base.html:79
+msgid "Mon profil public"
+msgstr "My public profile"
+
+#: .\templates\base.html:81
+msgid "Mes alertes"
+msgstr "My alerts"
+
+#: .\templates\base.html:85
+msgid "Se déconnecter"
+msgstr "Log out"
+
+#: .\templates\base.html:103
+msgid "Fermer"
+msgstr "Close"
+
+#: .\templates\base.html:119
+msgid "Liens du pied de page"
+msgstr "Footer links"
+
+#: .\templates\base.html:130
+msgid "LeBonEtranger · Voyagez et échangez en toute simplicité. Le site met les membres en relation ; il ne transporte rien lui-même."
+msgstr "LeBonEtranger · Travel and help each other, simply. The site connects members; it doesn't carry anything itself."
+
+#: .\templates\base.html:135
+msgid "Navigation mobile"
+msgstr "Mobile navigation"

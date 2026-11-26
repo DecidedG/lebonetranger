@@ -1,0 +1,43 @@
+{% load i18n ui %}
+<article class="pass pass--trip">
+    <div class="pass-main">
+        <div class="pass-top">
+            <span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>
+            <span class="posted">{% blocktranslate with date=offer.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
+        </div>
+        <a class="route" href="{% url 'announcement_detail' 'travel' offer.id %}">
+            <span>{{ offer.airport }}</span>
+            <span class="route-arrow" aria-label="{% translate 'vers' %}">{% icon "arrow-right" %}</span>
+            <span>{{ offer.airport2 }}</span>
+        </a>
+        <div class="pass-facts">
+            <div class="fact"><span>{% translate "Date du voyage" %}</span><strong>{{ offer.date|date:"d/m/Y" }}</strong></div>
+            <div class="fact"><span>{% translate "Départ" %}</span><strong>{{ offer.departure|time:"H:i" }}</strong></div>
+            <div class="fact"><span>{% translate "Place disponible" %}</span><strong>{{ offer.poids|floatformat:"-1" }} kg</strong></div>
+            {% if offer.elder and offer.flight_number %}
+                <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ offer.flight_number }}</strong></div>
+            {% endif %}
+        </div>
+        {% if offer.elder %}
+            <span class="pass-extra">{% icon "users" %}{% translate "Peut accompagner un proche" %}</span>
+        {% endif %}
+        {% if offer.notes %}
+            <p class="pass-notes"><b>{% translate "Infos du voyageur" %}</b>{{ offer.notes }}</p>
+        {% endif %}
+    </div>
+    <div class="pass-stub">
+        {% include "posts/partials/_person.html" with owner=offer.user rating_count=offer.rating_count average_rating=offer.average_rating %}
+        <div class="pass-actions">
+            {% if offer.user == request.user %}
+                <a href="{% url 'edit_offer' offer.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                <form method="POST" action="{% url 'delete_offer' offer.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette offre ?' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                </form>
+            {% else %}
+                <a href="{% url 'start_conversation' offer.user.id %}" class="btn btn-primary btn-sm">{% icon "message" %}{% translate "Contacter" %}</a>
+                <a href="{% url 'report_offer' offer.id %}" class="report-link">{% icon "flag" %}{% translate "Signaler" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

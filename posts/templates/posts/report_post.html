@@ -1,177 +1,63 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
-{% block title %}Signaler une annonce | LeBonEtranger{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'posts/report_post.css' %}">
-{% endblock %}
+{% block title %}{% translate "Signaler une annonce" %} | LeBonEtranger{% endblock %}
 
 {% block content %}
-
-<main class="report-container">
-
-    <div class="report-heading">
-        <span class="eyebrow">SÉCURITÉ ET CONFIANCE</span>
-        <h1>Signaler une annonce</h1>
-        <p>
-            Aidez-nous à maintenir une communauté sûre et fiable.
-            Chaque signalement est examiné par notre équipe.
-        </p>
+<section class="page-hero page-hero--compact">
+    <div class="container container-narrow">
+        <a href="{% url listing_page %}" class="back-link">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
+        <span class="eyebrow">{% icon "shield" 16 %} {% translate "Sécurité et confiance" %}</span>
+        <h1>{% translate "Signaler une annonce" %}</h1>
+        <p>{% translate "Aidez-nous à maintenir une communauté sûre et fiable. Chaque signalement est examiné par notre équipe." %}</p>
     </div>
+</section>
 
-    <section class="report-card">
-
-        <div class="reported-announcement">
-            <div class="report-icon">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <path d="M12 9v4"/>
-                    <path d="M12 17h.01"/>
-                    <path d="M10.3 3.9L1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
-                </svg>
-            </div>
-
-            <div>
-                <span class="reported-label">Vous signalez l'annonce :</span>
-                <h2>{{ announcement_title }}</h2>
-            </div>
-        </div>
-
-        <form method="POST" class="report-form">
-            {% csrf_token %}
-
-            <div class="form-section">
-                <h3>Pourquoi souhaitez-vous signaler cette annonce ?</h3>
-
-                <p class="section-description">
-                    Sélectionnez la raison qui correspond le mieux à votre signalement.
-                </p>
-
-                <div class="reason-list">
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="fraud"
-                               {% if selected_reason == "fraud" %}checked{% endif %}
-                               required>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Annonce frauduleuse ou arnaque</strong>
-                            <small>Suspicion d'escroquerie ou de tentative de fraude.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="false_information"
-                               {% if selected_reason == "false_information" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Informations fausses ou trompeuses</strong>
-                            <small>Informations incorrectes concernant l'annonce.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="inappropriate"
-                               {% if selected_reason == "inappropriate" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Contenu inapproprié</strong>
-                            <small>Contenu offensant, abusif ou inadapté.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="prohibited"
-                               {% if selected_reason == "prohibited" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Annonce interdite</strong>
-                            <small>Annonce qui ne respecte pas les règles de la plateforme.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="other"
-                               {% if selected_reason == "other" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Autre</strong>
-                            <small>Une autre raison qui n'est pas listée ci-dessus.</small>
-                        </span>
-                    </label>
-
+<div class="container container-narrow lift">
+    <form method="POST" class="card">
+        {% csrf_token %}
+        <div class="card-body">
+            <div class="row">
+                <div class="icon-circle icon-circle--red">{% icon "flag" %}</div>
+                <div>
+                    <span class="muted">{% translate "Vous signalez l'annonce :" %}</span>
+                    <h2>{{ announcement_title }}</h2>
                 </div>
             </div>
+        </div>
+        <div class="card-body stack">
+            <div>
+                <h3>{% translate "Pourquoi souhaitez-vous signaler cette annonce ?" %}</h3>
+                <p class="muted">{% translate "Sélectionnez la raison qui correspond le mieux à votre signalement." %}</p>
+            </div>
+            <div class="choice-list" role="radiogroup">
+                {% translate "Suspicion d'escroquerie ou de tentative de fraude." as h_fraud %}
+                {% translate "Informations incorrectes concernant l'annonce." as h_false %}
+                {% translate "Contenu offensant, abusif ou inadapté." as h_inappropriate %}
+                {% translate "Annonce qui ne respecte pas les règles de la plateforme." as h_prohibited %}
+                {% translate "Une autre raison qui n'est pas listée ci-dessus." as h_other %}
+                {% for value, label in reasons %}
+                    <label class="choice">
+                        <input type="radio" name="reason" value="{{ value }}"{% if selected_reason == value %} checked{% endif %}{% if forloop.first %} required{% endif %}>
+                        <span><strong>{{ label }}</strong>
+                            <small>{% if value == "fraud" %}{{ h_fraud }}{% elif value == "false_information" %}{{ h_false }}{% elif value == "inappropriate" %}{{ h_inappropriate }}{% elif value == "prohibited" %}{{ h_prohibited }}{% else %}{{ h_other }}{% endif %}</small>
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
 
-            <div class="form-section explanation-section">
-
-                <label for="description">
-                    <h3>Informations complémentaires</h3>
-                    <span class="optional-label">Facultatif</span>
-                </label>
-
-                <p class="section-description">
-                    Expliquez pourquoi vous signalez cette annonce (facultatif).
-                </p>
-
-                <textarea
-                    id="description"
-                    name="description"
-                    rows="5"
-                    maxlength="1000"
-                    placeholder="Décrivez les détails qui pourraient nous aider à examiner votre signalement..."
-                >{{ description|default:'' }}</textarea>
-
-                <span class="character-limit">
-                    1000 caractères maximum
-                </span>
-
+            <div class="field">
+                <label for="description">{% translate "Informations complémentaires" %}<span class="optional">{% translate "facultatif" %}</span></label>
+                <textarea id="description" name="description" rows="5" maxlength="1000"
+                          placeholder="{% translate 'Décrivez les détails qui pourraient nous aider à examiner votre signalement…' %}">{{ description|default:'' }}</textarea>
+                <span class="field-counter"></span>
             </div>
 
             <div class="form-actions">
-
-                <a href="{% url listing_page %}" class="cancel-button">
-                    Annuler
-                </a>
-
-                <button type="submit" class="submit-report-button">
-                    Envoyer le signalement
-                </button>
-
+                <a href="{% url listing_page %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary">{% icon "flag" %}{% translate "Envoyer le signalement" %}</button>
             </div>
-
-        </form>
-
-    </section>
-
-    <p class="report-footer">
-        <svg xmlns="http://www.w3.org/2000/svg"
-             viewBox="0 0 24 24"
-             fill="none" stroke="currentColor"
-             stroke-width="2"
-             stroke-linecap="round"
-             stroke-linejoin="round">
-            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
-            <path d="m9 12 2 2 4-4"/>
-        </svg>
-        Votre signalement restera confidentiel.
-    </p>
-
-</main>
-
-{% endblock %}
+        </div>
+    </form>
+</div>
+{% endblock %}

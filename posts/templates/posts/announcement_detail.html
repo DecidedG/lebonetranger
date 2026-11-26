@@ -1,78 +1,77 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
 {% block title %}{{ announcement_label }} | LeBonEtranger{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'posts/announcement_detail.css' %}">
-{% endblock %}
-
 {% block content %}
+{% with owner=announcement.user %}
+<section class="page-hero page-hero--compact">
+    <div class="container">
+        <a class="back-link" href="{% if announcement_type == 'travel' %}{% url 'offres' %}{% else %}{% url 'demandes' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
+        <span class="eyebrow">{{ announcement_label }}</span>
+        <h1>
+            {% if announcement_type == "travel" %}{{ announcement.airport }} → {{ announcement.airport2 }}
+            {% elif announcement_type == "package" %}{{ announcement.depart }} → {{ announcement.destination }}
+            {% else %}{% blocktranslate with airport=announcement.airport %}Départ de {{ airport }}{% endblocktranslate %}{% endif %}
+        </h1>
+    </div>
+</section>
 
-<main class="announcement-detail-container">
-
-    <a class="detail-back-link"
-       href="{% url 'public_profile' announcement.user.id %}">
-        ← Retour au profil de {{ announcement.user.username }}
-    </a>
-
-    <section class="announcement-detail-card">
-
-        <span class="announcement-detail-category">
-            {{ announcement_label }}
-        </span>
-
-        {% if announcement_type == "travel" %}
-
-            <h1>{{ announcement.airport }} → {{ announcement.airport2 }}</h1>
-
-            <div class="detail-information">
-                <p><strong>Date :</strong> {{ announcement.date|date:"d/m/Y" }}</p>
-                <p><strong>Heure de départ :</strong> {{ announcement.departure|time:"H:i" }}</p>
-                <p><strong>Poids disponible :</strong> {{ announcement.poids|floatformat:"-2" }} kg</p>
-
+<div class="container lift">
+    <div class="detail-grid">
+        <article class="card card-body">
+            {% if announcement_type == "travel" %}
+                <span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>
+                <div class="detail-facts">
+                    <div class="fact"><span>{% translate "Date du voyage" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}</strong></div>
+                    <div class="fact"><span>{% translate "Heure de départ" %}</span><strong>{{ announcement.departure|time:"H:i" }}</strong></div>
+                    <div class="fact"><span>{% translate "Place disponible" %}</span><strong>{{ announcement.poids|floatformat:"-2" }} kg</strong></div>
+                </div>
                 {% if announcement.elder %}
-                    <p>Accompagnement de personne âgée possible.</p>
+                    <span class="pass-extra">{% icon "users" %}{% translate "Accompagnement de personne âgée possible" %}</span>
                 {% endif %}
-            </div>
-
-        {% elif announcement_type == "package" %}
-
-            <h1>{{ announcement.depart }} → {{ announcement.destination }}</h1>
-
-            <div class="detail-information">
-                <p><strong>Date :</strong> {{ announcement.date|date:"d/m/Y" }}</p>
-                <p><strong>Poids :</strong> {{ announcement.poids|floatformat:"-2" }} kg</p>
-                <p><strong>Description :</strong></p>
-                <p>{{ announcement.description }}</p>
-            </div>
-
-        {% elif announcement_type == "elderly" %}
-
-            <h1>{{ announcement.airport }}</h1>
-
-            <div class="detail-information">
-                <p><strong>Date du vol :</strong> {{ announcement.flight_date|date:"d/m/Y" }}</p>
-                <p><strong>Heure :</strong> {{ announcement.heure|time:"H:i" }}</p>
-                <p><strong>Numéro de vol :</strong> {{ announcement.flight_number }}</p>
-
+                {% if announcement.notes %}
+                    <div class="detail-block"><h3>{% translate "Infos du voyageur" %}</h3><p>{{ announcement.notes }}</p></div>
+                {% endif %}
+            {% elif announcement_type == "package" %}
+                <span class="tag tag--navy">{% icon "package" %}{% translate "Colis" %}</span>
+                <div class="detail-block"><h3>{% translate "Article" %}</h3><p>{{ announcement.description }}</p></div>
+                <div class="detail-facts">
+                    <div class="fact"><span>{% translate "Poids" %}</span><strong>{{ announcement.poids|floatformat:"-2" }} kg</strong></div>
+                    <div class="fact"><span>{% translate "Date limite" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}</strong></div>
+                </div>
+                {% if announcement.notes %}
+                    <div class="detail-block"><h3>{% translate "Précisions" %}</h3><p>{{ announcement.notes }}</p></div>
+                {% endif %}
+            {% else %}
+                <span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>
+                <div class="detail-facts">
+                    <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ announcement.flight_date|date:"d/m/Y" }}</strong></div>
+                    <div class="fact"><span>{% translate "Heure" %}</span><strong>{{ announcement.heure|time:"H:i" }}</strong></div>
+                    <div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flight_number }}</strong></div>
+                </div>
                 {% if announcement.details %}
-                    <p><strong>Détails :</strong></p>
-                    <p>{{ announcement.details|linebreaksbr }}</p>
+                    <div class="detail-block"><h3>{% translate "Besoins" %}</h3><p>{{ announcement.details }}</p></div>
                 {% endif %}
+            {% endif %}
+            <p class="posted mt-3">{% blocktranslate with date=announcement.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</p>
+        </article>
+
+        <aside class="card card-body person-card">
+            <a class="avatar avatar--lg" href="{% url 'public_profile' owner.id %}" aria-hidden="true" tabindex="-1">{{ owner|initial }}</a>
+            <div>
+                <span class="muted">{% translate "Publié par" %}</span>
+                <h2><a href="{% url 'public_profile' owner.id %}">{{ owner|public_name }}</a></h2>
+                <p class="muted">{% blocktranslate with date=owner.date_joined|date:"m/Y" %}Membre depuis {{ date }}{% endblocktranslate %}</p>
             </div>
-
-        {% endif %}
-
-        <div class="announcement-author">
-            Publié par
-            <a href="{% url 'public_profile' announcement.user.id %}">
-                {{ announcement.user.username }}
-            </a>
-        </div>
-
-    </section>
-
-</main>
-
-{% endblock %}
+            {% if owner == request.user %}
+                <a href="{% url 'my_listings' %}" class="btn btn-outline btn-block">{% translate "Gérer mes annonces" %}</a>
+            {% else %}
+                <a href="{% url 'start_conversation' owner.id %}" class="btn btn-primary btn-block">{% icon "message" %}{% translate "Envoyer un message" %}</a>
+                <a href="{% url 'public_profile' owner.id %}" class="btn btn-ghost btn-block">{% translate "Voir le profil" %}</a>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,147 +1,41 @@
+{% extends "accounts/_auth.html" %}
+{% load i18n ui %}
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}{% translate "Connexion" %} | LeBonEtranger{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
+{% block auth_card %}
+<h2>{% translate "Heureux de vous revoir." %}</h2>
+<p class="lead">{% translate "Connectez-vous pour retrouver vos annonces et vos messages." %}</p>
 
-    <title>Connexion | LeBonEtranger</title>
-</head>
+<form method="POST" novalidate data-validate>
+    {% csrf_token %}
+    {% if error %}
+        <div class="notice notice-error" role="alert">
+            <p>{{ error }}</p>
+            {% if show_resend_link %}<p><a href="{% url 'resend_verification' %}">{% translate "Renvoyer l'e-mail de vérification" %}</a></p>{% endif %}
+        </div>
+    {% endif %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
-<body>
+    <div class="field">
+        <label for="email">{% translate "Adresse e-mail" %}</label>
+        <input type="email" id="email" name="email" placeholder="{% translate 'vous@exemple.com' %}" autocomplete="email"
+               value="{{ email|default:'' }}" required autofocus>
+    </div>
+    <div class="field">
+        <div class="row" style="justify-content:space-between">
+            <label for="password" class="field-label">{% translate "Mot de passe" %}</label>
+            <a href="{% url 'password_reset' %}" style="font-size:13.5px;font-weight:650">{% translate "Mot de passe oublié ?" %}</a>
+        </div>
+        <div class="password-field">
+            <input type="password" id="password" name="password" placeholder="{% translate 'Entrez votre mot de passe' %}" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" data-password-toggle aria-pressed="false" aria-label="{% translate 'Afficher le mot de passe' %}">{% icon "eye" %}</button>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg btn-block">{% translate "Se connecter" %}</button>
+</form>
 
-    <main class="login-page">
-
-        <header class="login-header">
-            <h1>LeBonEtranger</h1>
-            <p>Heureux de vous revoir.</p>
-        </header>
-
-        <form method="POST" class="login" novalidate>
-            {% csrf_token %}
-
-            <div class="form-heading">
-                <h2>Connectez-vous</h2>
-                <p>Accédez à votre compte pour continuer.</p>
-            </div>
-
-            {% if error %}
-                <div class="error" role="alert">
-                    {{ error }}
-                    {% if show_resend_link %}
-                        <a href="{% url 'resend_verification' %}">Renvoyer l'e-mail de vérification</a>
-                    {% endif %}
-                </div>
-            {% endif %}
-
-            {% if next %}
-                <input type="hidden" name="next" value="{{ next }}">
-            {% endif %}
-
-            <div class="form-group">
-                <label for="email">Adresse e-mail</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="vous@exemple.com"
-                    autocomplete="email"
-                    value="{{ email|default:'' }}"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Entrez votre mot de passe"
-                    autocomplete="current-password"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="submit-button">
-                Se connecter
-            </button>
-
-            <p class="register-prompt">
-                <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
-            </p>
-
-            <p class="register-prompt">
-                Vous n'avez pas encore de compte ?
-                <a href="{% url 'register' %}">Inscrivez-vous</a>
-            </p>
-
-        </form>
-
-        <footer class="login-footer">
-            LeBonEtranger · Voyagez et échangez en toute simplicité.
-        </footer>
-
-    </main>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const form = document.querySelector(".login");
-
-            form.addEventListener("submit", function (event) {
-                let firstInvalidField = null;
-
-                form.querySelectorAll(".field-error").forEach(error => {
-                    error.remove();
-                });
-
-                form.querySelectorAll("input[required]:not([type=hidden])").forEach(input => {
-                    let message = "";
-
-                    if (!input.value.trim()) {
-                        message = "Ce champ est obligatoire.";
-                    } else if (input.type === "email" && !input.validity.valid) {
-                        message = "Veuillez saisir une adresse e-mail valide.";
-                    }
-
-                    if (message) {
-                        const error = document.createElement("small");
-                        error.className = "field-error";
-                        error.textContent = message;
-
-                        input.insertAdjacentElement("afterend", error);
-                        input.setAttribute("aria-invalid", "true");
-
-                        if (!firstInvalidField) {
-                            firstInvalidField = input;
-                        }
-                    } else {
-                        input.removeAttribute("aria-invalid");
-                    }
-                });
-
-                if (firstInvalidField) {
-                    event.preventDefault();
-                    firstInvalidField.focus();
-                }
-            });
-
-            form.querySelectorAll("input").forEach(input => {
-                input.addEventListener("input", function () {
-                    const error = input.parentElement.querySelector(".field-error");
-
-                    if (error) {
-                        error.remove();
-                    }
-
-                    input.removeAttribute("aria-invalid");
-                });
-            });
-        });
-    </script>
-
-</body>
-</html>
+<div class="auth-foot">
+    <p>{% translate "Vous n'avez pas encore de compte ?" %} <a href="{% url 'register' %}">{% translate "Inscrivez-vous" %}</a></p>
+</div>
+{% endblock %}

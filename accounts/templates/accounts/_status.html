@@ -1,0 +1,11 @@
+{% extends "accounts/_auth.html" %}
+{% load i18n ui %}
+
+{% block auth_card %}
+<div class="status-card">
+    <div class="icon-circle {% block status_class %}icon-circle--green{% endblock %}">{% block status_icon %}{% icon "check" %}{% endblock %}</div>
+    <h2>{% block status_title %}{% endblock %}</h2>
+    <div class="mt-1">{% block status_text %}{% endblock %}</div>
+    {% block status_actions %}{% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% load i18n ui %}
+<div class="field">
+                    <label for="description">{% translate "Nom de l'article" %}</label>
+                    <input type="text" id="description" name="description" maxlength="200" required
+                           placeholder="{% translate 'Ex. : documents, vêtements, médicaments…' %}"
+                           value="{{ form.description.value|default:'' }}"{% if form.description.errors %} aria-invalid="true"{% endif %}>
+                    <div class="quick-picks">
+                        {% translate "Documents" as q1 %}{% translate "Vêtements" as q2 %}{% translate "Médicaments" as q3 %}{% translate "Cadeau" as q4 %}
+                        <button type="button" class="chip" data-fill="#description" data-value="{{ q1 }}">{{ q1 }}</button>
+                        <button type="button" class="chip" data-fill="#description" data-value="{{ q2 }}">{{ q2 }}</button>
+                        <button type="button" class="chip" data-fill="#description" data-value="{{ q3 }}">{{ q3 }}</button>
+                        <button type="button" class="chip" data-fill="#description" data-value="{{ q4 }}">{{ q4 }}</button>
+                    </div>
+                    {% include "posts/partials/_field_errors.html" with errors=form.description.errors %}
+                </div>
+
+                <div class="route-fields">
+                    <div class="field">
+                        <label for="depart">{% translate "Aéroport de départ" %}</label>
+                        <input type="text" id="depart" name="depart" data-airport-picker maxlength="100" required
+                               placeholder="{% translate 'Ville ou aéroport, ex. : Lyon' %}"
+                               value="{{ form.depart.value|default:'' }}"{% if form.depart.errors %} aria-invalid="true"{% endif %}>
+                        {% include "posts/partials/_field_errors.html" with errors=form.depart.errors %}
+                    </div>
+                    <button type="button" class="swap-button" data-swap="depart,destination" aria-label="{% translate 'Inverser départ et arrivée' %}">{% icon "swap" %}</button>
+                    <div class="field">
+                        <label for="destination">{% translate "Aéroport d'arrivée" %}</label>
+                        <input type="text" id="destination" name="destination" data-airport-picker maxlength="100" required
+                               placeholder="{% translate 'Ville ou aéroport, ex. : Beyrouth' %}"
+                               value="{{ form.destination.value|default:'' }}"{% if form.destination.errors %} aria-invalid="true"{% endif %}>
+                        {% include "posts/partials/_field_errors.html" with errors=form.destination.errors %}
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="poids">{% translate "Poids de l'article" %}</label>
+                        <div class="input-unit">
+                            <input type="number" id="poids" name="poids" step="0.1" min="0.1" max="100" inputmode="decimal" required
+                                   placeholder="{% translate 'Ex. : 2.5' %}" value="{{ form.poids.value|default:'' }}"{% if form.poids.errors %} aria-invalid="true"{% endif %}>
+                            <span>kg</span>
+                        </div>
+                        <div class="quick-picks">
+                            <button type="button" class="chip" data-fill="#poids" data-value="1">1 kg</button>
+                            <button type="button" class="chip" data-fill="#poids" data-value="2">2 kg</button>
+                            <button type="button" class="chip" data-fill="#poids" data-value="5">5 kg</button>
+                        </div>
+                        {% include "posts/partials/_field_errors.html" with errors=form.poids.errors %}
+                    </div>
+                    <div class="field">
+                        <label for="date">{% translate "Date limite d'envoi" %}</label>
+                        <input type="text" id="date" name="date" data-date="{{ date_mode|default:'future' }}" autocomplete="off" required
+                               placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ form.date.value|default:'' }}"{% if form.date.errors %} aria-invalid="true"{% endif %}>
+                        {% include "posts/partials/_field_errors.html" with errors=form.date.errors %}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="notes">{% translate "Informations complémentaires" %}<span class="optional">{% translate "facultatif" %}</span></label>
+                    <textarea id="notes" name="notes" rows="3" maxlength="500"
+                              placeholder="{% translate 'Ex. : dimensions du colis, fragile, où le récupérer, qui le reçoit à l’arrivée…' %}">{{ form.notes.value|default:'' }}</textarea>
+                    <span class="field-counter"></span>
+                    {% include "posts/partials/_field_errors.html" with errors=form.notes.errors %}
+                </div>
+
+                

@@ -1,94 +1,49 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
-{% block title %}Évaluer un utilisateur | LeBonEtranger{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'messaging/rate_user.css' %}">
-{% endblock %}
+{% block title %}{% translate "Évaluer cet utilisateur" %} | LeBonEtranger{% endblock %}
 
 {% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container container-narrow">
+        <a href="{% url 'chat' conversation.id %}" class="back-link">{% icon "arrow-left" 16 %}{% translate "Retour à la conversation" %}</a>
+        <span class="eyebrow">{% icon "star" 16 %} {% translate "Votre avis compte" %}</span>
+        <h1>{% translate "Évaluer cet utilisateur" %}</h1>
+        <p>{% blocktranslate with name=rated_user.get_full_name|default:rated_user.username %}Partagez votre expérience avec {{ name }}.{% endblocktranslate %}</p>
+    </div>
+</section>
 
-<main class="rating-page">
+<div class="container container-narrow lift">
+    <form method="POST" class="card">
+        {% csrf_token %}
+        <div class="card-body stack">
+            {% include "posts/partials/_form_errors.html" %}
 
-    <section class="rating-card">
-
-        <span class="rating-eyebrow">VOTRE AVIS COMPTE</span>
-
-        <h1>Évaluer cet utilisateur</h1>
-
-        <p class="rating-intro">
-            Partagez votre expérience avec
-            <strong>
-                {{ rated_user.get_full_name|default:rated_user.username }}
-            </strong>.
-        </p>
-
-        <form method="POST">
-            {% csrf_token %}
-
-            {{ form.non_field_errors }}
-
-            <div class="rating-field">
-
-                <label class="rating-label">
-                    Votre note
-                </label>
-
-                <div class="rating-stars">
-
+            <fieldset class="field" style="border:0;padding:0;margin:0">
+                <legend class="field-label">{% translate "Votre note" %}</legend>
+                <div class="rate-stars mt-1">
                     {% for radio in form.score reversed %}
-                        <label class="star-option"
-                               title="{{ radio.choice_label }} sur 5">
-                            {{ radio.tag }}
-                            <span aria-hidden="true">★</span>
-                        </label>
+                        {{ radio.tag }}
+                        <label for="{{ radio.id_for_label }}" title="{% blocktranslate with n=radio.choice_label %}{{ n }} sur 5{% endblocktranslate %}">★<span class="visually-hidden">{% blocktranslate with n=radio.choice_label %}{{ n }} sur 5{% endblocktranslate %}</span></label>
                     {% endfor %}
-
                 </div>
+                {% include "posts/partials/_field_errors.html" with errors=form.score.errors %}
+            </fieldset>
 
-                {% for error in form.score.errors %}
-                    <p class="rating-error">{{ error }}</p>
-                {% endfor %}
-
-            </div>
-
-            <div class="rating-field">
-
-                <label for="{{ form.comment.id_for_label }}"
-                       class="rating-label">
-                    Votre commentaire (facultatif)
-                </label>
-
+            <div class="field">
+                <label for="{{ form.comment.id_for_label }}">{% translate "Votre commentaire" %}<span class="optional">{% translate "facultatif" %}</span></label>
                 {{ form.comment }}
-
-                {% for error in form.comment.errors %}
-                    <p class="rating-error">{{ error }}</p>
-                {% endfor %}
-
+                <span class="field-counter"></span>
+                {% include "posts/partials/_field_errors.html" with errors=form.comment.errors %}
             </div>
 
-            <p class="rating-notice">
-                Votre avis ne pourra pas être modifié après son envoi.
-            </p>
+            <p class="notice">{% translate "Votre avis ne pourra pas être modifié après son envoi." %}</p>
 
-            <div class="rating-actions">
-
-                <a href="{% url 'chat' conversation.id %}"
-                   class="rating-cancel">
-                    Annuler
-                </a>
-
-                <button type="submit" class="rating-submit">
-                    Envoyer mon avis
-                </button>
-
+            <div class="form-actions">
+                <a href="{% url 'chat' conversation.id %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary">{% icon "send" %}{% translate "Envoyer mon avis" %}</button>
             </div>
-
-        </form>
-
-    </section>
-
-</main>
-
-{% endblock %}
+        </div>
+    </form>
+</div>
+{% endblock %}

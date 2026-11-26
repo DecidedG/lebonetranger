@@ -2,15 +2,19 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 
 # Weight limits shared by offers and package requests (kilograms).
 MIN_WEIGHT_KG = 0.1
 MAX_WEIGHT_KG = 100
 
 weight_validators = [
-    MinValueValidator(MIN_WEIGHT_KG, message="Le poids doit être d'au moins 0,1 kg."),
-    MaxValueValidator(MAX_WEIGHT_KG, message="Le poids ne peut pas dépasser 100 kg."),
+    MinValueValidator(MIN_WEIGHT_KG, message=_("Le poids doit être d'au moins 0,1 kg.")),
+    MaxValueValidator(MAX_WEIGHT_KG, message=_("Le poids ne peut pas dépasser 100 kg.")),
 ]
+
+# Optional free text shown on the listing ("anything else to know?").
+NOTES_MAX_LENGTH = 500
 
 
 class PackageRequest(models.Model):
@@ -21,6 +25,7 @@ class PackageRequest(models.Model):
     depart = models.CharField(max_length=100)
     destination = models.CharField(max_length=100)
     date = models.DateField()
+    notes = models.TextField(max_length=NOTES_MAX_LENGTH, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -58,27 +63,59 @@ class TravelOffer(models.Model):
     poids = models.FloatField(validators=weight_validators)
     elder = models.BooleanField(default=False)
     flight_number = models.CharField(max_length=50, blank=True)
+    notes = models.TextField(max_length=NOTES_MAX_LENGTH, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         indexes = [models.Index(fields=["date"], name="traveloffer_date_idx")]
 
 
+class RouteAlert(models.Model):
+    """"Tell me when someone posts this route", saved from a search."""
+
+    WANT_TRIPS = "trips"
+    WANT_REQUESTS = "requests"
+    WANT_CHOICES = [
+        (WANT_TRIPS, _("Un voyageur fait ce trajet")),
+        (WANT_REQUESTS, _("Quelqu'un a un envoi sur ce trajet")),
+    ]
+    MAX_PER_USER = 10
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="route_alerts")
+    depart = models.CharField(max_length=100)
+    destination = models.CharField(max_length=100)
+    want = models.CharField(max_length=10, choices=WANT_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "depart", "destination", "want"],
+                name="one_alert_per_route",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} · {self.depart} → {self.destination} ({self.want})"
+
+
 class Report(models.Model):
 
     REASON_CHOICES = [
-        ("fraud", "Annonce frauduleuse ou arnaque"),
-        ("false_information", "Informations fausses ou trompeuses"),
-        ("inappropriate", "Contenu inapproprié"),
-        ("prohibited", "Annonce interdite"),
-        ("other", "Autre"),
+        ("fraud", _("Annonce frauduleuse ou arnaque")),
+        ("false_information", _("Informations fausses ou trompeuses")),
+        ("inappropriate", _("Contenu inapproprié")),
+        ("prohibited", _("Annonce interdite")),
+        ("other", _("Autre")),
     ]
 
     STATUS_CHOICES = [
-        ("pending", "En attente"),
-        ("reviewed", "Examiné"),
-        ("dismissed", "Rejeté"),
-        ("actioned", "Action prise"),
+        ("pending", _("En attente")),
+        ("reviewed", _("Examiné")),
+        ("dismissed", _("Rejeté")),
+        ("actioned", _("Action prise")),
     ]
 
     reporter = models.ForeignKey(

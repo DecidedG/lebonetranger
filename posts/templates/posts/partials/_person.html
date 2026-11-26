@@ -1,0 +1,12 @@
+{% load i18n ui %}<div class="person">
+    <a class="avatar" href="{% url 'public_profile' owner.id %}" aria-hidden="true" tabindex="-1">{{ owner|initial }}</a>
+    <div class="person-info">
+        <a class="person-name" href="{% url 'public_profile' owner.id %}">{{ owner|public_name }}</a>
+        {% if rating_count %}
+            <span class="rating"><span class="star" aria-hidden="true">★</span><strong>{{ average_rating|floatformat:1 }}</strong>
+                ({% blocktranslate count counter=rating_count %}{{ counter }} avis{% plural %}{{ counter }} avis{% endblocktranslate %})</span>
+        {% else %}
+            <span class="rating rating--none"><span class="star" aria-hidden="true">★</span>{% translate "Nouveau membre" %}</span>
+        {% endif %}
+    </div>
+</div>

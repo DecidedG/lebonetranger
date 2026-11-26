@@ -7,6 +7,9 @@
     const dataTag = document.getElementById("airport-data");
     if (!dataTag) return;
 
+    const stringsTag = document.getElementById("ui-strings");
+    const T = stringsTag ? JSON.parse(stringsTag.textContent) : {};
+
     // Lower-case and strip accents so "orleans" finds "Orléans".
     function normalise(text) {
         return (text || "")
@@ -61,7 +64,7 @@
         toggle.type = "button";
         toggle.className = "airport-picker-toggle";
         toggle.tabIndex = -1;
-        toggle.setAttribute("aria-label", "Afficher la liste des aéroports");
+        toggle.setAttribute("aria-label", T.airportList || "Aéroports");
         wrapper.appendChild(toggle);
 
         const list = document.createElement("ul");
@@ -105,7 +108,7 @@
             if (!results.length) {
                 const empty = document.createElement("li");
                 empty.className = "airport-picker-empty";
-                empty.textContent = "Aucun aéroport trouvé — vous pouvez garder votre saisie.";
+                empty.textContent = T.noAirport || "Aucun aéroport trouvé.";
                 list.appendChild(empty);
                 return;
             }

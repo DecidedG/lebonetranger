@@ -1,0 +1,15 @@
+{% load i18n %}{% get_current_language as LANG %}
+<div class="lang-switch{% if light %} lang-switch--light{% endif %}" role="group" aria-label="{% translate 'Langue' %}">
+    <form method="POST" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="fr" lang="fr"
+                class="{% if LANG == 'fr' %}is-active{% endif %}"
+                aria-pressed="{% if LANG == 'fr' %}true{% else %}false{% endif %}"
+                title="Français">FR</button>
+        <button type="submit" name="language" value="en" lang="en"
+                class="{% if LANG == 'en' %}is-active{% endif %}"
+                aria-pressed="{% if LANG == 'en' %}true{% else %}false{% endif %}"
+                title="English">EN</button>
+    </form>
+</div>

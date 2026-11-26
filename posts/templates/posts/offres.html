@@ -1,336 +1,64 @@
-
 {% extends "base.html" %}
-{% load static airports %}
+{% load i18n ui airports %}
 
-{% block title %}Offres de voyage | LeBonEtranger{% endblock %}
+{% block title %}{% translate "Voyageurs" %} | LeBonEtranger{% endblock %}
 
-{% block extra_css %}
-{% airport_picker_assets %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'posts/offres.css' %}">
-{% endblock %}
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
 
 {% block content %}
+<section class="page-hero">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "plane" 16 %} {% translate "Trajets disponibles" %}</span>
+            <h1>{% translate "Offres de voyage" %}</h1>
+            <p>{% translate "Des membres qui partent bientôt et ont de la place dans leurs bagages. Trouvez celui qui fait votre trajet." %}</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'travel' %}" class="btn btn-light">{% icon "plus" %}{% translate "Publier mon trajet" %}</a>
+        </div>
+    </div>
+</section>
 
-<main class="page-container">
+<div class="container lift">
+    {% translate "Date du voyage" as date_label %}
+    {% translate "Nous vous écrirons dès qu'un voyageur publie ce trajet." as alert_hint %}
+    {% url 'offres' as reset_url %}
+    {% include "posts/partials/_filters.html" %}
 
-    <section class="page-heading">
-        <span class="eyebrow">TRAJETS DISPONIBLES</span>
-
-        <h1>Offres de voyage</h1>
-
-        <p>
-            Découvrez les trajets proposés par des voyageurs
-            et trouvez celui qui correspond à vos besoins.
-        </p>
-
-        <a href="{% url 'travel' %}" class="primary-button">
-            + Publier une offre
-        </a>
-    </section>
-
-    <!-- Search filters -->
-    <section class="listing-filters">
-
-        <form method="GET" class="listing-filter-form">
-
-            <div class="filter-field">
-                <label for="origin">Ville de départ</label>
-                <input
-                    type="text"
-                    id="origin"
-                    name="origin"
-                    data-airport-picker
-                    placeholder="Ville ou aéroport, ex. : Lyon"
-                    maxlength="100"
-                    value="{{ request.GET.origin|default:'' }}"
-                >
-            </div>
-
-            <div class="filter-field">
-                <label for="destination">Destination</label>
-                <input
-                    type="text"
-                    id="destination"
-                    name="destination"
-                    data-airport-picker
-                    placeholder="Ville ou aéroport, ex. : Beyrouth"
-                    maxlength="100"
-                    value="{{ request.GET.destination|default:'' }}"
-                >
-            </div>
-
-            <div class="filter-field">
-                <label for="date">Date du voyage</label>
-                <input
-                    type="text"
-                    id="date"
-                    name="date"
-                    class="date-filter"
-                    placeholder="JJ/MM/AAAA"
-                    autocomplete="off"
-                    value="{{ request.GET.date|default:'' }}"
-                >
-            </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="primary-button">
-                    Rechercher
-                </button>
-
-                <a href="{% url 'offres' %}" class="reset-filter">
-                    Réinitialiser
-                </a>
-            </div>
-
-            {% if form.errors %}
-                <div class="filter-errors" role="alert">
-                    {% for field in form %}
-                        {% for error in field.errors %}
-                            <p>{{ field.label }} : {{ error }}</p>
-                        {% endfor %}
-                    {% endfor %}
-                </div>
+    <div class="results-meta">
+        <h2>
+            {% if request.GET.origin or request.GET.destination or request.GET.date %}
+                {% translate "Résultats de votre recherche" %}
+            {% else %}
+                {% translate "Prochains départs" %}
             {% endif %}
+        </h2>
+        <span>{% blocktranslate count counter=offers.paginator.count %}{{ counter }} trajet{% plural %}{{ counter }} trajets{% endblocktranslate %}</span>
+    </div>
 
-        </form>
-
-    </section>
-
-    <!-- TRAVEL OFFERS -->
-    <section class="offers-list">
-
+    <div class="pass-list reveal">
         {% for offer in offers %}
-
-            <article class="listing-card">
-
-                <div class="card-top">
-                    <span class="listing-tag">Offre de voyage</span>
-
-                    <span class="listing-date">
-                        Publié le {{ offer.created_at|date:"d/m/Y" }}
-                    </span>
-                </div>
-
-                <h2 class="route">
-                    {{ offer.airport }}
-                    <span class="route-arrow">→</span>
-                    {{ offer.airport2 }}
-                </h2>
-
-                <div class="listing-details">
-
-                    <div class="detail">
-                        <span class="detail-label">Date du voyage</span>
-                        <span class="detail-value">
-                            {{ offer.date|date:"d/m/Y" }}
-                        </span>
-                    </div>
-
-                    <div class="detail">
-                        <span class="detail-label">Heure de départ</span>
-                        <span class="detail-value">
-                            {{ offer.departure|time:"H:i" }}
-                        </span>
-                    </div>
-
-                    <div class="detail">
-                        <span class="detail-label">Poids maximal</span>
-                        <span class="detail-value">
-                            {{ offer.poids|floatformat:"-1" }} kg
-                        </span>
-                    </div>
-
-                </div>
-
-                <div class="elder-info">
-                    <span class="elder-icon" aria-hidden="true">♿</span>
-
-                    <span>
-                        Accompagnement d'une personne âgée :
-                        <strong>
-                            {{ offer.elder|yesno:"Disponible,Non proposé" }}
-                        </strong>
-                        {% if offer.elder and offer.flight_number %}
-                            <span class="elder-flight">
-                                Vol <strong>{{ offer.flight_number }}</strong>
-                            </span>
-                        {% endif %}
-                    </span>
-                </div>
-
-                <div class="card-footer">
-
-                    <div class="poster">
-
-                        <div class="avatar">
-                            {{ offer.user.first_name|first|upper|default:offer.user.username|first|upper }}
-                        </div>
-
-                        <div class="poster-info">
-
-                            <span class="poster-label">Publié par</span>
-
-                            <div class="poster-name-rating">
-
-                                <a href="{% url 'public_profile' offer.user.id %}"
-                                   class="poster-name poster-profile-link">
-                                    {{ offer.user.get_full_name|default:offer.user.username }}
-                                </a>
-
-                                {% if offer.rating_count %}
-                                    <span class="poster-rating">
-                                        <span class="rating-star">★</span>
-                                        {{ offer.average_rating|floatformat:1 }}
-                                        <span class="rating-count">
-                                            ({{ offer.rating_count }} avis)
-                                        </span>
-                                    </span>
-                                {% else %}
-                                    <span class="poster-no-rating">
-                                        <span class="rating-star-empty">☆</span>
-                                        (0 avis)
-                                    </span>
-                                {% endif %}
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="card-actions">
-
-                        {% if offer.user == request.user %}
-
-                            <a href="{% url 'edit_offer' offer.id %}"
-                               class="edit-button">
-                                Modifier
-                            </a>
-
-                            <form method="POST"
-                                  action="{% url 'delete_offer' offer.id %}"
-                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette offre ?');">
-                                {% csrf_token %}
-
-                                <button type="submit" class="delete-button">
-                                    Supprimer
-                                </button>
-                            </form>
-
-                        {% else %}
-
-                            <a href="{% url 'start_conversation' offer.user.id %}"
-                               class="contact-button">
-                                Contacter
-                            </a>
-
-                            <a href="{% url 'report_offer' offer.id %}"
-                               class="delete-button">
-                                Signaler
-                            </a>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-            </article>
-
+            {% include "posts/partials/_pass_offer.html" %}
         {% empty %}
-
             <div class="empty-state">
-                <div class="empty-icon">✈</div>
-
-                <h2>
-                    {% if request.GET.origin or request.GET.destination or request.GET.date %}
-                        Aucune offre correspondante
-                    {% else %}
-                        Aucune offre pour le moment
-                    {% endif %}
-                </h2>
-
-                <p>
-                    {% if request.GET.origin or request.GET.destination or request.GET.date %}
-                        Essayez de modifier vos critères de recherche.
-                    {% else %}
-                        Les nouveaux trajets apparaîtront ici.
-                        Soyez le premier à publier une offre !
-                    {% endif %}
-                </p>
-
-                <a href="{% if request.GET.origin or request.GET.destination or request.GET.date %}{% url 'offres' %}{% else %}{% url 'travel' %}{% endif %}"
-                   class="primary-button">
-                    {% if request.GET.origin or request.GET.destination or request.GET.date %}
-                        Voir toutes les offres
-                    {% else %}
-                        Publier une offre
-                    {% endif %}
-                </a>
+                <div class="icon-circle">{% icon "plane" %}</div>
+                {% if request.GET.origin or request.GET.destination or request.GET.date %}
+                    <h2>{% translate "Aucune offre correspondante" %}</h2>
+                    <p>{% translate "Personne ne fait encore ce trajet. Publiez votre demande : les voyageurs qui passeront par là la verront." %}</p>
+                    <div class="row">
+                        <a href="{% url 'send' %}" class="btn btn-primary">{% translate "Publier une demande" %}</a>
+                        <a href="{% url 'offres' %}" class="btn btn-outline">{% translate "Voir toutes les offres" %}</a>
+                    </div>
+                {% else %}
+                    <h2>{% translate "Aucune offre pour le moment" %}</h2>
+                    <p>{% translate "Les nouveaux trajets apparaîtront ici. Soyez le premier à publier une offre !" %}</p>
+                    <a href="{% url 'travel' %}" class="btn btn-primary">{% translate "Publier une offre" %}</a>
+                {% endif %}
             </div>
-
         {% endfor %}
+    </div>
 
-        <!-- Pagination -->
-        {% if offers.has_other_pages %}
-
-            <nav class="listing-pagination" aria-label="Pages des offres">
-
-                {% if offers.has_previous %}
-                    <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ offers.previous_page_number }}"
-                       rel="prev">
-                        ← Précédent
-                    </a>
-                {% else %}
-                    <span class="pagination-disabled" aria-hidden="true">← Précédent</span>
-                {% endif %}
-
-                <span class="pagination-status" aria-current="page">
-                    Page {{ offers.number }} sur {{ offers.paginator.num_pages }}
-                </span>
-
-                {% if offers.has_next %}
-                    <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ offers.next_page_number }}"
-                       rel="next">
-                        Suivant →
-                    </a>
-                {% else %}
-                    <span class="pagination-disabled" aria-hidden="true">Suivant →</span>
-                {% endif %}
-
-            </nav>
-
-        {% endif %}
-
-    </section>
-
-</main>
-
-<!-- FLATPICKR DATE PICKER -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    if (typeof flatpickr === "undefined") {
-        return;
-    }
-
-    flatpickr("#date", {
-        locale: "fr",
-        dateFormat: "Y-m-d",
-        altInput: true,
-        altFormat: "d/m/Y",
-        altInputClass: "filter-date-display",
-        minDate: "today",
-        disableMobile: true,
-        allowInput: false,
-        monthSelectorType: "static"
-    });
-
-});
-</script>
-
+    {% translate "Pages des offres" as pager_label %}
+    {% include "posts/partials/_pagination.html" with page=offers param="page" label=pager_label %}
+</div>
 {% endblock %}

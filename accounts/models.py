@@ -12,6 +12,13 @@ class Account(models.Model):
     # administrator also uses to suspend an account.
     email_verified_at = models.DateTimeField(null=True, blank=True)
 
+    # E-mail when someone writes to you (at most one per conversation until you read it).
+    notify_messages = models.BooleanField(default=True)
+    # E-mail when a new listing matches one of your routes (requests, trips or saved alerts).
+    notify_alerts = models.BooleanField(default=True)
+    # Language of the e-mails we send; updated when the member uses the FR/EN switch.
+    language = models.CharField(max_length=8, default="fr")
+
     def __str__(self):
         return self.user.username
 
@@ -80,3 +87,12 @@ class UserRating(models.Model):
 
     def __str__(self):
         return f"{self.rater.username} rated {self.rated_user.username}: {self.score}/5"
+
+
+def public_name(user):
+    """How a member appears to others: "Karim H.", never the full last name."""
+    first = (user.first_name or "").strip()
+    last = (user.last_name or "").strip()
+    if not first:
+        return user.username
+    return f"{first} {last[0].upper()}." if last else first

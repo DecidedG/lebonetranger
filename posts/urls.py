@@ -20,6 +20,8 @@ urlpatterns = [
     path("elderly/<int:post_id>/signaler/",views.report_post,{"post_type": "elderly"},name="report_elderly_request"),
     path("elderly/<int:request_id>/edit/",views.edit_elderly_request,name="edit_elderly_request"),
     path("elderly/<int:request_id>/delete/",views.delete_elderly_request,name="delete_elderly_request"),
+    path("alertes/creer/", views.create_alert, name="create_alert"),
+    path("alertes/<int:alert_id>/supprimer/", views.delete_alert, name="delete_alert"),
     path("annonces/<str:post_type>/<int:post_id>/",views.announcement_detail,name="announcement_detail"),
 
-]
+]

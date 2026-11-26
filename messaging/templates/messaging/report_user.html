@@ -1,190 +1,66 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
-{% block title %}Signaler un utilisateur | LeBonEtranger{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'messaging/report_user.css' %}">
-{% endblock %}
+{% block title %}{% translate "Signaler un utilisateur" %} | LeBonEtranger{% endblock %}
 
 {% block content %}
-
-<main class="report-container">
-
-    <div class="report-heading">
-        <span class="eyebrow">SÉCURITÉ DE LA COMMUNAUTÉ</span>
-        <h1>Signaler un utilisateur</h1>
-        <p>
-            Aidez-nous à garder LeBonEtranger sûr et agréable pour tout le monde.
-        </p>
+<section class="page-hero page-hero--compact">
+    <div class="container container-narrow">
+        <a href="{% url 'inbox' %}" class="back-link">{% icon "arrow-left" 16 %}{% translate "Retour aux messages" %}</a>
+        <span class="eyebrow">{% icon "shield" 16 %} {% translate "Sécurité de la communauté" %}</span>
+        <h1>{% translate "Signaler un utilisateur" %}</h1>
+        <p>{% translate "Aidez-nous à garder LeBonEtranger sûr et agréable pour tout le monde." %}</p>
     </div>
+</section>
 
-    <section class="report-card">
-
-        <div class="reported-announcement">
-
-            <div class="report-icon">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 8v4"/>
-                    <path d="M12 16h.01"/>
-                </svg>
+<div class="container container-narrow lift">
+    <form method="POST" class="card">
+        {% csrf_token %}
+        <div class="card-body">
+            <div class="row">
+                <div class="icon-circle icon-circle--red">{% icon "user" %}</div>
+                <div>
+                    <span class="muted">{% translate "Utilisateur signalé" %}</span>
+                    <h2>{{ reported_user.get_full_name|default:reported_user.username }}</h2>
+                </div>
             </div>
-
-            <div>
-                <span class="reported-label">UTILISATEUR SIGNALÉ</span>
-                <h2>{{ reported_user.get_full_name|default:reported_user.username }}</h2>
-                <p>Vous souhaitez signaler ce compte.</p>
-            </div>
-
         </div>
+        <div class="card-body stack">
+            <div>
+                <h3>{% translate "Pourquoi signalez-vous cet utilisateur ?" %}</h3>
+                <p class="muted">{% translate "Sélectionnez le motif qui correspond le mieux à votre signalement." %}</p>
+            </div>
+            {% if error_message %}<p class="notice notice-error" role="alert">{{ error_message }}</p>{% endif %}
 
-        <form method="POST">
-            {% csrf_token %}
-
-            <div class="form-section">
-
-                <h3>Pourquoi signalez-vous cet utilisateur ?</h3>
-
-                <p class="section-description">
-                    Sélectionnez le motif qui correspond le mieux à votre signalement.
-                </p>
-
-                {% if error_message %}
-                    <p class="form-error">{{ error_message }}</p>
-                {% endif %}
-
-                <div class="reason-list">
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="harassment"
-                               {% if selected_reason == "harassment" %}checked{% endif %}
-                               required>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Harcèlement ou intimidation</strong>
-                            <small>Comportement agressif, menaces ou harcèlement.</small>
+            <div class="choice-list" role="radiogroup">
+                {% translate "Comportement agressif, menaces ou harcèlement." as h_harassment %}
+                {% translate "Tentative d'escroquerie ou comportement frauduleux." as h_fraud %}
+                {% translate "Messages non sollicités ou répétitifs." as h_spam %}
+                {% translate "Contenu offensant ou inadapté." as h_inappropriate %}
+                {% translate "Compte suspect ou identité usurpée." as h_fake %}
+                {% translate "Une autre raison qui n'est pas listée ci-dessus." as h_other %}
+                {% for value, label in reasons %}
+                    <label class="choice">
+                        <input type="radio" name="reason" value="{{ value }}"{% if selected_reason == value %} checked{% endif %}{% if forloop.first %} required{% endif %}>
+                        <span><strong>{{ label }}</strong>
+                            <small>{% if value == "harassment" %}{{ h_harassment }}{% elif value == "fraud" %}{{ h_fraud }}{% elif value == "spam" %}{{ h_spam }}{% elif value == "inappropriate" %}{{ h_inappropriate }}{% elif value == "fake_profile" %}{{ h_fake }}{% else %}{{ h_other }}{% endif %}</small>
                         </span>
                     </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="fraud"
-                               {% if selected_reason == "fraud" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Arnaque ou tentative de fraude</strong>
-                            <small>Tentative d'escroquerie ou comportement frauduleux.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="spam"
-                               {% if selected_reason == "spam" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Spam ou messages répétitifs</strong>
-                            <small>Messages non sollicités ou répétitifs.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="inappropriate"
-                               {% if selected_reason == "inappropriate" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Messages inappropriés</strong>
-                            <small>Contenu offensant ou inadapté.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="fake_profile"
-                               {% if selected_reason == "fake_profile" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Faux profil ou usurpation d'identité</strong>
-                            <small>Compte suspect ou identité usurpée.</small>
-                        </span>
-                    </label>
-
-                    <label class="reason-option">
-                        <input type="radio"
-                               name="reason"
-                               value="other"
-                               {% if selected_reason == "other" %}checked{% endif %}>
-                        <span class="custom-radio"></span>
-                        <span class="reason-text">
-                            <strong>Autre</strong>
-                            <small>Un autre problème qui nécessite notre attention.</small>
-                        </span>
-                    </label>
-
-                </div>
-
+                {% endfor %}
             </div>
 
-            <div class="explanation-section">
-
-                <div class="explanation-heading">
-                    <h3>Informations complémentaires</h3>
-                    <span class="optional-label">OPTIONNEL</span>
-                </div>
-
-                <p class="section-description">
-                    Vous pouvez ajouter des détails pour nous aider à examiner votre signalement.
-                </p>
-
-                <textarea
-                    name="description"
-                    rows="5"
-                    maxlength="1000"
-                    placeholder="Expliquez-nous ce qui s'est passé..."
-                >{{ description|default:"" }}</textarea>
-
-                <div class="character-limit">
-                    Maximum 1000 caractères
-                </div>
-
+            <div class="field">
+                <label for="description">{% translate "Informations complémentaires" %}<span class="optional">{% translate "facultatif" %}</span></label>
+                <textarea id="description" name="description" rows="5" maxlength="1000"
+                          placeholder="{% translate 'Décrivez ce qui s’est passé…' %}">{{ description|default:'' }}</textarea>
+                <span class="field-counter"></span>
             </div>
 
             <div class="form-actions">
-
-                <a href="{% url 'inbox' %}" class="cancel-button">
-                    Annuler
-                </a>
-
-                <button type="submit" class="submit-report-button">
-                    Signaler cet utilisateur
-                </button>
-
+                <a href="{% url 'inbox' %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary">{% icon "flag" %}{% translate "Envoyer le signalement" %}</button>
             </div>
-
-        </form>
-
-    </section>
-
-    <div class="report-footer">
-        <p>
-            <strong>Votre signalement reste confidentiel.</strong>
-            Notre équipe examinera les informations transmises.
-        </p>
-    </div>
-
-</main>
-
-{% endblock %}
+        </div>
+    </form>
+</div>
+{% endblock %}

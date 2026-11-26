@@ -1,245 +1,112 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n ui %}
 
-{% block title %}Profil de {{ profile_user.username }} | LeBonEtranger{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'accounts/public_profile.css' %}">
-{% endblock %}
+{% block title %}{% blocktranslate with name=profile_user|public_name %}Profil de {{ name }}{% endblocktranslate %} | LeBonEtranger{% endblock %}
 
 {% block content %}
-
-<main class="profile-container">
-
-    <!-- PROFILE HEADER -->
-    <section class="profile-header">
-
-        <div class="profile-avatar">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="50" cy="35" r="19" fill="#7ba4db"/>
-                <path d="M15 91 C17 66 31 56 50 56 C69 56 83 66 85 91 Z" fill="#7ba4db"/>
-            </svg>
+<section class="page-hero">
+    <div class="container page-hero-inner">
+        <div class="profile-head">
+            <span class="avatar avatar--lg">{{ profile_user|initial }}</span>
+            <div>
+                <span class="eyebrow">{% translate "Profil membre" %}</span>
+                <h1>{{ profile_user|public_name }}</h1>
+                <div class="profile-meta">
+                    <span>@{{ profile_user.username }}</span>
+                    <span>{% blocktranslate with date=profile_user.date_joined|date:"m/Y" %}Membre depuis {{ date }}{% endblocktranslate %}</span>
+                    {% if profile_user.rating_count %}
+                        <span class="rating"><span class="star">★</span><strong>{{ profile_user.average_rating|floatformat:1 }}/5</strong>
+                            ({% blocktranslate count counter=profile_user.rating_count %}{{ counter }} avis{% plural %}{{ counter }} avis{% endblocktranslate %})</span>
+                    {% else %}
+                        <span class="rating">{% translate "Pas encore d'avis" %}</span>
+                    {% endif %}
+                </div>
+            </div>
         </div>
+        <div class="hero-actions">
+            {% if request.user != profile_user %}
+                <a href="{% url 'start_conversation' profile_user.id %}" class="btn btn-light">{% icon "message" %}{% translate "Envoyer un message" %}</a>
+                <a href="{% url 'report_user' profile_user.id %}" class="btn btn-ghost" style="color:#fff">{% icon "flag" %}{% translate "Signaler" %}</a>
+            {% else %}
+                <a href="{% url 'account' %}" class="btn btn-light">{% icon "settings" %}{% translate "Modifier mon compte" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
 
-        <div class="profile-information">
-            <span class="profile-eyebrow">PROFIL MEMBRE</span>
-
-            <h1>{{ profile_user.username }}</h1>
-
-            <p class="profile-joined">
-                Membre depuis {{ profile_user.date_joined|date:"m/Y" }}
-            </p>
-
-            <div class="profile-rating">
-                {% if profile_user.rating_count %}
-                    <span class="rating-star">★</span>
-                    <strong>{{ profile_user.average_rating|floatformat:1 }}/5</strong>
-                    <span class="rating-count">({{ profile_user.rating_count }} avis)</span>
+<div class="container lift">
+    <div class="detail-grid">
+        <section>
+            <div class="card card-body">
+                <div class="card-head mt-0"><h2>{% translate "Annonces" %}</h2></div>
+                {% if travel_offers or package_requests or elderly_requests %}
+                    <div class="mine-list">
+                        {% for offer in travel_offers %}
+                            <a class="mine" href="{% url 'announcement_detail' 'travel' offer.id %}" style="text-decoration:none">
+                                <div>
+                                    <span class="route">{{ offer.airport }} <span class="route-arrow">{% icon "arrow-right" %}</span> {{ offer.airport2 }}</span>
+                                    <div class="mine-facts">
+                                        <span>{{ offer.date|date:"d/m/Y" }} · {{ offer.departure|time:"H:i" }}</span>
+                                        <span>{% blocktranslate with weight=offer.poids|floatformat:"-2" %}{{ weight }} kg disponibles{% endblocktranslate %}</span>
+                                        {% if offer.elder %}<span class="tag tag--green">{% translate "Accompagnement possible" %}</span>{% endif %}
+                                    </div>
+                                </div>
+                                <span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>
+                            </a>
+                        {% endfor %}
+                        {% for package in package_requests %}
+                            <a class="mine" href="{% url 'announcement_detail' 'package' package.id %}" style="text-decoration:none">
+                                <div>
+                                    <span class="route">{{ package.depart }} <span class="route-arrow">{% icon "arrow-right" %}</span> {{ package.destination }}</span>
+                                    <div class="mine-facts">
+                                        <span>{{ package.description }}</span>
+                                        <span>{{ package.poids|floatformat:"-2" }} kg</span>
+                                        <span>{% blocktranslate with date=package.date|date:"d/m/Y" %}avant le {{ date }}{% endblocktranslate %}</span>
+                                    </div>
+                                </div>
+                                <span class="tag tag--navy">{% icon "package" %}{% translate "Colis" %}</span>
+                            </a>
+                        {% endfor %}
+                        {% for elderly in elderly_requests %}
+                            <a class="mine" href="{% url 'announcement_detail' 'elderly' elderly.id %}" style="text-decoration:none">
+                                <div>
+                                    <span class="route">{% blocktranslate with airport=elderly.airport %}Départ de {{ airport }}{% endblocktranslate %}</span>
+                                    <div class="mine-facts">
+                                        <span>{{ elderly.flight_date|date:"d/m/Y" }} · {{ elderly.heure|time:"H:i" }}</span>
+                                        <span>{% blocktranslate with flight=elderly.flight_number %}Vol {{ flight }}{% endblocktranslate %}</span>
+                                    </div>
+                                </div>
+                                <span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
                 {% else %}
-                    <span class="rating-star-empty">☆</span>
-                    <span class="no-rating-text">(0 avis)</span>
+                    <p class="muted">{% translate "Aucune annonce pour le moment." %}</p>
                 {% endif %}
             </div>
-        </div>
-
-        {% if request.user.is_authenticated and request.user != profile_user %}
-    <a href="{% url 'start_conversation' profile_user.id %}"
-       class="profile-contact-button">
-
-        <svg xmlns="http://www.w3.org/2000/svg"
-             width="18"
-             height="18"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="2"
-             stroke-linecap="round"
-             stroke-linejoin="round"
-             aria-hidden="true">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
-                     8.5 8.5 0 0 1-7.6 4.7
-                     8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7
-                     a8.38 8.38 0 0 1-.9-3.8
-                     8.5 8.5 0 0 1 4.7-7.6
-                     8.38 8.38 0 0 1 3.8-.9h.5
-                     a8.48 8.48 0 0 1 8 8v.5z"/>
-        </svg>
-
-        <span>Envoyer un message</span>
-    </a>
-{% endif %}
-
-
-    </section>
-
-
-    <!-- ANNOUNCEMENTS AND REVIEWS -->
-    <div class="profile-content-grid">
-
-        <!-- ANNOUNCEMENTS -->
-        <section class="announcements-section">
-
-            <div class="section-heading">
-                <h2>Annonces</h2>
-            </div>
-
-            {% if travel_offers or package_requests or elderly_requests %}
-
-                <div class="announcements-list">
-
-                    <!-- TRAVEL OFFERS -->
-                    {% for offer in travel_offers %}
-                        <a href="{% url 'announcement_detail' 'travel' offer.id %}"
-                           class="announcement-card">
-
-                            <span class="announcement-category">OFFRE DE VOYAGE</span>
-
-                            <h3>{{ offer.airport }} → {{ offer.airport2 }}</h3>
-
-                            <div class="announcement-information">
-                                <span>{{ offer.date|date:"d/m/Y" }}</span>
-                                <span>Départ : {{ offer.departure|time:"H:i" }}</span>
-                                <span>{{ offer.poids|floatformat:"-2" }} kg disponibles</span>
-                            </div>
-
-                            {% if offer.elder %}
-                                <span class="announcement-extra">
-                                    Accompagnement de personne âgée possible
-                                </span>
-                            {% endif %}
-
-                            <span class="announcement-link">Voir l'annonce →</span>
-
-                        </a>
-                    {% endfor %}
-
-
-                    <!-- PACKAGE REQUESTS -->
-                    {% for package in package_requests %}
-                        <a href="{% url 'announcement_detail' 'package' package.id %}"
-                           class="announcement-card">
-
-                            <span class="announcement-category">DEMANDE DE COLIS</span>
-
-                            <h3>{{ package.depart }} → {{ package.destination }}</h3>
-
-                            <div class="announcement-information">
-                                <span>{{ package.date|date:"d/m/Y" }}</span>
-                                <span>{{ package.poids|floatformat:"-2" }} kg</span>
-                            </div>
-
-                            <p class="announcement-description">
-                                {{ package.description }}
-                            </p>
-
-                            <span class="announcement-link">Voir l'annonce →</span>
-
-                        </a>
-                    {% endfor %}
-
-
-                    <!-- ELDERLY ASSISTANCE REQUESTS -->
-                    {% for elderly in elderly_requests %}
-                        <a href="{% url 'announcement_detail' 'elderly' elderly.id %}"
-                           class="announcement-card">
-
-                            <span class="announcement-category">
-                                DEMANDE D'ACCOMPAGNEMENT
-                            </span>
-
-                            <h3>{{ elderly.airport }}</h3>
-
-                            <div class="announcement-information">
-                                <span>{{ elderly.flight_date|date:"d/m/Y" }}</span>
-                                <span>Heure : {{ elderly.heure|time:"H:i" }}</span>
-                                <span>Vol : {{ elderly.flight_number }}</span>
-                            </div>
-
-                            {% if elderly.details %}
-                                <p class="announcement-description">
-                                    {{ elderly.details|truncatechars:120 }}
-                                </p>
-                            {% endif %}
-
-                            <span class="announcement-link">Voir l'annonce →</span>
-
-                        </a>
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="no-announcements">
-                    <p>Aucune annonce pour le moment.</p>
-                </div>
-
-            {% endif %}
-
         </section>
 
-
-        <!-- REVIEWS -->
-        <section class="reviews-section">
-
-            <div class="section-heading reviews-heading">
-                <h2>Avis</h2>
-                <span class="reviews-total">
-                    {{ profile_user.rating_count }} avis
-                </span>
+        <aside class="card card-body">
+            <div class="card-head mt-0">
+                <h2>{% translate "Avis" %}</h2>
+                <span class="tag tag--muted">{{ profile_user.rating_count }}</span>
             </div>
-
-            {% if ratings %}
-
-                <div class="reviews-list">
-
-                    {% for rating in ratings %}
-
-                        <article class="review-card">
-
-                            <div class="review-top">
-                                <h3>{{ rating.rater.username }}</h3>
-
-                                <div class="review-stars">
-                                    {% for star in "12345" %}
-                                        {% if forloop.counter <= rating.score %}
-                                            <span class="rating-star">★</span>
-                                        {% else %}
-                                            <span class="rating-star-empty">☆</span>
-                                        {% endif %}
-                                    {% endfor %}
-                                </div>
-                            </div>
-
-                            <p class="review-date">
-                                {{ rating.created_at|date:"d/m/Y" }}
-                            </p>
-
-                            {% if rating.comment %}
-                                <p class="review-comment">
-                                    {{ rating.comment }}
-                                </p>
-                            {% endif %}
-
-                        </article>
-
-                    {% endfor %}
-
+            {% for rating in ratings %}
+                <article class="review">
+                    <div class="review-top">
+                        <strong>{{ rating.rater|public_name }}</strong>
+                        <span class="review-stars" aria-label="{% blocktranslate with n=rating.score %}{{ n }} sur 5{% endblocktranslate %}">{% for star in "12345" %}{% if forloop.counter <= rating.score %}★{% else %}<span class="off">★</span>{% endif %}{% endfor %}</span>
+                    </div>
+                    <time>{{ rating.created_at|date:"d/m/Y" }}</time>
+                    {% if rating.comment %}<p>{{ rating.comment }}</p>{% endif %}
+                </article>
+            {% empty %}
+                <div class="center muted">
+                    <div class="icon-circle" style="margin:0 auto 10px">{% icon "star" %}</div>
+                    <p>{% translate "Aucun avis pour le moment." %}</p>
                 </div>
-
-            {% else %}
-
-                <div class="no-reviews">
-                    <span class="empty-star">☆</span>
-                    <p>Aucun avis pour le moment.</p>
-                </div>
-
-            {% endif %}
-
-        </section>
-
+            {% endfor %}
+        </aside>
     </div>
-
-</main>
-
-{% endblock %}
+</div>
+{% endblock %}

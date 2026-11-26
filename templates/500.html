@@ -1,30 +1,22 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="fr">
+{% load i18n static %}<!DOCTYPE html>
+{% get_current_language as LANG %}
+<html lang="{{ LANG|default:'fr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Erreur | LeBonEtranger</title>
-    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
+    <title>{% translate "Erreur du serveur" %} | LeBonEtranger</title>
+    <link rel="stylesheet" href="{% static 'accounts/site.css' %}">
 </head>
 <body>
-
-<main class="login-page">
-
-    <header class="login-header">
-        <h1>LeBonEtranger</h1>
-    </header>
-
-    <div class="login">
-        <div class="form-heading">
-            <h2>Une erreur est survenue</h2>
-            <p>Le problème a été enregistré. Réessayez dans quelques instants.</p>
-        </div>
-
-        <a href="/" class="submit-button">Retour à l'accueil</a>
+<div class="airmail"></div>
+<main class="container container-narrow" style="padding:80px 16px">
+    <div class="card card-body status-card">
+        <div class="icon-circle icon-circle--red">!</div>
+        <span class="eyebrow">{% translate "Erreur 500" %}</span>
+        <h1 class="mt-1">{% translate "Turbulences…" %}</h1>
+        <p class="mt-2">{% translate "Une erreur inattendue s'est produite de notre côté. Réessayez dans quelques instants." %}</p>
+        <a href="/" class="btn btn-primary">{% translate "Retour à l'accueil" %}</a>
     </div>
-
 </main>
-
 </body>
 </html>

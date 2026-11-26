@@ -1,0 +1,37 @@
+{% load i18n ui %}
+<article class="pass pass--package">
+    <div class="pass-main">
+        <div class="pass-top">
+            <span class="tag tag--navy">{% icon "package" %}{% translate "Colis" %}</span>
+            <span class="posted">{% blocktranslate with date=demande.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
+        </div>
+        <a class="route" href="{% url 'announcement_detail' 'package' demande.id %}">
+            <span>{{ demande.depart }}</span>
+            <span class="route-arrow" aria-label="{% translate 'vers' %}">{% icon "arrow-right" %}</span>
+            <span>{{ demande.destination }}</span>
+        </a>
+        <p class="pass-description">{{ demande.description }}</p>
+        <div class="pass-facts">
+            <div class="fact"><span>{% translate "Poids du colis" %}</span><strong>{{ demande.poids|floatformat:"-1" }} kg</strong></div>
+            <div class="fact"><span>{% translate "Date limite" %}</span><strong>{{ demande.date|date:"d/m/Y" }}</strong></div>
+        </div>
+        {% if demande.notes %}
+            <p class="pass-notes"><b>{% translate "Précisions" %}</b>{{ demande.notes }}</p>
+        {% endif %}
+    </div>
+    <div class="pass-stub">
+        {% include "posts/partials/_person.html" with owner=demande.user rating_count=demande.rating_count average_rating=demande.average_rating %}
+        <div class="pass-actions">
+            {% if demande.user == request.user %}
+                <a href="{% url 'edit_request' demande.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                <form method="POST" action="{% url 'delete_request' demande.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette demande ?' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                </form>
+            {% else %}
+                <a href="{% url 'start_conversation' demande.user.id %}" class="btn btn-primary btn-sm">{% icon "message" %}{% translate "Je peux l'emporter" %}</a>
+                <a href="{% url 'report_request' demande.id %}" class="report-link">{% icon "flag" %}{% translate "Signaler" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

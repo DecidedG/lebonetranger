@@ -1,0 +1,35 @@
+{% load i18n ui %}
+<article class="pass pass--elderly">
+    <div class="pass-main">
+        <div class="pass-top">
+            <span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>
+            <span class="posted">{% blocktranslate with date=item.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
+        </div>
+        <a class="route" href="{% url 'announcement_detail' 'elderly' item.id %}">
+            <span>{% blocktranslate with airport=item.airport %}Départ de {{ airport }}{% endblocktranslate %}</span>
+        </a>
+        <div class="pass-facts">
+            <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ item.flight_date|date:"d/m/Y" }}</strong></div>
+            <div class="fact"><span>{% translate "Heure" %}</span><strong>{{ item.heure|time:"H:i" }}</strong></div>
+            <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ item.flight_number }}</strong></div>
+        </div>
+        {% if item.details %}
+            <p class="pass-notes"><b>{% translate "Besoins" %}</b>{{ item.details|truncatechars:280 }}</p>
+        {% endif %}
+    </div>
+    <div class="pass-stub">
+        {% include "posts/partials/_person.html" with owner=item.user rating_count=item.rating_count average_rating=item.average_rating %}
+        <div class="pass-actions">
+            {% if item.user == request.user %}
+                <a href="{% url 'edit_elderly_request' item.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                <form method="POST" action="{% url 'delete_elderly_request' item.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette demande ?' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                </form>
+            {% else %}
+                <a href="{% url 'start_conversation' item.user.id %}" class="btn btn-primary btn-sm">{% icon "message" %}{% translate "Je suis sur ce vol" %}</a>
+                <a href="{% url 'report_elderly_request' item.id %}" class="report-link">{% icon "flag" %}{% translate "Signaler" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

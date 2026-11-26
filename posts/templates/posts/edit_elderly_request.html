@@ -1,67 +1,32 @@
 {% extends "base.html" %}
-{% load static airports %}
+{% load i18n ui airports %}
 
-{% block title %}Modifier la demande | LeBonEtranger{% endblock %}
+{% block title %}{% translate "Modifier la demande" %} | LeBonEtranger{% endblock %}
+{% block body_class %}no-dock{% endblock %}
 
-{% block extra_css %}
-{% airport_picker_assets %}
-<link rel="stylesheet" href="{% static 'posts/demandes.css' %}">
-{% endblock %}
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
 
 {% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container container-form">
+        <a href="{% url 'my_listings' %}" class="back-link">{% icon "arrow-left" 16 %}{% translate "Mes annonces" %}</a>
+        <span class="eyebrow">{% icon "users" 16 %} {% translate "Accompagnement" %}</span>
+        <h1>{% translate "Modifier la demande d'accompagnement" %}</h1>
+        <p>{% translate "Modifiez les informations concernant le voyage et les besoins d'accompagnement." %}</p>
+    </div>
+</section>
 
-<main class="page-container">
-
-    <section class="page-heading">
-        <span class="eyebrow">ACCOMPAGNEMENT</span>
-
-        <h1>Modifier votre demande</h1>
-
-        <p>
-            Modifiez les informations concernant le voyage et
-            les besoins d'accompagnement.
-        </p>
-    </section>
-
-    <section class="elderly-edit-card">
-
-        <form method="POST">
-            {% csrf_token %}
-
-            {% for field in form %}
-
-                <div class="elderly-edit-field">
-
-                    <label for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
-
-                    {{ field }}
-
-                    {% for error in field.errors %}
-                        <p class="edit-error">{{ error }}</p>
-                    {% endfor %}
-
-                </div>
-
-            {% endfor %}
-
-            <div class="elderly-edit-actions">
-
-                <a href="{% url 'my_listings' %}" class="cancel-button">
-                    Annuler
-                </a>
-
-                <button type="submit" class="primary-button">
-                    Enregistrer les modifications
-                </button>
-
+<div class="container container-form lift">
+    <form method="POST" class="card" id="elderly-form" novalidate data-validate>
+        {% csrf_token %}
+        <div class="card-body stack">
+            {% include "posts/partials/_form_errors.html" %}
+            {% include "posts/partials/_elderly_fields.html" with date_mode="any" %}
+            <div class="form-actions">
+                <a href="{% url 'my_listings' %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary btn-lg">{% icon "check" %}{% translate "Enregistrer les modifications" %}</button>
             </div>
-
-        </form>
-
-    </section>
-
-</main>
-
-{% endblock %}
+        </div>
+    </form>
+</div>
+{% endblock %}

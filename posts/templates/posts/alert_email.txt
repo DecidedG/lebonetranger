@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Bonjour {{ name }},{% endblocktranslate %}
+
+{{ summary }}
+
+{% translate "Voir l'annonce et écrire à cette personne :" %}
+{{ link }}
+
+{% blocktranslate %}Vous recevez cet e-mail à cause de {{ why }}.{% endblocktranslate %}
+{% translate "Gérer vos alertes ou les désactiver :" %} {{ settings_link }}
+
+{% translate "L'équipe LeBonEtranger" %}
+{% endautoescape %}

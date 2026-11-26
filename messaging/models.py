@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 MESSAGE_MAX_LENGTH = 2000
 
@@ -72,6 +73,14 @@ class Conversation(models.Model):
         field = "person1_last_read_at" if self.person1_id == user.pk else "person2_last_read_at"
         type(self).objects.filter(pk=self.pk).update(**{field: timezone.now()})
 
+    def unread_count_for(self, user):
+        """Messages from the other person that this member has not opened yet."""
+        last_read = self.person1_last_read_at if self.person1_id == user.pk else self.person2_last_read_at
+        pending = self.messages.exclude(sender=user)
+        if last_read is not None:
+            pending = pending.filter(created_at__gt=last_read)
+        return pending.count()
+
     def both_participants_have_written(self):
         """Ratings are only allowed once both members have actually talked."""
         senders = set(self.messages.values_list("sender_id", flat=True).distinct())
@@ -105,19 +114,19 @@ class Message(models.Model):
 class UserReport(models.Model):
 
     REASON_CHOICES = [
-        ("harassment", "Harcèlement ou intimidation"),
-        ("fraud", "Arnaque ou tentative de fraude"),
-        ("spam", "Spam ou messages répétitifs"),
-        ("inappropriate", "Messages inappropriés"),
-        ("fake_profile", "Faux profil ou usurpation d'identité"),
-        ("other", "Autre"),
+        ("harassment", _("Harcèlement ou intimidation")),
+        ("fraud", _("Arnaque ou tentative de fraude")),
+        ("spam", _("Spam ou messages répétitifs")),
+        ("inappropriate", _("Messages inappropriés")),
+        ("fake_profile", _("Faux profil ou usurpation d'identité")),
+        ("other", _("Autre")),
     ]
 
     STATUS_CHOICES = [
-        ("pending", "En attente"),
-        ("reviewed", "Examiné"),
-        ("dismissed", "Rejeté"),
-        ("actioned", "Action prise"),
+        ("pending", _("En attente")),
+        ("reviewed", _("Examiné")),
+        ("dismissed", _("Rejeté")),
+        ("actioned", _("Action prise")),
     ]
 
     reporter = models.ForeignKey(

@@ -1,291 +1,57 @@
 {% extends "base.html" %}
-{% load static airports %}
+{% load i18n ui airports %}
 
-{% block title %}Publier un trajet | LeBonEtranger{% endblock %}
+{% block title %}{% translate "Publier un trajet" %} | LeBonEtranger{% endblock %}
+{% block body_class %}no-dock{% endblock %}
 
-{% block extra_css %}
-{% airport_picker_assets %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'posts/travel.css' %}">
-{% endblock %}
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
 
 {% block content %}
-
-<main class="page-container">
-
-    <section class="page-heading">
-        <span class="eyebrow">PARTAGEZ VOTRE TRAJET</span>
-
-        <h1>Publier une offre de voyage</h1>
-
-        <p>
-            Indiquez les détails de votre vol pour permettre
-            aux personnes intéressées de découvrir votre trajet.
-        </p>
-    </section>
-
-
-    <form method="POST" class="travel-form" novalidate>
-        {% csrf_token %}
-
-        <div class="form-heading">
-            <h2>Informations sur votre voyage</h2>
-            <p>Remplissez les champs ci-dessous.</p>
+<section class="page-hero page-hero--compact">
+    <div class="container container-form page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "plane" 16 %} {% translate "Partagez votre trajet" %}</span>
+            <h1>{% translate "Publier une offre de voyage" %}</h1>
+            <p>{% translate "Indiquez votre vol : les membres qui ont un colis ou un proche sur ce trajet pourront vous écrire." %}</p>
         </div>
-
-
-        <!-- FORM ERRORS -->
-        {% if form.errors %}
-            <div class="travel-error" role="alert">
-
-                {% for field in form %}
-                    {% for error in field.errors %}
-                        <p>{{ field.label }} : {{ error }}</p>
-                    {% endfor %}
-                {% endfor %}
-
-                {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-
-            </div>
-        {% endif %}
-
-
-        <!-- TRAVEL DATE -->
-        <div class="form-group">
-            <label for="date">Date du voyage</label>
-
-            <input
-                type="text"
-                id="date"
-                name="date"
-                class="date-picker"
-                placeholder="JJ/MM/AAAA"
-                value="{{ form.date.value|default:'' }}"
-                autocomplete="off"
-                required
-            >
-        </div>
-
-
-        <!-- DEPARTURE AIRPORT -->
-        <div class="form-group">
-            <label for="airport">Aéroport de départ</label>
-
-            <input
-                type="text"
-                id="airport"
-                name="airport"
-                data-airport-picker
-                placeholder="Ville ou aéroport, ex. : Paris"
-                value="{{ form.airport.value|default:'' }}"
-                required
-            >
-        </div>
-
-
-        <!-- ARRIVAL AIRPORT -->
-        <div class="form-group">
-            <label for="airport2">Aéroport d'arrivée</label>
-
-            <input
-                type="text"
-                id="airport2"
-                name="airport2"
-                data-airport-picker
-                placeholder="Ville ou aéroport, ex. : Beyrouth"
-                value="{{ form.airport2.value|default:'' }}"
-                required
-            >
-        </div>
-
-
-        <!-- DEPARTURE TIME -->
-        <div class="form-group">
-            <label for="departure">Heure de départ prévue</label>
-
-            <input
-                type="text"
-                id="departure"
-                name="departure"
-                class="time-picker"
-                placeholder="HH:MM"
-                value="{{ form.departure.value|default:'' }}"
-                autocomplete="off"
-                required
-            >
-        </div>
-
-
-        <!-- MAXIMUM WEIGHT -->
-        <div class="form-group">
-            <label for="poids">Poids maximal transportable (kg)</label>
-
-            <input
-                type="number"
-                id="poids"
-                name="poids"
-                placeholder="Ex. : 5"
-                step="0.1"
-                min="0.1"
-                value="{{ form.poids.value|default:'' }}"
-                required
-            >
-        </div>
-
-
-        <!-- ELDERLY ACCOMPANIMENT -->
-        <div class="checkbox-group">
-            <input
-                type="checkbox"
-                id="elder"
-                name="elder"
-                {% if form.elder.value %}checked{% endif %}
-            >
-
-            <label for="elder">
-                Je suis prêt(e) à accompagner une personne âgée.
-            </label>
-        </div>
-
-
-        <!-- FLIGHT NUMBER -->
-        <div
-            class="form-group"
-            id="flight-number-group"
-            {% if not form.elder.value %}style="display: none;"{% endif %}
-        >
-            <label for="flight_number">Numéro de vol *</label>
-
-            <input
-                type="text"
-                id="flight_number"
-                name="flight_number"
-                placeholder="Ex. : AF1234"
-                maxlength="50"
-                value="{{ form.flight_number.value|default:'' }}"
-                {% if form.elder.value %}required{% endif %}
-            >
-        </div>
-
-
-        <!-- SUBMIT -->
-        <button type="submit" class="primary-button">
-            Publier mon offre
-        </button>
-
-    </form>
-
-
-    <!-- ALTERNATIVE NAVIGATION -->
-    <div class="alternative">
-
-        <span class="separator">OU</span>
-
-        <p>Vous cherchez un voyageur pour transporter un colis ?</p>
-
-        <a href="{% url 'demandes' %}" class="secondary-button">
-            Consulter les demandes d'envoi
-        </a>
-
     </div>
+</section>
 
-</main>
+<div class="container container-form lift">
+    <div class="publish-layout">
+        <form method="POST" class="card" id="travel-form" novalidate data-validate>
+            {% csrf_token %}
+            <div class="card-body stack">
+                <div class="card-head mt-0">
+                    <div>
+                        <h2>{% translate "Votre voyage" %}</h2>
+                        <p>{% translate "Les champs sans mention « facultatif » sont obligatoires." %}</p>
+                    </div>
+                </div>
 
+                {% include "posts/partials/_form_errors.html" %}
 
-<!-- FLATPICKR LIBRARY -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
+                {% include "posts/partials/_trip_fields.html" %}
 
+                <div class="form-actions">
+                    <a href="{% url 'offres' %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                    <button type="submit" class="btn btn-primary btn-lg">{% icon "send" %}{% translate "Publier mon offre" %}</button>
+                </div>
+            </div>
+        </form>
 
-<!-- DATE AND TIME PICKERS -->
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    // ========================================
-    // DATE PICKER
-    // ========================================
-
-    const datePicker = flatpickr("#date", {
-        locale: "fr",
-        dateFormat: "Y-m-d",
-        altInput: true,
-        altFormat: "d/m/Y",
-        altInputClass: "form-control date-picker-display",
-        minDate: "today",
-        disableMobile: true,
-        allowInput: false,
-        monthSelectorType: "static",
-        animate: true
-    });
-
-    // Associate the label with the visible date input
-    if (datePicker.altInput) {
-
-        datePicker.altInput.id = "date-display";
-
-        document.querySelector('label[for="date"]')
-            .setAttribute("for", "date-display");
-
-        datePicker.altInput.setAttribute(
-            "aria-label",
-            "Date du voyage"
-        );
-    }
-
-
-    // ========================================
-    // TIME PICKER
-    // ========================================
-
-    flatpickr("#departure", {
-
-        enableTime: true,
-        noCalendar: true,
-
-        dateFormat: "H:i",
-        time_24hr: true,
-
-        minuteIncrement: 5,
-
-        disableMobile: true,
-        allowInput: false
-
-    });
-
-
-    // ========================================
-    // ELDERLY ACCOMPANIMENT FIELD
-    // ========================================
-
-    const elderCheckbox = document.getElementById("elder");
-
-    const flightGroup = document.getElementById("flight-number-group");
-
-    const flightInput = document.getElementById("flight_number");
-
-
-    function updateFlightField() {
-
-        const accompanimentSelected = elderCheckbox.checked;
-
-        flightGroup.style.display = accompanimentSelected ? "" : "none";
-
-        flightInput.required = accompanimentSelected;
-
-        if (!accompanimentSelected) {
-            flightInput.value = "";
-        }
-
-    }
-
-
-    elderCheckbox.addEventListener("change", updateFlightField);
-
-    updateFlightField();
-
-});
-</script>
-
-{% endblock %}
+        <aside class="luggage-tag" data-tag-for="travel-form" aria-hidden="true">
+            <div class="tag-label">{% translate "Étiquette bagage" %}</div>
+            <div class="airmail"></div>
+            <div class="tag-route">
+                <span data-tag-field="airport" data-empty="{% translate 'Départ' %}" class="placeholder">{% translate "Départ" %}</span>
+                <span class="to" data-tag-field="airport2" data-empty="{% translate 'Arrivée' %}">{% translate "Arrivée" %}</span>
+            </div>
+            <div class="tag-row"><span>{% translate "Date" %}</span><b data-tag-field="date">—</b></div>
+            <div class="tag-row"><span>{% translate "Départ" %}</span><b data-tag-field="departure">—</b></div>
+            <div class="tag-row"><span>{% translate "Place" %}</span><b data-tag-field="poids" data-suffix=" kg">—</b></div>
+            <div class="tag-stamp">{% translate "Bon voyage" %}</div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

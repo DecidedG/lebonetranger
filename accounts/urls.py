@@ -55,4 +55,6 @@ path(
     name="verify_email"
 ),
 path("profile/<int:user_id>/", views.public_profile, name="public_profile"),
+path("mon-compte/", views.account, name="account"),
+path("langue/", views.switch_language, name="set_language"),
 ]

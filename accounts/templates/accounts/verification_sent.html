@@ -1,43 +1,13 @@
-{% load static %}
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vérification de votre email</title>
-    <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
-</head>
-<body>
-
-    <div class="login-page">
-        <div class="login-header">
-            <h1>LeBonEtranger</h1>
-        </div>
-
-        <div class="login">
-            <h2 class="form-heading">Vérifiez votre adresse email</h2>
-
-            <p>
-                Votre compte a été créé avec succès !
-            </p>
-
-            <p>
-                Nous vous avons envoyé un email contenant un lien
-                pour vérifier votre adresse. Cliquez sur ce lien
-                pour activer votre compte.
-            </p>
-
-            <p>
-                Vous pourrez vous connecter une fois votre adresse vérifiée.
-            </p>
-
-            <p class="register-prompt">
-                Rien reçu après quelques minutes ?
-                <a href="{% url 'resend_verification' %}">Renvoyer l'e-mail</a>
-            </p>
-        </div>
-    </div>
-
-</body>
-</html>
+{% extends "accounts/_status.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Vérifiez votre adresse e-mail" %} | LeBonEtranger{% endblock %}
+{% block status_class %}{% endblock %}
+{% block status_icon %}{% icon "mail" %}{% endblock %}
+{% block status_title %}{% translate "Vérifiez votre adresse e-mail" %}{% endblock %}
+{% block status_text %}
+<p>{% translate "Votre compte a été créé avec succès !" %}</p>
+<p>{% translate "Nous vous avons envoyé un e-mail contenant un lien pour vérifier votre adresse. Cliquez sur ce lien pour activer votre compte, puis connectez-vous." %}</p>
+{% endblock %}
+{% block status_actions %}
+<p class="mt-3">{% translate "Rien reçu après quelques minutes ?" %} <a href="{% url 'resend_verification' %}">{% translate "Renvoyer l'e-mail" %}</a></p>
+{% endblock %}

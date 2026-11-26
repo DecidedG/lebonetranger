@@ -1,319 +1,97 @@
 {% extends "base.html" %}
-{% load static airports %}
+{% load i18n ui airports %}
 
-{% block title %}Publier une demande | LeBonEtranger{% endblock %}
+{% block title %}{% translate "Publier une demande" %} | LeBonEtranger{% endblock %}
+{% block body_class %}no-dock{% endblock %}
 
-{% block extra_css %}
-{% airport_picker_assets %}
-<link rel="stylesheet" href="{% static 'posts/send.css' %}">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-{% endblock %}
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
 
 {% block content %}
+{% if request.GET.type == "elderly" or request.POST.request_type == "elderly" %}
+    {% firstof "elderly" as active %}
+{% else %}
+    {% firstof "package" as active %}
+{% endif %}
 
-<main class="page-container">
+<section class="page-hero page-hero--compact">
+    <div class="container container-form page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "package" 16 %} {% translate "Votre demande, en quelques étapes" %}</span>
+            <h1>{% translate "Que souhaitez-vous organiser ?" %}</h1>
+            <p>{% translate "Envoyez un colis grâce à un voyageur ou trouvez quelqu'un pour accompagner votre proche." %}</p>
+        </div>
+    </div>
+</section>
 
-    <section class="page-heading">
-        <span class="eyebrow">VOTRE DEMANDE, EN QUELQUES ÉTAPES</span>
-        <h1>Que souhaitez-vous organiser ?</h1>
-        <p>
-            Envoyez un colis grâce à un voyageur ou trouvez quelqu'un pour accompagner votre proche.
-        </p>
-    </section>
+<div class="container container-form lift">
+    <nav class="tabs" aria-label="{% translate 'Type de demande' %}">
+        <a class="tab" href="?type=package" aria-selected="{% if active == 'package' %}true{% else %}false{% endif %}">{% icon "package" 18 %}{% translate "Un colis" %}</a>
+        <a class="tab" href="?type=elderly" aria-selected="{% if active == 'elderly' %}true{% else %}false{% endif %}">{% icon "users" 18 %}{% translate "Un proche à accompagner" %}</a>
+    </nav>
 
-    <div class="forms-grid">
+    {% if active == "package" %}
+    <div class="publish-layout mt-2">
+        <form method="POST" class="card" id="package-form" action="{% url 'send' %}" novalidate data-validate>
+            {% csrf_token %}
+            <input type="hidden" name="request_type" value="package">
+            <div class="card-body stack">
+                <div class="card-head mt-0">
+                    <div>
+                        <h2>{% translate "Envoyer un colis" %}</h2>
+                        <p>{% translate "Confiez votre article à un voyageur qui effectue le même trajet." %}</p>
+                    </div>
+                    <div class="icon-circle icon-circle--navy">{% icon "package" %}</div>
+                </div>
 
-        <!-- ENVOYER UN COLIS -->
-        <section class="request-card">
+                {% include "posts/partials/_form_errors.html" %}
 
-            <div class="card-heading">
-                <div class="card-icon" aria-hidden="true">📦</div>
+                {% include "posts/partials/_package_fields.html" %}
 
-                <div>
-                    <h2>Envoyer un colis</h2>
-                    <p>Confiez votre article à un voyageur qui effectue le même trajet.</p>
+                <div class="form-actions">
+                    <a href="{% url 'demandes' %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                    <button type="submit" class="btn btn-primary btn-lg">{% icon "send" %}{% translate "Publier ma demande" %}</button>
                 </div>
             </div>
+        </form>
 
-            <form method="POST" class="request-form" novalidate>
-                {% csrf_token %}
+        <aside class="luggage-tag" data-tag-for="package-form" aria-hidden="true">
+            <div class="tag-label">{% translate "Étiquette colis" %}</div>
+            <div class="airmail"></div>
+            <div class="tag-route">
+                <span data-tag-field="depart" data-empty="{% translate 'Départ' %}" class="placeholder">{% translate "Départ" %}</span>
+                <span class="to" data-tag-field="destination" data-empty="{% translate 'Arrivée' %}">{% translate "Arrivée" %}</span>
+            </div>
+            <div class="tag-row"><span>{% translate "Contenu" %}</span><b data-tag-field="description">—</b></div>
+            <div class="tag-row"><span>{% translate "Poids" %}</span><b data-tag-field="poids" data-suffix=" kg">—</b></div>
+            <div class="tag-row"><span>{% translate "Avant le" %}</span><b data-tag-field="date">—</b></div>
+            <div class="tag-stamp">{% translate "Prêt à partir" %}</div>
+        </aside>
+    </div>
 
-                <input type="hidden" name="request_type" value="package">
+    {% else %}
 
-                {% if form.errors %}
-                    <div class="form-error" role="alert">
-
-                        {% for field in form %}
-                            {% for error in field.errors %}
-                                <p>{{ field.label }} : {{ error }}</p>
-                            {% endfor %}
-                        {% endfor %}
-
-                        {% for error in form.non_field_errors %}
-                            <p>{{ error }}</p>
-                        {% endfor %}
-
-                    </div>
-                {% endif %}
-
-                <div class="form-group">
-                    <label for="description">Nom de l'article</label>
-                    <input
-                        type="text"
-                        id="description"
-                        name="description"
-                        placeholder="Ex. : Documents, vêtements..."
-                        maxlength="200"
-                        value="{{ form.description.value|default:'' }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="poids">Poids de l'article (kg)</label>
-
-                    <div class="input-with-unit">
-                        <input
-                            type="number"
-                            id="poids"
-                            name="poids"
-                            placeholder="Ex. : 2.5"
-                            step="0.1"
-                            min="0.1"
-                            value="{{ form.poids.value|default:'' }}"
-                            required
-                        >
-                        <span>kg</span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="depart">Aéroport de départ</label>
-                    <input
-                        type="text"
-                        id="depart"
-                        name="depart"
-                        data-airport-picker
-                        placeholder="Ville ou aéroport, ex. : Lyon"
-                        value="{{ form.depart.value|default:'' }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="destination">Aéroport d'arrivée</label>
-                    <input
-                        type="text"
-                        id="destination"
-                        name="destination"
-                        data-airport-picker
-                        placeholder="Ville ou aéroport, ex. : Beyrouth"
-                        value="{{ form.destination.value|default:'' }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="date">Date limite d'envoi</label>
-                    <input
-                        type="text"
-                        id="date"
-                        name="date"
-                        class="date-picker"
-                        placeholder="JJ/MM/AAAA"
-                        value="{{ form.date.value|default:'' }}"
-                        autocomplete="off"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="primary-button">
-                    Publier ma demande
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- ACCOMPAGNER UN PROCHE -->
-        <section class="request-card elderly-card">
-
-            <div class="card-heading">
-                <div class="card-icon" aria-hidden="true">🧳</div>
-
+    <form method="POST" class="card mt-2" id="elderly-form" action="{% url 'send' %}?type=elderly" novalidate data-validate>
+        {% csrf_token %}
+        <input type="hidden" name="request_type" value="elderly">
+        <div class="card-body stack">
+            <div class="card-head mt-0">
                 <div>
-                    <h2>Faire accompagner un proche</h2>
-                    <p>Vous cherchez un voyageur qui pourra accompagner votre proche pendant son voyage ?</p>
+                    <h2>{% translate "Faire accompagner un proche" %}</h2>
+                    <p>{% translate "Trouvez un voyageur sur le même vol pour aider votre proche pendant le trajet." %}</p>
                 </div>
+                <div class="icon-circle icon-circle--green">{% icon "users" %}</div>
             </div>
 
-            <form method="POST" class="request-form" novalidate>
-                {% csrf_token %}
+            {% include "posts/partials/_form_errors.html" with form=elderly_form %}
 
-                <input type="hidden" name="request_type" value="elderly">
+            {% include "posts/partials/_elderly_fields.html" with form=elderly_form %}
 
-                {% if elderly_form.errors %}
-                    <div class="form-error" role="alert">
-
-                        {% for field in elderly_form %}
-                            {% for error in field.errors %}
-                                <p>{{ field.label }} : {{ error }}</p>
-                            {% endfor %}
-                        {% endfor %}
-
-                        {% for error in elderly_form.non_field_errors %}
-                            <p>{{ error }}</p>
-                        {% endfor %}
-
-                    </div>
-                {% endif %}
-
-                <div class="form-group">
-                    <label for="flight_date">Date du vol</label>
-                    <input
-                        type="text"
-                        id="flight_date"
-                        name="flight_date"
-                        class="date-picker"
-                        placeholder="JJ/MM/AAAA"
-                        value="{{ elderly_form.flight_date.value|default:'' }}"
-                        autocomplete="off"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="heure">Heure de départ du vol</label>
-                    <input
-                        type="text"
-                        id="heure"
-                        name="heure"
-                        class="time-picker"
-                        placeholder="HH:MM"
-                        value="{{ elderly_form.heure.value|default:'' }}"
-                        autocomplete="off"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="airport">Aéroport de départ</label>
-                    <input
-                        type="text"
-                        id="airport"
-                        name="airport"
-                        data-airport-picker
-                        placeholder="Ville ou aéroport, ex. : Paris"
-                        value="{{ elderly_form.airport.value|default:'' }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="flight_number">Numéro du vol</label>
-                    <input
-                        type="text"
-                        id="flight_number"
-                        name="flight_number"
-                        placeholder="Ex. : AF123"
-                        value="{{ elderly_form.flight_number.value|default:'' }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="id_details">Détails à ajouter</label>
-
-                    <textarea
-                        id="id_details"
-                        name="details"
-                        rows="5"
-                        maxlength="1500"
-                        placeholder="Précisez le type d'accompagnement souhaité : aide à l'enregistrement, au dépôt des bagages, au contrôle de sécurité ou pendant le trajet jusqu'à l'arrivée. Vous pouvez également mentionner les besoins pratiques que l'accompagnateur devrait connaître."
-                    >{{ elderly_form.details.value|default:'' }}</textarea>
-                </div>
-
-                <button type="submit" class="primary-button">
-                    Publier ma demande
-                </button>
-
-            </form>
-
-        </section>
-
-    </div>
-
-    <div class="alternative">
-        <span class="separator">OU</span>
-
-        <p>Vous êtes voyageur et souhaitez consulter les demandes existantes ?</p>
-
-        <a href="{% url 'offres' %}" class="secondary-button">
-            Consulter les offres de voyage
-        </a>
-    </div>
-
-</main>
-
-
-<!-- FLATPICKR -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/fr.js"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    // ========================================
-    // DATE PICKERS
-    // ========================================
-
-    document.querySelectorAll(".date-picker").forEach(function (input) {
-
-        const picker = flatpickr(input, {
-            locale: "fr",
-            dateFormat: "Y-m-d",
-            altInput: true,
-            altFormat: "d/m/Y",
-            altInputClass: "date-picker-display",
-            minDate: "today",
-            disableMobile: true,
-            allowInput: false,
-            monthSelectorType: "static"
-        });
-
-        // Keep the label connected to the visible input
-        if (picker.altInput) {
-
-            picker.altInput.id = input.id + "-display";
-
-            const label = document.querySelector(
-                'label[for="' + input.id + '"]'
-            );
-
-            if (label) {
-                label.setAttribute("for", picker.altInput.id);
-            }
-        }
-
-    });
-
-
-    // ========================================
-    // TIME PICKER
-    // ========================================
-
-    flatpickr("#heure", {
-        enableTime: true,
-        noCalendar: true,
-        dateFormat: "H:i",
-        time_24hr: true,
-        minuteIncrement: 5,
-        disableMobile: true,
-        allowInput: false
-    });
-
-});
-</script>
-
-{% endblock %}
+                <div class="form-actions">
+                <a href="{% url 'demandes' %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary btn-lg">{% icon "send" %}{% translate "Publier ma demande" %}</button>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

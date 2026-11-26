@@ -1,0 +1,15 @@
+{% load i18n ui %}{% if page.has_other_pages %}
+<nav class="pagination" aria-label="{{ label }}">
+    {% if page.has_previous %}
+        <a class="btn btn-outline btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}{{ param }}={{ page.previous_page_number }}" rel="prev">{% icon "arrow-left" %}{% translate "Précédent" %}</a>
+    {% else %}
+        <span class="btn btn-outline btn-sm is-disabled" aria-hidden="true">{% icon "arrow-left" %}{% translate "Précédent" %}</span>
+    {% endif %}
+    <span class="pagination-status" aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} sur {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}
+        <a class="btn btn-outline btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}{{ param }}={{ page.next_page_number }}" rel="next">{% translate "Suivant" %}{% icon "arrow-right" %}</a>
+    {% else %}
+        <span class="btn btn-outline btn-sm is-disabled" aria-hidden="true">{% translate "Suivant" %}{% icon "arrow-right" %}</span>
+    {% endif %}
+</nav>
+{% endif %}

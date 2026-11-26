@@ -5,11 +5,16 @@ from django.db import IntegrityError
 from django.db.models import Avg, Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+from django.views.decorators.http import require_POST
 
 from .airports import airport_search_term
+from .alerts import send_alerts
 from .forms import ElderlyRequestForm, ListingFilterForm, PackageRequestForm, TravelOfferForm
-from .models import ElderlyRequest, PackageRequest, Report, TravelOffer
+from .models import ElderlyRequest, PackageRequest, Report, RouteAlert, TravelOffer
 
 LISTINGS_PER_PAGE = 20
 
@@ -20,6 +25,32 @@ def _querystring_without(request, *keys):
     for key in keys:
         params.pop(key, None)
     return params.urlencode()
+
+
+def _tell_how_many_were_alerted(request, listing):
+    told = send_alerts(request, listing)
+    if told:
+        messages.info(request, ngettext(
+            "%(count)d personne sur ce trajet a été prévenue par e-mail.",
+            "%(count)d personnes sur ce trajet ont été prévenues par e-mail.",
+            told,
+        ) % {"count": told})
+
+
+def _alert_context(request, form, want):
+    """The 'Alert me' box shown once a departure and an arrival are searched."""
+    if not form.is_valid():
+        return {}
+    origin = form.cleaned_data["origin"].strip()
+    destination = form.cleaned_data["destination"].strip()
+    if not (origin and destination):
+        return {}
+    return {
+        "alert_route": {"origin": origin, "destination": destination, "want": want},
+        "has_alert": RouteAlert.objects.filter(
+            user=request.user, depart__iexact=origin, destination__iexact=destination, want=want
+        ).exists(),
+    }
 
 
 def _with_owner_rating(queryset):
@@ -36,7 +67,8 @@ def travel(request):
         offer = form.save(commit=False)
         offer.user = request.user
         offer.save()
-        messages.success(request, "Votre offre de voyage a été publiée.")
+        messages.success(request, _("Votre offre de voyage a été publiée."))
+        _tell_how_many_were_alerted(request, offer)
         return redirect("demandes")
     return render(request, "posts/travel.html", {"form": form})
 
@@ -73,6 +105,7 @@ def offres(request):
         "offers": page,
         "form": form,
         "querystring": _querystring_without(request, "page"),
+        **_alert_context(request, form, RouteAlert.WANT_TRIPS),
     })
 
 
@@ -95,7 +128,8 @@ def send(request):
                 package.user = request.user
                 package.save()
 
-                messages.success(request, "Votre demande d'envoi a été publiée.")
+                messages.success(request, _("Votre demande d'envoi a été publiée."))
+                _tell_how_many_were_alerted(request, package)
 
                 return redirect("offres")
 
@@ -111,7 +145,7 @@ def send(request):
 
                 messages.success(
                     request,
-                    "Votre demande d'accompagnement a été publiée."
+                    _("Votre demande d'accompagnement a été publiée.")
                 )
 
                 return redirect("demandes")
@@ -168,6 +202,7 @@ def demandes(request):
         "form": form,
         "querystring": _querystring_without(request, "page"),
         "elderly_querystring": _querystring_without(request, "epage"),
+        **_alert_context(request, form, RouteAlert.WANT_REQUESTS),
     })
 
 
@@ -183,7 +218,7 @@ def edit_offer(request, offer_id):
 
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Votre offre a été modifiée.")
+        messages.success(request, _("Votre offre a été modifiée."))
         return redirect("my_listings")
 
     return render(request, "posts/edit_offer.html", {
@@ -219,7 +254,7 @@ def edit_request(request, request_id):
 
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Votre demande a été modifiée.")
+        messages.success(request, _("Votre demande a été modifiée."))
         return redirect("my_listings")
 
     return render(request, "posts/edit_request.html", {
@@ -238,7 +273,7 @@ def delete_offer(request, offer_id):
 
     if request.method == "POST":
         offer.delete()
-        messages.success(request, "Votre offre a été supprimée.")
+        messages.success(request, _("Votre offre a été supprimée."))
 
     return redirect("my_listings")
 
@@ -253,7 +288,7 @@ def delete_request(request, request_id):
 
     if request.method == "POST":
         package.delete()
-        messages.success(request, "Votre demande a été supprimée.")
+        messages.success(request, _("Votre demande a été supprimée."))
 
     return redirect("my_listings")
 
@@ -276,7 +311,7 @@ def edit_elderly_request(request, request_id):
 
         messages.success(
             request,
-            "Votre demande d'accompagnement a été modifiée."
+            _("Votre demande d'accompagnement a été modifiée.")
         )
 
         return redirect("my_listings")
@@ -300,7 +335,7 @@ def delete_elderly_request(request, request_id):
 
         messages.success(
             request,
-            "Votre demande d'accompagnement a été supprimée."
+            _("Votre demande d'accompagnement a été supprimée.")
         )
 
     return redirect("my_listings")
@@ -319,7 +354,7 @@ def _announcement_title(post_type, announcement):
         return f"{announcement.airport} → {announcement.airport2}"
     if post_type == "request":
         return announcement.description
-    return f"Accompagnement depuis {announcement.airport}"
+    return _("Accompagnement depuis %(airport)s") % {"airport": announcement.airport}
 
 
 @login_required
@@ -327,7 +362,7 @@ def report_post(request, post_type, post_id):
 
     config = REPORTABLE.get(post_type)
     if config is None:
-        raise Http404("Type d'annonce introuvable.")
+        raise Http404(_("Type d'annonce introuvable."))
 
     announcement = get_object_or_404(config["model"], id=post_id)
     listing_page = config["listing_page"]
@@ -335,11 +370,12 @@ def report_post(request, post_type, post_id):
     context = {
         "announcement_title": _announcement_title(post_type, announcement),
         "listing_page": listing_page,
+        "reasons": Report.REASON_CHOICES,
     }
 
     # Prevent users from reporting their own announcements
     if announcement.user == request.user:
-        messages.error(request, "Vous ne pouvez pas signaler votre propre annonce.")
+        messages.error(request, _("Vous ne pouvez pas signaler votre propre annonce."))
         return redirect(listing_page)
 
     already_reported = Report.objects.filter(
@@ -348,7 +384,7 @@ def report_post(request, post_type, post_id):
     ).exists()
 
     if already_reported:
-        messages.info(request, "Vous avez déjà signalé cette annonce.")
+        messages.info(request, _("Vous avez déjà signalé cette annonce."))
         return redirect(listing_page)
 
     if request.method == "POST":
@@ -361,10 +397,10 @@ def report_post(request, post_type, post_id):
         context["description"] = description
 
         if reason not in dict(Report.REASON_CHOICES):
-            messages.error(request, "Veuillez sélectionner un motif.")
+            messages.error(request, _("Veuillez sélectionner un motif."))
 
         elif len(description) > 1000:
-            messages.error(request, "Votre description ne peut pas dépasser 1000 caractères.")
+            messages.error(request, _("Votre description ne peut pas dépasser 1000 caractères."))
 
         else:
             try:
@@ -376,10 +412,10 @@ def report_post(request, post_type, post_id):
                 )
             except IntegrityError:
                 # The same report submitted twice at the same moment.
-                messages.info(request, "Vous avez déjà signalé cette annonce.")
+                messages.info(request, _("Vous avez déjà signalé cette annonce."))
                 return redirect(listing_page)
 
-            messages.success(request, "Votre signalement a bien été envoyé. Merci de votre vigilance.")
+            messages.success(request, _("Votre signalement a bien été envoyé. Merci de votre vigilance."))
             return redirect(listing_page)
 
     return render(request, "posts/report_post.html", context)
@@ -396,7 +432,7 @@ def announcement_detail(request, post_type, post_id):
             date__gte=today,
             user__is_active=True,
         )
-        announcement_label = "Offre de voyage"
+        announcement_label = _("Offre de voyage")
 
     elif post_type == "package":
         announcement = get_object_or_404(
@@ -405,7 +441,7 @@ def announcement_detail(request, post_type, post_id):
             date__gte=today,
             user__is_active=True,
         )
-        announcement_label = "Demande de colis"
+        announcement_label = _("Demande de colis")
 
     elif post_type == "elderly":
         announcement = get_object_or_404(
@@ -414,13 +450,62 @@ def announcement_detail(request, post_type, post_id):
             flight_date__gte=today,
             user__is_active=True,
         )
-        announcement_label = "Demande d'accompagnement"
+        announcement_label = _("Demande d'accompagnement")
 
     else:
-        raise Http404("Type d'annonce introuvable.")
+        raise Http404(_("Type d'annonce introuvable."))
 
     return render(request, "posts/announcement_detail.html", {
         "announcement": announcement,
         "announcement_type": post_type,
         "announcement_label": announcement_label,
     })
+
+
+@login_required
+@require_POST
+def create_alert(request):
+    origin = request.POST.get("origin", "").strip()[:100]
+    destination = request.POST.get("destination", "").strip()[:100]
+    want = request.POST.get("want")
+    back = {RouteAlert.WANT_TRIPS: "offres", RouteAlert.WANT_REQUESTS: "demandes"}.get(want)
+
+    if back is None:
+        raise Http404(_("Type d'alerte introuvable."))
+
+    query = request.POST.get("query", "")
+    back_url = reverse(back) + (f"?{query}" if query else "")
+
+    if not origin or not destination:
+        messages.error(request, _("Indiquez une ville de départ et une ville d'arrivée pour créer une alerte."))
+        return redirect(back_url)
+
+    existing = RouteAlert.objects.filter(
+        user=request.user, depart__iexact=origin, destination__iexact=destination, want=want
+    ).exists()
+    if existing:
+        messages.info(request, _("Vous avez déjà une alerte pour ce trajet."))
+        return redirect(back_url)
+
+    if request.user.route_alerts.count() >= RouteAlert.MAX_PER_USER:
+        messages.error(request, _(
+            "Vous avez déjà %(max)d alertes. Supprimez-en une dans Mon compte pour en créer une autre."
+        ) % {"max": RouteAlert.MAX_PER_USER})
+        return redirect(back_url)
+
+    RouteAlert.objects.get_or_create(user=request.user, depart=origin, destination=destination, want=want)
+    messages.success(request, _(
+        "Alerte créée : nous vous écrirons dès qu'une annonce %(origin)s → %(destination)s sera publiée."
+    ) % {"origin": origin, "destination": destination})
+    return redirect(back_url)
+
+
+@login_required
+@require_POST
+def delete_alert(request, alert_id):
+    alert = get_object_or_404(RouteAlert, pk=alert_id, user=request.user)
+    alert.delete()
+    messages.success(request, _("Alerte %(origin)s → %(destination)s supprimée.") % {
+        "origin": alert.depart, "destination": alert.destination,
+    })
+    return redirect(reverse("account") + "#alertes")

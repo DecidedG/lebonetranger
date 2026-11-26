@@ -1,0 +1,38 @@
+{% load i18n ui %}
+<div class="form-grid">
+                <div class="field">
+                    <label for="flight_date">{% translate "Date du vol" %}</label>
+                    <input type="text" id="flight_date" name="flight_date" data-date="{{ date_mode|default:'future' }}" autocomplete="off" required
+                           placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ form.flight_date.value|default:'' }}"{% if form.flight_date.errors %} aria-invalid="true"{% endif %}>
+                    {% include "posts/partials/_field_errors.html" with errors=form.flight_date.errors %}
+                </div>
+                <div class="field">
+                    <label for="heure">{% translate "Heure de départ du vol" %}</label>
+                    <input type="text" id="heure" name="heure" data-time autocomplete="off" required
+                           placeholder="HH:MM" value="{{ form.heure.value|default:'' }}"{% if form.heure.errors %} aria-invalid="true"{% endif %}>
+                    {% include "posts/partials/_field_errors.html" with errors=form.heure.errors %}
+                </div>
+                <div class="field">
+                    <label for="airport">{% translate "Aéroport de départ" %}</label>
+                    <input type="text" id="airport" name="airport" data-airport-picker maxlength="200" required
+                           placeholder="{% translate 'Ville ou aéroport, ex. : Paris' %}"
+                           value="{{ form.airport.value|default:'' }}"{% if form.airport.errors %} aria-invalid="true"{% endif %}>
+                    {% include "posts/partials/_field_errors.html" with errors=form.airport.errors %}
+                </div>
+                <div class="field">
+                    <label for="flight_number">{% translate "Numéro du vol" %}</label>
+                    <input type="text" id="flight_number" name="flight_number" maxlength="50" autocapitalize="characters" required
+                           placeholder="{% translate 'Ex. : ME212' %}" value="{{ form.flight_number.value|default:'' }}"{% if form.flight_number.errors %} aria-invalid="true"{% endif %}>
+                    {% include "posts/partials/_field_errors.html" with errors=form.flight_number.errors %}
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="id_details">{% translate "Détails à ajouter" %}<span class="optional">{% translate "facultatif" %}</span></label>
+                <textarea id="id_details" name="details" rows="5" maxlength="1500"
+                          placeholder="{% translate 'Précisez le type d’accompagnement souhaité : aide à l’enregistrement, au dépôt des bagages, au contrôle de sécurité ou pendant le trajet jusqu’à l’arrivée.' %}">{{ form.details.value|default:'' }}</textarea>
+                <span class="field-counter"></span>
+                {% include "posts/partials/_field_errors.html" with errors=form.details.errors %}
+            </div>
+
+            

@@ -1,0 +1,255 @@
+// LeBonEtranger: behaviour shared by every page.
+// Everything here is progressive: the site works without JavaScript.
+(function () {
+    "use strict";
+
+    const stringsTag = document.getElementById("ui-strings");
+    const T = stringsTag ? JSON.parse(stringsTag.textContent) : {};
+    const lang = document.documentElement.lang || "fr";
+
+    function ready(fn) {
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+        else fn();
+    }
+
+    function on(selector, event, handler) {
+        document.addEventListener(event, function (e) {
+            const target = e.target.closest(selector);
+            if (target) handler(e, target);
+        });
+    }
+
+    // ------------------------------------------------------------- menus
+    // <details class="menu">: close on outside click, on Escape, and when another opens.
+    document.addEventListener("click", function (e) {
+        document.querySelectorAll("details.menu[open]").forEach(function (menu) {
+            if (!menu.contains(e.target)) menu.removeAttribute("open");
+        });
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        document.querySelectorAll("details.menu[open]").forEach(function (menu) {
+            menu.removeAttribute("open");
+            const summary = menu.querySelector("summary");
+            if (summary) summary.focus();
+        });
+    });
+
+    // ------------------------------------------------------------- flash messages
+    function dismiss(flash) {
+        flash.classList.add("is-leaving");
+        setTimeout(function () { flash.remove(); }, 260);
+    }
+    on(".flash-close", "click", function (e, button) { dismiss(button.closest(".flash")); });
+
+    // ------------------------------------------------------------- confirmations
+    on("form[data-confirm]", "submit", function (e, form) {
+        if (!window.confirm(form.dataset.confirm)) e.preventDefault();
+    });
+
+    // ------------------------------------------------------------- quick picks
+    on("[data-fill]", "click", function (e, chip) {
+        const input = document.querySelector(chip.dataset.fill);
+        if (!input) return;
+        input.value = chip.dataset.value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+    });
+
+    // ------------------------------------------------------------- swap departure / arrival
+    on("[data-swap]", "click", function (e, button) {
+        const ids = button.dataset.swap.split(",");
+        const a = document.getElementById(ids[0]);
+        const b = document.getElementById(ids[1]);
+        if (!a || !b) return;
+        const value = a.value;
+        a.value = b.value;
+        b.value = value;
+        [a, b].forEach(function (input) { input.dispatchEvent(new Event("input", { bubbles: true })); });
+        button.classList.toggle("is-swapped");
+    });
+
+    // ------------------------------------------------------------- show / hide password
+    on("[data-password-toggle]", "click", function (e, button) {
+        const input = button.parentElement.querySelector("input");
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        button.setAttribute("aria-pressed", show ? "true" : "false");
+        button.setAttribute("aria-label", show ? T.hidePassword : T.showPassword);
+    });
+
+    // ------------------------------------------------------------- client-side checks
+    function fieldMessage(input) {
+        if (input.disabled || input.closest("[hidden]")) return "";
+        const value = input.value.trim();
+        if (input.required && !value) return T.required;
+        if (value && input.type === "email" && !input.validity.valid) return T.email;
+        if (value && input.type === "number" && !input.validity.valid) return T.number;
+        return "";
+    }
+
+    function clearError(input) {
+        input.removeAttribute("aria-invalid");
+        const field = input.closest(".field");
+        const error = field && field.querySelector(".field-error.is-client");
+        if (error) error.remove();
+    }
+
+    on("form[data-validate]", "submit", function (e, form) {
+        let first = null;
+        form.querySelectorAll("input, textarea, select").forEach(function (input) {
+            if (input.type === "hidden") return;
+            clearError(input);
+            const message = fieldMessage(input);
+            if (!message) return;
+            input.setAttribute("aria-invalid", "true");
+            const error = document.createElement("small");
+            error.className = "field-error is-client";
+            error.textContent = message;
+            (input.closest(".field") || input.parentElement).appendChild(error);
+            if (!first) first = input;
+        });
+        if (first) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            // flatpickr hides the real input: focus the visible one.
+            const visible = first._flatpickr && first._flatpickr.altInput ? first._flatpickr.altInput : first;
+            visible.focus();
+        }
+    });
+    document.addEventListener("input", function (e) {
+        if (e.target.matches && e.target.matches("[aria-invalid]")) clearError(e.target);
+    });
+
+    // Never submit twice on a slow connection.
+    document.addEventListener("submit", function (e) {
+        if (e.defaultPrevented) return;
+        const button = e.target.querySelector("button[type=submit].btn");
+        if (button) setTimeout(function () { button.classList.add("is-busy"); }, 0);
+    });
+
+    // ------------------------------------------------------------- character counters
+    function updateCounter(textarea) {
+        const counter = textarea.parentElement.querySelector(".field-counter");
+        if (counter) counter.textContent = textarea.value.length + " / " + textarea.maxLength;
+    }
+    document.addEventListener("input", function (e) {
+        if (e.target.matches && e.target.matches("textarea[maxlength]")) updateCounter(e.target);
+    });
+
+    // ------------------------------------------------------------- show a block when a box is ticked
+    function syncToggle(checkbox) {
+        const target = document.getElementById(checkbox.dataset.reveals);
+        if (!target) return;
+        target.hidden = !checkbox.checked;
+        target.querySelectorAll("input").forEach(function (input) {
+            input.required = checkbox.checked;
+            if (!checkbox.checked) input.value = "";
+        });
+    }
+    document.addEventListener("change", function (e) {
+        if (e.target.matches && e.target.matches("[data-reveals]")) syncToggle(e.target);
+    });
+
+    // ------------------------------------------------------------- luggage tag preview
+    function updateTag(tag) {
+        const form = document.getElementById(tag.dataset.tagFor);
+        if (!form) return;
+        let filled = 0;
+        let total = 0;
+        tag.querySelectorAll("[data-tag-field]").forEach(function (out) {
+            const input = form.querySelector("[name='" + out.dataset.tagField + "']");
+            if (!input) return;
+            total += 1;
+            let value = input.value.trim();
+            if (input._flatpickr && input._flatpickr.altInput) value = input._flatpickr.altInput.value;
+            if (value) {
+                filled += 1;
+                out.textContent = value + (out.dataset.suffix || "");
+                out.classList.remove("placeholder");
+            } else {
+                out.textContent = out.dataset.empty || "—";
+                out.classList.add("placeholder");
+            }
+        });
+        tag.classList.toggle("is-ready", total > 0 && filled === total);
+    }
+    function refreshTags() { document.querySelectorAll("[data-tag-for]").forEach(updateTag); }
+    document.addEventListener("input", refreshTags);
+    document.addEventListener("change", refreshTags);
+
+    // ------------------------------------------------------------- chat
+    function setupChat() {
+        const stream = document.querySelector(".chat-stream");
+        if (stream) {
+            const marker = stream.querySelector("#new-messages");
+            if (marker) marker.scrollIntoView({ block: "center" });
+            else stream.scrollTop = stream.scrollHeight;
+        }
+        const box = document.querySelector(".composer textarea");
+        if (!box) return;
+        const grow = function () {
+            box.style.height = "auto";
+            box.style.height = Math.min(box.scrollHeight, 160) + "px";
+        };
+        box.addEventListener("input", grow);
+        // Enter sends on a computer; Shift+Enter makes a new line. Phones keep Enter for new lines.
+        box.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(pointer: fine)").matches) {
+                e.preventDefault();
+                if (box.value.trim()) box.form.requestSubmit();
+            }
+        });
+    }
+
+    // ------------------------------------------------------------- date and time pickers
+    function setupPickers() {
+        if (typeof flatpickr === "undefined") return;
+        const locale = lang === "fr" && flatpickr.l10ns && flatpickr.l10ns.fr ? "fr" : "default";
+
+        document.querySelectorAll("input[data-date]").forEach(function (input) {
+            const picker = flatpickr(input, {
+                locale: locale,
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: lang === "fr" ? "d/m/Y" : "M j, Y",
+                altInputClass: "input flatpickr-input form-control",
+                minDate: input.dataset.date === "future" ? "today" : null,
+                disableMobile: true,
+                monthSelectorType: "static",
+                onChange: refreshTags
+            });
+            if (picker.altInput) {
+                picker.altInput.id = input.id + "-display";
+                picker.altInput.placeholder = input.placeholder;
+                const label = document.querySelector("label[for='" + input.id + "']");
+                if (label) label.setAttribute("for", picker.altInput.id);
+            }
+        });
+
+        document.querySelectorAll("input[data-time]").forEach(function (input) {
+            flatpickr(input, {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: true,
+                minuteIncrement: 5,
+                disableMobile: true,
+                onChange: refreshTags
+            });
+        });
+    }
+
+    ready(function () {
+        setupPickers();
+        setupChat();
+        document.querySelectorAll("textarea[maxlength]").forEach(updateCounter);
+        document.querySelectorAll("[data-reveals]").forEach(syncToggle);
+        refreshTags();
+
+        // Success messages leave on their own; errors stay until closed.
+        document.querySelectorAll(".flash-success, .flash-info").forEach(function (flash) {
+            setTimeout(function () { if (flash.isConnected) dismiss(flash); }, 7000);
+        });
+    });
+})();
