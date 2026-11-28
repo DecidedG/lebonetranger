@@ -6,8 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#292f4f">
     <title>{% block title %}LeBonEtranger{% endblock %}</title>
-    <meta name="description" content="{% block description %}{% translate "Des voyageurs de la diaspora libanaise transportent vos colis et accompagnent vos proches. Gratuit, entre membres." %}{% endblock %}">
+    {% translate "Des voyageurs de la diaspora libanaise transportent vos colis et accompagnent vos proches. Gratuit, entre membres." as site_description %}
+    <meta name="description" content="{% block description %}{{ site_description }}{% endblock %}">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23292f4f'/%3E%3Cpath d='M23 24l-2-9 4-4c2-2 2-4 1-5-1-.5-3 0-5 2l-4 4-9-2-1 1 7 4-3 4H8l-1 1 4 2 2 4 1-1v-3l4-3 4 7z' fill='%237ba4db'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="48x48" href="{% static 'accounts/img/favicon-48.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'accounts/img/apple-touch-icon.png' %}">
+
+    {# Link previews (WhatsApp, Facebook, Messenger, LinkedIn, iMessage, X) #}
+    {% static 'accounts/img/share.jpg' as share_image %}
+    <meta property="og:site_name" content="LeBonEtranger">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="{% if LANG == 'en' %}en_GB{% else %}fr_FR{% endif %}">
+    <meta property="og:title" content="{% translate 'LeBonEtranger · Quelqu’un fait déjà le trajet' %}">
+    <meta property="og:description" content="{{ site_description }}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ share_image }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{% translate 'LeBonEtranger : colis et accompagnement de proches entre membres de la diaspora libanaise' %}">
+    <meta name="twitter:card" content="summary_large_image">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

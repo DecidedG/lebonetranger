@@ -287,3 +287,18 @@ class LegalPageTests(TestCase):
         response = self.client.get(reverse("register"))
         self.assertContains(response, "18 ans ou plus")
         self.assertContains(response, f'href="{reverse("terms")}"')
+
+
+class LinkPreviewTests(TestCase):
+    def test_every_page_has_a_full_preview(self):
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, '<meta property="og:title" content="LeBonEtranger · Quelqu’un fait déjà le trajet">', html=True)
+        self.assertContains(response, 'content="http://testserver/static/accounts/img/share.jpg"')
+        self.assertContains(response, '<meta property="og:url" content="http://testserver/login/">', html=True)
+        self.assertContains(response, 'rel="apple-touch-icon"')
+
+    def test_preview_in_english(self):
+        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
+        response = self.client.get(reverse("terms"))
+        self.assertContains(response, "Someone is already making the trip")
+        self.assertContains(response, 'content="en_GB"')

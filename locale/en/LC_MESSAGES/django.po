@@ -2285,3 +2285,13 @@ msgstr ""
 "By creating an account, you confirm you are 18 or older and accept the <a "
 "href=\"%(terms_url)s\">terms of use</a> and the <a href=\"%(privacy_url)s"
 "\">privacy policy</a>."
+
+msgid "LeBonEtranger · Quelqu’un fait déjà le trajet"
+msgstr "LeBonEtranger · Someone is already making the trip"
+
+msgid ""
+"LeBonEtranger : colis et accompagnement de proches entre membres de la "
+"diaspora libanaise"
+msgstr ""
+"LeBonEtranger: parcels and accompanying relatives, between members of the "
+"Lebanese diaspora"
