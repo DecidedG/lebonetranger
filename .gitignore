@@ -15,3 +15,6 @@ db.sqlite3
 staticfiles/
 
 *.sqlite3
+
+# Marketing material (Instagram posts), kept out of the code repository
+social/
