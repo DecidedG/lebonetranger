@@ -15,6 +15,7 @@ from .airports import airport_search_term
 from .alerts import send_alerts
 from .forms import ElderlyRequestForm, ListingFilterForm, PackageRequestForm, TravelOfferForm
 from .models import ElderlyRequest, PackageRequest, Report, RouteAlert, TravelOffer
+from .routes import accompaniment_fits_search, trip_fits_search
 
 LISTINGS_PER_PAGE = 20
 
@@ -80,26 +81,23 @@ def offres(request):
     )
 
     form = ListingFilterForm(request.GET)
+    offers = offers.order_by("date", "-created_at")
 
     if form.is_valid():
         cd = form.cleaned_data
 
-        if cd["origin"]:
-            offers = offers.filter(
-                airport__icontains=airport_search_term(cd["origin"])
-            )
-
-        if cd["destination"]:
-            offers = offers.filter(
-                airport2__icontains=airport_search_term(cd["destination"])
-            )
-
         if cd["date"]:
             offers = offers.filter(date=cd["date"])
 
-    page = Paginator(
-        offers.order_by("date", "-created_at"), LISTINGS_PER_PAGE
-    ).get_page(request.GET.get("page"))
+        # Layovers: a trip matches on its whole route, or on any of its legs
+        # when the traveller offers to accompany someone (see posts/routes.py).
+        if cd["origin"] or cd["destination"]:
+            offers = [
+                offer for offer in offers
+                if trip_fits_search(offer, cd["origin"], cd["destination"])
+            ]
+
+    page = Paginator(offers, LISTINGS_PER_PAGE).get_page(request.GET.get("page"))
 
     return render(request, "posts/offres.html", {
         "offers": page,
@@ -147,6 +145,7 @@ def send(request):
                     request,
                     _("Votre demande d'accompagnement a été publiée.")
                 )
+                _tell_how_many_were_alerted(request, elderly_request)
 
                 return redirect("demandes")
 
@@ -191,6 +190,17 @@ def demandes(request):
     elderly_requests = _with_owner_rating(ElderlyRequest.objects).filter(
         flight_date__gte=today
     ).order_by("flight_date", "heure")
+
+    if form.is_valid():
+        cd = form.cleaned_data
+        if cd["date"]:
+            elderly_requests = elderly_requests.filter(flight_date=cd["date"])
+        # Any shared leg counts, unless the family needs the whole journey covered.
+        if cd["origin"] or cd["destination"]:
+            elderly_requests = [
+                req for req in elderly_requests
+                if accompaniment_fits_search(req, cd["origin"], cd["destination"])
+            ]
 
     elderly_page = Paginator(
         elderly_requests, LISTINGS_PER_PAGE

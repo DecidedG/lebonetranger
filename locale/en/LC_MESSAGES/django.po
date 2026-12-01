@@ -2295,3 +2295,81 @@ msgid ""
 msgstr ""
 "LeBonEtranger: parcels and accompanying relatives, between members of the "
 "Lebanese diaspora"
+
+#, python-format
+msgid "votre demande d'accompagnement %(route)s"
+msgstr "your accompaniment request %(route)s"
+
+#, python-format
+msgid "votre trajet %(route)s"
+msgstr "your trip %(route)s"
+
+#, python-format
+msgid "Un proche cherche un accompagnateur : %(route)s le %(date)s"
+msgstr "A relative needs a travel companion: %(route)s on %(date)s"
+
+#, python-format
+msgid "%(name)s cherche quelqu'un sur le vol %(flight)s du %(date)s (%(route)s) pour accompagner un proche."
+msgstr "%(name)s is looking for someone on flight %(flight)s on %(date)s (%(route)s) to accompany a relative."
+
+msgid "Une aide sur une partie du trajet convient aussi."
+msgstr "Help on part of the journey is also welcome."
+
+#, python-format
+msgid "Trajet complet : %(route)s."
+msgstr "Full route: %(route)s."
+
+msgid "L'escale doit être différente du départ et de l'arrivée."
+msgstr "The layover must be different from the departure and the arrival."
+
+msgid "Les deux escales doivent être différentes."
+msgstr "The two layovers must be different."
+
+msgid "Escale"
+msgstr "Layover"
+
+msgid "Deuxième escale"
+msgstr "Second layover"
+
+msgid "Une aide sur une partie du trajet me convient aussi"
+msgstr "Help on part of the journey also works for me"
+
+msgid "Une aide sur une partie du trajet convient aussi"
+msgstr "Help on part of the journey is also welcome"
+
+msgid "Par exemple, quelqu’un qui fait seulement le dernier vol et aide pendant la correspondance."
+msgstr "For example, someone who is only on the last flight and helps during the connection."
+
+msgid "Avec escale : un numéro par vol, séparés par une virgule (ex. : AC870, ME212)."
+msgstr "With a layover: one number per flight, separated by commas (e.g. AC870, ME212)."
+
+#, python-format
+msgid "Escale : %(airport)s"
+msgstr "Layover: %(airport)s"
+
+msgid "Ville ou aéroport, ex. : Istanbul"
+msgstr "City or airport, e.g. Istanbul"
+
+msgid "Retirer cette escale"
+msgstr "Remove this layover"
+
+msgid "Ajouter une escale"
+msgstr "Add a layover"
+
+msgid "Vol avec correspondance ? Ajoutez l’aéroport où vous changez d’avion (2 escales maximum)."
+msgstr "Connecting flight? Add the airport where you change planes (2 layovers at most)."
+
+msgid "Pour que la famille vérifie que vous êtes sur le même vol. Avec escale : un numéro par vol, séparés par une virgule (ex. : AC870, ME212)."
+msgstr "So the family can check you're on the same flight. With a layover: one number per flight, separated by commas (e.g. AC870, ME212)."
+
+#, python-format
+msgid "Escale : %(stops)s"
+msgid_plural "Escales : %(stops)s"
+msgstr[0] "Layover: %(stops)s"
+msgstr[1] "Layovers: %(stops)s"
+
+#, python-format
+msgid "%(counter)s escale"
+msgid_plural "%(counter)s escales"
+msgstr[0] "%(counter)s layover"
+msgstr[1] "%(counter)s layovers"

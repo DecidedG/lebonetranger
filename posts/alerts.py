@@ -2,14 +2,22 @@
 
 - A new trip    -> owners of package requests on that route whose deadline is on
                    or after the trip, plus everyone with a saved "trips" alert.
+                   If the traveller offers accompaniment, also the families whose
+                   request shares a leg with the trip, flying within a day of it.
 - A new request -> travellers with an upcoming trip on that route leaving before
                    the deadline, plus everyone with a saved "requests" alert.
+- A new accompaniment request -> travellers offering accompaniment whose trip
+                   shares a leg (or a flight number) with it, within a day.
+
+Parcels only match on the real departure and arrival (layovers are airside);
+accompaniment matches on any shared leg, see posts/routes.py.
 
 One e-mail per person per new listing, never to the poster, only to members who
 kept alerts on (Mon compte), at most MAX_RECIPIENTS per listing. Each e-mail is
 written in the recipient's language. A sending failure never blocks publishing.
 """
 
+import datetime
 import logging
 import re
 import unicodedata
@@ -57,6 +65,36 @@ def same_route(a_from, a_to, b_from, b_to):
     return all(keys) and keys[0] == keys[2] and keys[1] == keys[3]
 
 
+def legs(points):
+    """[Montréal, Paris, Beyrouth] -> {("montreal", "paris"), ("paris", "beyrouth")}."""
+    keys = [city_key(p) for p in points]
+    if not all(keys):
+        return set()
+    return {(keys[i], keys[i + 1]) for i in range(len(keys) - 1)}
+
+
+def _flight_set(listing):
+    return {"".join(n.split()).upper() for n in listing.flight_numbers}
+
+
+def accompaniment_match(trip, req):
+    """Could this traveller help with this accompaniment request?"""
+    if abs((trip.date - req.flight_date).days) > 1:
+        return False
+    if _flight_set(trip) & _flight_set(req):
+        return True  # same flight number within a day: same plane
+    trip_legs, req_legs = legs(trip.route_points), legs(req.route_points)
+    if not req_legs:
+        return False
+    if req.partial_ok:
+        return bool(trip_legs & req_legs)
+    return req_legs <= trip_legs
+
+
+def _route_label(listing):
+    return " → ".join(listing.route_points)
+
+
 def _wants_alerts(user):
     account = getattr(user, "account", None)
     wants = account.notify_alerts if account is not None else True
@@ -69,7 +107,7 @@ def _language(user):
 
 
 def recipients_for_trip(trip):
-    from .models import PackageRequest, RouteAlert
+    from .models import ElderlyRequest, PackageRequest, RouteAlert
 
     if not city_key(trip.airport) or not city_key(trip.airport2):
         return {}
@@ -87,6 +125,25 @@ def recipients_for_trip(trip):
         if same_route(trip.airport, trip.airport2, alert.depart, alert.destination):
             found.setdefault(alert.user_id, {"user": alert.user, "alert": alert,
                                              "why": ("alert", alert.depart, alert.destination)})
+
+    if trip.elder:
+        window = (trip.date - datetime.timedelta(days=1), trip.date + datetime.timedelta(days=1))
+        for req in (ElderlyRequest.objects.filter(flight_date__range=window, flight_date__gte=timezone.localdate())
+                    .exclude(user=trip.user).select_related("user", "user__account")):
+            if accompaniment_match(trip, req):
+                found.setdefault(req.user_id, {"user": req.user, "why": ("elderly", _route_label(req), "")})
+    return found
+
+
+def recipients_for_elderly(req):
+    from .models import TravelOffer
+
+    found = {}
+    window = (req.flight_date - datetime.timedelta(days=1), req.flight_date + datetime.timedelta(days=1))
+    for trip in (TravelOffer.objects.filter(elder=True, date__range=window, date__gte=timezone.localdate())
+                 .exclude(user=req.user).select_related("user", "user__account")):
+        if accompaniment_match(trip, req):
+            found.setdefault(trip.user_id, {"user": trip.user, "why": ("trip", _route_label(trip), "")})
     return found
 
 
@@ -112,6 +169,10 @@ def recipients_for_request(req):
 
 def _why_text(why):
     kind, origin, destination = why
+    if not destination:  # a whole route label, layovers included
+        if kind == "elderly":
+            return _("votre demande d'accompagnement %(route)s") % {"route": origin}
+        return _("votre trajet %(route)s") % {"route": origin}
     if kind == "request":
         return _("votre demande d'envoi %(origin)s → %(destination)s") % {"origin": origin, "destination": destination}
     if kind == "trip":
@@ -119,11 +180,22 @@ def _why_text(why):
     return _("votre alerte %(origin)s → %(destination)s") % {"origin": origin, "destination": destination}
 
 
-def _email_for(target, listing, is_trip, link, settings_link):
+def _email_for(target, listing, kind, link, settings_link):
     user = target["user"]
     poster = public_name(listing.user)
     with translation.override(_language(user)):
-        if is_trip:
+        if kind == "elderly":
+            subject = _("Un proche cherche un accompagnateur : %(route)s le %(date)s") % {
+                "route": _route_label(listing), "date": listing.flight_date.strftime("%d/%m"),
+            }
+            summary = _("%(name)s cherche quelqu'un sur le vol %(flight)s du %(date)s "
+                        "(%(route)s) pour accompagner un proche.") % {
+                "name": poster, "flight": listing.flight_number,
+                "date": listing.flight_date.strftime("%d/%m"), "route": _route_label(listing),
+            }
+            if listing.stop_count and listing.partial_ok:
+                summary += " " + _("Une aide sur une partie du trajet convient aussi.")
+        elif kind == "travel":
             subject = _("Un voyageur fait votre trajet : %(origin)s → %(destination)s le %(date)s") % {
                 "origin": listing.airport, "destination": listing.airport2, "date": listing.date.strftime("%d/%m"),
             }
@@ -132,6 +204,8 @@ def _email_for(target, listing, is_trip, link, settings_link):
                 "name": poster, "origin": listing.airport, "destination": listing.airport2,
                 "date": listing.date.strftime("%d/%m"), "weight": f"{listing.poids:g}",
             }
+            if listing.stop_count:
+                summary += " " + _("Trajet complet : %(route)s.") % {"route": _route_label(listing)}
             if listing.elder:
                 summary += " " + _("Cette personne peut aussi accompagner un proche.")
         else:
@@ -155,18 +229,21 @@ def _email_for(target, listing, is_trip, link, settings_link):
 
 def send_alerts(request, listing):
     """Send the alerts for a newly published trip or request. Returns how many people were told."""
-    from .models import RouteAlert, TravelOffer
+    from .models import ElderlyRequest, RouteAlert, TravelOffer
 
-    is_trip = isinstance(listing, TravelOffer)
-    found = recipients_for_trip(listing) if is_trip else recipients_for_request(listing)
+    if isinstance(listing, TravelOffer):
+        kind, found = "travel", recipients_for_trip(listing)
+    elif isinstance(listing, ElderlyRequest):
+        kind, found = "elderly", recipients_for_elderly(listing)
+    else:
+        kind, found = "package", recipients_for_request(listing)
     targets = [t for t in found.values() if _wants_alerts(t["user"])][:MAX_RECIPIENTS]
     if not targets:
         return 0
 
-    kind = "travel" if is_trip else "package"
     link = request.build_absolute_uri(reverse("announcement_detail", args=[kind, listing.pk]))
     settings_link = request.build_absolute_uri(reverse("account") + "#alertes")
-    emails = [_email_for(t, listing, is_trip, link, settings_link) for t in targets]
+    emails = [_email_for(t, listing, kind, link, settings_link) for t in targets]
 
     try:
         sent = get_connection().send_messages(emails) or 0

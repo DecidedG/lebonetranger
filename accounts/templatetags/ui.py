@@ -1,5 +1,7 @@
 """Small template helpers shared by every page: icons and member names."""
 
+import re
+
 from django import template
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -82,3 +84,10 @@ def nav_current(context, *url_names):
     if match and match.url_name in url_names:
         return mark_safe(' aria-current="page"')
     return ""
+
+
+@register.filter
+def airport_code(name):
+    """'Istanbul – Aéroport (IST)' -> 'IST'. Free text without a code is kept as it is."""
+    match = re.search(r"\(([A-Z0-9]{3})\)\s*$", name or "")
+    return match.group(1) if match else name

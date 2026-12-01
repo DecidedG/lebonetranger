@@ -59,6 +59,8 @@
 /* 2. BASE ------------------------------------------------------------------ */
 
 *, *::before, *::after { box-sizing: border-box; }
+/* The hidden attribute always wins over display rules (cards, fields...). */
+[hidden] { display: none !important; }
 
 html {
     scroll-behavior: smooth;
@@ -584,6 +586,41 @@ p { margin: 0; }
 .swap-button.is-swapped { transform: rotate(180deg); }
 .swap-button svg { width: 20px; height: 20px; }
 
+/* Optional layovers under the route */
+.stopovers { display: grid; gap: 10px; justify-items: start; }
+.stopovers .stopover { width: 100%; }
+.stopover-row { display: flex; align-items: center; gap: 8px; }
+.stopover-row > .airport-picker, .stopover-row > input { flex: 1; min-width: 0; }
+.stopover-remove {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 48px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+}
+.stopover-remove:hover { border-color: var(--red); color: var(--red); }
+.stopover-remove svg { width: 18px; height: 18px; }
+.add-stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--blue-700);
+    font: 700 14px var(--font);
+    cursor: pointer;
+}
+.add-stop:hover { border-color: var(--blue); background: var(--blue-50); }
+.add-stop[hidden] { display: none; }
+.stopovers .field-hint { margin-top: -4px; }
+
 /* Checkbox / switch cards */
 .check-card {
     display: flex;
@@ -994,6 +1031,22 @@ a.route:hover { color: var(--blue-700); }
     color: var(--blue);
 }
 .route-arrow svg { width: 26px; height: 26px; }
+/* A layover inside a route: shown small, as its airport code */
+.route-stop {
+    padding: 2px 9px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.route-arrow--small svg { width: 18px; height: 18px; }
+.tag--stop { background: #fff4e2; color: #9a6412; }
+.pass-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.detail-stops { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
+.detail-stops svg { flex: none; color: #9a6412; }
 
 .pass-facts {
     display: flex;

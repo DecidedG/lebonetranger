@@ -2,13 +2,11 @@
 <article class="pass pass--trip">
     <div class="pass-main">
         <div class="pass-top">
-            <span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>
+            <span class="pass-tags"><span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>{% include "posts/partials/_stop_tag.html" with listing=offer %}</span>
             <span class="posted">{% blocktranslate with date=offer.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
         </div>
         <a class="route" href="{% url 'announcement_detail' 'travel' offer.id %}">
-            <span>{{ offer.airport }}</span>
-            <span class="route-arrow" aria-label="{% translate 'vers' %}">{% icon "arrow-right" %}</span>
-            <span>{{ offer.airport2 }}</span>
+            {% include "posts/partials/_route.html" with listing=offer %}
         </a>
         <div class="pass-facts">
             <div class="fact"><span>{% translate "Date du voyage" %}</span><strong>{{ offer.date|date:"d/m/Y" }}</strong></div>

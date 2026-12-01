@@ -12,7 +12,7 @@
         <a href="{% url 'my_listings' %}" class="back-link">{% icon "arrow-left" 16 %}{% translate "Mes annonces" %}</a>
         <span class="eyebrow">{% icon "plane" 16 %} {% translate "Offre de voyage" %}</span>
         <h1>{% translate "Modifier mon offre" %}</h1>
-        <p>{{ offer.airport }} → {{ offer.airport2 }}</p>
+        <p>{% include "posts/partials/_route_text.html" with listing=offer %}</p>
     </div>
 </section>
 

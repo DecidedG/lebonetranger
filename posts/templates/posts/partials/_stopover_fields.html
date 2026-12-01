@@ -1,0 +1,12 @@
+{% load i18n ui %}
+{% comment %}
+Optional layovers, shared by the trip and accompaniment forms.
+Hidden until "Add a layover" is clicked, or shown straight away when a value
+is already there (editing, or the form came back with an error).
+{% endcomment %}
+<div class="stopovers" data-stopovers>
+    {% include "posts/partials/_stopover_field.html" with field=form.stopover1 second=False %}
+    {% include "posts/partials/_stopover_field.html" with field=form.stopover2 second=True %}
+    <button type="button" class="add-stop" data-add-stop{% if form.stopover2.value %} hidden{% endif %}>{% icon "plus" 16 %}<span>{% translate "Ajouter une escale" %}</span></button>
+    <small class="field-hint">{% translate "Vol avec correspondance ? Ajoutez l’aéroport où vous changez d’avion (2 escales maximum)." %}</small>
+</div>

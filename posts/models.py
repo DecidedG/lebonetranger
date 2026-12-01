@@ -16,6 +16,37 @@ weight_validators = [
 # Optional free text shown on the listing ("anything else to know?").
 NOTES_MAX_LENGTH = 500
 
+# Room for one flight number per leg: "AC870, ME212".
+FLIGHT_NUMBERS_MAX_LENGTH = 100
+
+
+class RouteMixin:
+    """Shared by trips and accompaniment requests: a departure (airport), an
+    arrival (airport2) and up to two layovers (stopover1, stopover2)."""
+
+    @property
+    def stopovers(self):
+        return [stop for stop in (self.stopover1, self.stopover2) if stop]
+
+    @property
+    def stop_count(self):
+        return len(self.stopovers)
+
+    @property
+    def route_points(self):
+        """Every airport in flying order, layovers included."""
+        return [p for p in [self.airport, *self.stopovers, self.airport2] if p]
+
+    @property
+    def route_parts(self):
+        """The same, marked as layover or not, for display."""
+        last = len(self.route_points) - 1
+        return [{"name": p, "stop": 0 < i < last} for i, p in enumerate(self.route_points)]
+
+    @property
+    def flight_numbers(self):
+        return [n for n in (self.flight_number or "").replace(";", ",").split(",") if n.strip()]
+
 
 class PackageRequest(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -33,11 +64,17 @@ class PackageRequest(models.Model):
         indexes = [models.Index(fields=["date"], name="packagerequest_date_idx")]
 
 
-class ElderlyRequest(models.Model):
+class ElderlyRequest(RouteMixin, models.Model):
     flight_date = models.DateField()
     heure = models.TimeField()
     airport = models.CharField(max_length=200)
-    flight_number = models.CharField(max_length=50)
+    # Blank only for requests published before the arrival became required.
+    airport2 = models.CharField(max_length=200, blank=True)
+    stopover1 = models.CharField(max_length=200, blank=True)
+    stopover2 = models.CharField(max_length=200, blank=True)
+    flight_number = models.CharField(max_length=FLIGHT_NUMBERS_MAX_LENGTH)
+    # With layovers: is help on only part of the journey useful too?
+    partial_ok = models.BooleanField(default=True)
 
     details = models.TextField(
         max_length=1500,
@@ -54,15 +91,17 @@ class ElderlyRequest(models.Model):
         indexes = [models.Index(fields=["flight_date"], name="elderlyrequest_date_idx")]
 
 
-class TravelOffer(models.Model):
+class TravelOffer(RouteMixin, models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     date = models.DateField()
     airport = models.CharField(max_length=200)
     airport2 = models.CharField(max_length=200)
+    stopover1 = models.CharField(max_length=200, blank=True)
+    stopover2 = models.CharField(max_length=200, blank=True)
     departure = models.TimeField()
     poids = models.FloatField(validators=weight_validators)
     elder = models.BooleanField(default=False)
-    flight_number = models.CharField(max_length=50, blank=True)
+    flight_number = models.CharField(max_length=FLIGHT_NUMBERS_MAX_LENGTH, blank=True)
     notes = models.TextField(max_length=NOTES_MAX_LENGTH, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

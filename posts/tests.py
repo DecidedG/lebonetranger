@@ -55,6 +55,7 @@ def elderly_data(**overrides):
         "flight_date": in_days(9).isoformat(),
         "heure": "14:05",
         "airport": "Paris CDG",
+        "airport2": "Beyrouth",
         "flight_number": "ME212",
         "details": "Aide à l'enregistrement.",
     }

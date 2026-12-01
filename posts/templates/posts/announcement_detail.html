@@ -10,8 +10,9 @@
         <a class="back-link" href="{% if announcement_type == 'travel' %}{% url 'offres' %}{% else %}{% url 'demandes' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
         <span class="eyebrow">{{ announcement_label }}</span>
         <h1>
-            {% if announcement_type == "travel" %}{{ announcement.airport }} → {{ announcement.airport2 }}
+            {% if announcement_type == "travel" %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% elif announcement_type == "package" %}{{ announcement.depart }} → {{ announcement.destination }}
+            {% elif announcement.airport2 %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% else %}{% blocktranslate with airport=announcement.airport %}Départ de {{ airport }}{% endblocktranslate %}{% endif %}
         </h1>
     </div>
@@ -21,7 +22,10 @@
     <div class="detail-grid">
         <article class="card card-body">
             {% if announcement_type == "travel" %}
-                <span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>
+                <span class="pass-tags"><span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>{% include "posts/partials/_stop_tag.html" with listing=announcement %}</span>
+                {% if announcement.stop_count %}
+                    <p class="detail-stops">{% icon "plane" 16 %}<span>{% blocktranslate count counter=announcement.stop_count with stops=announcement.stopovers|join:", " %}Escale : {{ stops }}{% plural %}Escales : {{ stops }}{% endblocktranslate %}</span></p>
+                {% endif %}
                 <div class="detail-facts">
                     <div class="fact"><span>{% translate "Date du voyage" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}</strong></div>
                     <div class="fact"><span>{% translate "Heure de départ" %}</span><strong>{{ announcement.departure|time:"H:i" }}</strong></div>
@@ -29,6 +33,7 @@
                 </div>
                 {% if announcement.elder %}
                     <span class="pass-extra">{% icon "users" %}{% translate "Accompagnement de personne âgée possible" %}</span>
+                    {% if announcement.flight_number %}<div class="detail-facts"><div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flight_number }}</strong></div></div>{% endif %}
                 {% endif %}
                 {% if announcement.notes %}
                     <div class="detail-block"><h3>{% translate "Infos du voyageur" %}</h3><p>{{ announcement.notes }}</p></div>
@@ -44,12 +49,18 @@
                     <div class="detail-block"><h3>{% translate "Précisions" %}</h3><p>{{ announcement.notes }}</p></div>
                 {% endif %}
             {% else %}
-                <span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>
+                <span class="pass-tags"><span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>{% include "posts/partials/_stop_tag.html" with listing=announcement %}</span>
+                {% if announcement.stop_count %}
+                    <p class="detail-stops">{% icon "plane" 16 %}<span>{% blocktranslate count counter=announcement.stop_count with stops=announcement.stopovers|join:", " %}Escale : {{ stops }}{% plural %}Escales : {{ stops }}{% endblocktranslate %}</span></p>
+                {% endif %}
                 <div class="detail-facts">
                     <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ announcement.flight_date|date:"d/m/Y" }}</strong></div>
                     <div class="fact"><span>{% translate "Heure" %}</span><strong>{{ announcement.heure|time:"H:i" }}</strong></div>
                     <div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flight_number }}</strong></div>
                 </div>
+                {% if announcement.stop_count and announcement.partial_ok %}
+                    <span class="pass-extra">{% icon "users" %}{% translate "Une aide sur une partie du trajet convient aussi" %}</span>
+                {% endif %}
                 {% if announcement.details %}
                     <div class="detail-block"><h3>{% translate "Besoins" %}</h3><p>{{ announcement.details }}</p></div>
                 {% endif %}

@@ -1,0 +1,11 @@
+{% load i18n ui %}
+<div class="field stopover" data-stop{% if not field.value and not field.errors %} hidden{% endif %}>
+    <label for="{{ field.html_name }}">{% if second %}{% translate "Deuxième escale" %}{% else %}{% translate "Escale" %}{% endif %}</label>
+    <div class="stopover-row">
+        <input type="text" id="{{ field.html_name }}" name="{{ field.html_name }}" data-airport-picker maxlength="200"
+               placeholder="{% translate 'Ville ou aéroport, ex. : Istanbul' %}"
+               value="{{ field.value|default:'' }}"{% if field.errors %} aria-invalid="true"{% endif %}>
+        <button type="button" class="stopover-remove" data-remove-stop aria-label="{% translate 'Retirer cette escale' %}">{% icon "x" %}</button>
+    </div>
+    {% include "posts/partials/_field_errors.html" with errors=field.errors %}
+</div>

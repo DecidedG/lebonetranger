@@ -55,7 +55,7 @@
             {% for offer in next_trips %}
                 <a class="mine" href="{% url 'announcement_detail' 'travel' offer.id %}" style="text-decoration:none">
                     <div>
-                        <span class="route">{{ offer.airport }} <span class="route-arrow">{% icon "arrow-right" %}</span> {{ offer.airport2 }}</span>
+                        <span class="route">{% include "posts/partials/_route.html" with listing=offer %}</span>
                         <div class="mine-facts"><span>{{ offer.date|date:"d/m/Y" }}</span><span>{{ offer.poids|floatformat:"-1" }} kg</span><span>{{ offer.user|public_name }}</span></div>
                     </div>
                     <span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>

@@ -1,0 +1,1 @@
+{% load ui %}{% for part in listing.route_parts %}{% if not forloop.first %} → {% endif %}{% if part.stop %}{{ part.name|airport_code }}{% else %}{{ part.name }}{% endif %}{% endfor %}

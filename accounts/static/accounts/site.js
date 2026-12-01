@@ -151,6 +151,46 @@
         if (e.target.matches && e.target.matches("[data-reveals]")) syncToggle(e.target);
     });
 
+    // ------------------------------------------------------------- optional layovers (max 2)
+    function syncStops(box) {
+        const stops = Array.from(box.querySelectorAll("[data-stop]"));
+        const open = stops.filter(function (stop) { return !stop.hidden; });
+        const add = box.querySelector("[data-add-stop]");
+        if (add) add.hidden = open.length >= stops.length;
+        const form = box.closest("form");
+        if (form) {
+            form.querySelectorAll("[data-when-stops]").forEach(function (el) { el.hidden = open.length === 0; });
+        }
+    }
+    on("[data-add-stop]", "click", function (e, button) {
+        const box = button.closest("[data-stopovers]");
+        const next = box.querySelector("[data-stop][hidden]");
+        if (!next) return;
+        next.hidden = false;
+        const input = next.querySelector("input");
+        if (input) input.focus();
+        syncStops(box);
+    });
+    on("[data-remove-stop]", "click", function (e, button) {
+        const box = button.closest("[data-stopovers]");
+        const stops = Array.from(box.querySelectorAll("[data-stop]"));
+        const index = stops.indexOf(button.closest("[data-stop]"));
+        // Shift the later layovers up, then hide the last open one.
+        for (let i = index; i < stops.length - 1; i++) {
+            stops[i].querySelector("input").value = stops[i + 1].querySelector("input").value;
+        }
+        const open = stops.filter(function (stop) { return !stop.hidden; });
+        const last = open[open.length - 1];
+        last.querySelector("input").value = "";
+        last.hidden = true;
+        stops.forEach(function (stop) {
+            const input = stop.querySelector("input");
+            input.removeAttribute("aria-invalid");
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        syncStops(box);
+    });
+
     // ------------------------------------------------------------- luggage tag preview
     function updateTag(tag) {
         const form = document.getElementById(tag.dataset.tagFor);
@@ -245,6 +285,7 @@
         setupChat();
         document.querySelectorAll("textarea[maxlength]").forEach(updateCounter);
         document.querySelectorAll("[data-reveals]").forEach(syncToggle);
+        document.querySelectorAll("[data-stopovers]").forEach(syncStops);
         refreshTags();
 
         // Success messages leave on their own; errors stay until closed.

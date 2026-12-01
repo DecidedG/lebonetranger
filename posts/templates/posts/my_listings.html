@@ -31,7 +31,7 @@
             {% for offer in travel_offers %}
                 <div class="mine{% if offer.date < today %} is-expired{% endif %}">
                     <div>
-                        <a class="route" href="{% url 'announcement_detail' 'travel' offer.id %}">{{ offer.airport }} <span class="route-arrow">{% icon "arrow-right" %}</span> {{ offer.airport2 }}</a>
+                        <a class="route" href="{% url 'announcement_detail' 'travel' offer.id %}">{% include "posts/partials/_route.html" with listing=offer %}</a>
                         <div class="mine-facts">
                             <span>{{ offer.date|date:"d/m/Y" }} · {{ offer.departure|time:"H:i" }}</span>
                             <span>{% blocktranslate with weight=offer.poids|floatformat:"-1" %}{{ weight }} kg disponibles{% endblocktranslate %}</span>
@@ -93,7 +93,7 @@
             {% for elderly in elderly_requests %}
                 <div class="mine{% if elderly.flight_date < today %} is-expired{% endif %}">
                     <div>
-                        <a class="route" href="{% url 'announcement_detail' 'elderly' elderly.id %}">{% blocktranslate with airport=elderly.airport %}Départ de {{ airport }}{% endblocktranslate %}</a>
+                        <a class="route" href="{% url 'announcement_detail' 'elderly' elderly.id %}">{% if elderly.airport2 %}{% include "posts/partials/_route.html" with listing=elderly %}{% else %}{% blocktranslate with airport=elderly.airport %}Départ de {{ airport }}{% endblocktranslate %}{% endif %}</a>
                         <div class="mine-facts">
                             <span>{{ elderly.flight_date|date:"d/m/Y" }} · {{ elderly.heure|time:"H:i" }}</span>
                             <span>{% blocktranslate with flight=elderly.flight_number %}Vol {{ flight }}{% endblocktranslate %}</span>

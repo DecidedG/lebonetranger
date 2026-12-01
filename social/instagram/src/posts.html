@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--navy:#292f4f;--navy8:#1f2440;--navy6:#3a4270;--blue:#7ba4db;--blue1:#dfeaf8;--red:#d9483f;--sand:#f6efe0;--green:#2f8a62}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden}
+  body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;background:linear-gradient(150deg,var(--navy6),var(--navy8) 70%)}
+  .d{font-family:"Bahnschrift","Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;letter-spacing:-.5px;line-height:1.06;text-transform:uppercase}
+  .slide{display:none;position:relative;width:1080px;height:1350px;padding:110px 96px 0}
+  .slide.on{display:block}
+  /* airmail stripe */
+  .air{position:absolute;left:0;right:0;height:22px;background:repeating-linear-gradient(135deg,var(--red) 0 34px,#fff 34px 52px,var(--blue) 52px 86px,#fff 86px 104px)}
+  .air.t{top:0}.air.b{bottom:0}
+  .brand{position:absolute;left:96px;bottom:70px;display:flex;align-items:center;gap:18px;font-size:34px;font-weight:600}
+  .brand img{width:64px;height:64px;border-radius:16px}
+  .url{position:absolute;right:96px;bottom:84px;font-size:28px;color:var(--blue)}
+  .kick{display:inline-block;font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--blue);margin-bottom:34px}
+  h1{font-size:136px}
+  h1 span{color:var(--blue)}
+  .lead{font-size:40px;line-height:1.35;color:#d7e0f0;margin-top:44px;max-width:860px}
+  .en{font-size:30px;line-height:1.4;color:#93a3c4;margin-top:22px;max-width:860px;font-style:italic}
+  ul{list-style:none;margin-top:56px}
+  li{font-size:36px;display:flex;gap:22px;align-items:center;margin-bottom:26px;color:#e8eef8}
+  li i{flex:none;width:48px;height:48px;border-radius:50%;background:var(--blue);color:var(--navy8);font-style:normal;font-weight:800;font-size:28px;display:grid;place-items:center}
+  /* boarding pass */
+  .pass{margin-top:48px;background:#fff;color:var(--navy);border-radius:28px;display:flex;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+  .pass .m{flex:1;padding:40px 44px}
+  .pass .s{width:290px;gap:14px;background:var(--sand);border-left:4px dashed #c9bfa8;padding:40px 30px;display:flex;flex-direction:column;justify-content:space-between}
+  .lab{font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#64748b;font-weight:600}
+  .route{display:flex;align-items:center;gap:26px;margin:14px 0 26px}
+  .route .d{font-size:110px;color:var(--navy)}
+  .route svg{width:70px;height:70px;fill:var(--blue)}
+  .row{display:flex;gap:46px}
+  .row b{display:block;font-size:34px;margin-top:4px}
+  .tag{display:inline-block;white-space:nowrap;align-self:flex-start;padding:8px 18px;border-radius:999px;font-size:22px;font-weight:700}
+  .tag.g{background:#e7f4ed;color:var(--green)}
+  .tag.b{background:var(--blue1);color:#476fa8}
+  .big{font-size:76px;color:var(--navy)}
+  .bell{width:120px;height:120px;border-radius:32px;background:var(--blue);display:grid;place-items:center;margin-bottom:40px}
+  .bell svg{width:70px;fill:var(--navy8)}
+  .steps{margin-top:60px;display:grid;gap:22px}
+  .step{background:rgba(255,255,255,.07);border:2px solid rgba(123,164,219,.35);border-radius:24px;padding:28px 34px;display:flex;gap:28px;align-items:center}
+  .step .n{font-size:80px;color:var(--blue);width:60px}
+  .step p{font-size:34px;line-height:1.3}
+  .step small{display:block;font-size:26px;color:#93a3c4;font-style:italic;margin-top:4px}
+</style></head><body>
+<!-- plane path reused -->
+<svg width="0" height="0" style="position:absolute"><symbol id="p" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol></svg>
+
+<!-- 1 intro -->
+<section class="slide" id="s1"><div class="air t"></div>
+  <div class="kick">Diaspora · entraide</div>
+  <h1 class="d">Quelqu'un<br>fait <span>déjà<br>le trajet.</span></h1>
+  <p class="lead">LeBonEtranger met en relation les voyageurs et ceux qui ont besoin d'eux&nbsp;: un colis à faire passer, un proche à accompagner.</p>
+  <p class="en">Someone is already making the trip. We connect travellers with the people who need them.</p>
+  <div class="brand"><img src="../../../accounts/static/accounts/img/icon-512.png">LeBonEtranger</div><div class="url">lebonetranger.com</div>
+<div class="air b"></div></section>
+
+<!-- 2 je voyage -->
+<section class="slide" id="s2"><div class="air t"></div>
+  <div class="kick">Je voyage · I'm travelling</div>
+  <h1 class="d" style="font-size:112px">Vos kilos <span>en trop</span><br>rendent service.</h1>
+  <div class="pass"><div class="m">
+      <div class="lab">Trajet · Trip</div>
+      <div class="route"><span class="d">PAR</span><svg style="transform:rotate(90deg)"><use href="#p"/></svg><span class="d">BEY</span></div>
+      <div class="row"><div><span class="lab">Date</span><b>14/12</b></div><div><span class="lab">Poids · Weight</span><b>8 kg</b></div></div>
+    </div><div class="s"><span class="tag g">Colis ✓</span><span class="tag b">Accompagnement ✓</span><span class="lab">Exemple</span></div></div>
+  <p class="lead" style="margin-top:44px;font-size:34px">Vous partez bientôt&nbsp;? Publiez votre trajet et proposez de transporter un colis ou d'accompagner une personne âgée.</p>
+  <div class="brand"><img src="../../../accounts/static/accounts/img/icon-512.png">LeBonEtranger</div><div class="url">lebonetranger.com</div>
+<div class="air b"></div></section>
+
+<!-- 3 je cherche -->
+<section class="slide" id="s3"><div class="air t"></div>
+  <div class="kick">Je cherche un voyageur · I need a traveller</div>
+  <h1 class="d" style="font-size:108px">Un colis à envoyer&nbsp;?<br><span>Un proche<br>à accompagner&nbsp;?</span></h1>
+  <div class="steps" style="margin-top:50px">
+    <div class="step"><span class="n d">1</span><p>Publiez votre demande<small>Post your request</small></p></div>
+    <div class="step"><span class="n d">2</span><p>Trouvez quelqu'un qui fait le trajet<small>Find someone making the trip</small></p></div>
+    <div class="step"><span class="n d">3</span><p>Échangez en messagerie privée<small>Chat privately</small></p></div>
+  </div>
+  <div class="brand"><img src="../../../accounts/static/accounts/img/icon-512.png">LeBonEtranger</div><div class="url">lebonetranger.com</div>
+<div class="air b"></div></section>
+
+<!-- 4 alertes -->
+<section class="slide" id="s4"><div class="air t"></div>
+  <div class="bell"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></div>
+  <div class="kick">Alertes de trajet · Route alerts</div>
+  <h1 class="d" style="font-size:118px">Pas encore<br>de voyageur&nbsp;?<br><span>On vous<br>prévient.</span></h1>
+  <p class="lead">Cherchez un trajet (départ et arrivée), cliquez sur «&nbsp;Me prévenir&nbsp;». Vous recevez un e-mail dès qu'une annonce correspond.</p>
+  <p class="en">Search a route, tap “Alert me”, and get an email as soon as a listing matches.</p>
+  <div class="brand"><img src="../../../accounts/static/accounts/img/icon-512.png">LeBonEtranger</div><div class="url">lebonetranger.com</div>
+<div class="air b"></div></section>
+
+<!-- 5 confiance -->
+<section class="slide" id="s5"><div class="air t"></div>
+  <div class="kick">Confiance · Trust</div>
+  <h1 class="d" style="font-size:124px">Entre<br>personnes<br><span>de confiance.</span></h1>
+  <ul>
+    <li><i>★</i>Avis après chaque échange <span style="color:#93a3c4;font-size:28px;font-style:italic">· reviews</span></li>
+    <li><i>✉</i>Messagerie privée sur le site <span style="color:#93a3c4;font-size:28px;font-style:italic">· private messaging</span></li>
+    <li><i>!</i>Signalement en un clic <span style="color:#93a3c4;font-size:28px;font-style:italic">· reporting</span></li>
+    <li><i>☎</i>Téléphone jamais affiché <span style="color:#93a3c4;font-size:28px;font-style:italic">· phone kept private</span></li>
+  </ul>
+  <div class="brand"><img src="../../../accounts/static/accounts/img/icon-512.png">LeBonEtranger</div><div class="url">lebonetranger.com</div>
+<div class="air b"></div></section>
+
+<!-- avatar -->
+<section class="slide" id="avatar" style="padding:0;width:1080px;height:1080px;display:none">
+  <div style="width:1080px;height:1080px;display:grid;place-items:center;background:linear-gradient(150deg,var(--navy6),var(--navy8) 70%)">
+    <svg style="width:560px;height:560px;fill:var(--blue);transform:rotate(45deg)"><use href="#p"/></svg></div>
+</section>
+<script>
+  var id=location.hash.slice(1)||'s1';document.getElementById(id).classList.add('on');
+  if(id==='avatar'){document.getElementById(id).style.display='block';document.documentElement.style.height=document.body.style.height='1080px'}
+</script>
+</body></html>

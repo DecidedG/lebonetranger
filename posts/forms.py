@@ -19,6 +19,41 @@ def _notes_widget(placeholder):
     })
 
 
+def normalize_flight_numbers(value):
+    """'ac 870 ; me212' -> 'AC870, ME212': one number per leg, tidy and upper-case."""
+    parts = (value or "").replace(";", ",").replace("/", ",").replace("+", ",").split(",")
+    return ", ".join("".join(part.split()).upper() for part in parts if part.strip())
+
+
+class RouteFormMixin:
+    """Departure (airport), arrival (airport2) and up to two optional layovers."""
+
+    def _clean_route(self, cleaned_data):
+        stops = [(cleaned_data.get(name) or "").strip() for name in ("stopover1", "stopover2")]
+        stops = [stop for stop in stops if stop]
+        # A second layover alone simply becomes the first one.
+        cleaned_data["stopover1"] = stops[0] if stops else ""
+        cleaned_data["stopover2"] = stops[1] if len(stops) > 1 else ""
+
+        airport = cleaned_data.get("airport")
+        airport2 = cleaned_data.get("airport2")
+        if airport and airport2 and _same_place(airport, airport2):
+            self.add_error("airport2", _("L'aéroport d'arrivée doit être différent de l'aéroport de départ."))
+
+        for name in ("stopover1", "stopover2"):
+            stop = cleaned_data[name]
+            if not stop:
+                continue
+            if _same_place(stop, airport) or _same_place(stop, airport2):
+                self.add_error(name, _("L'escale doit être différente du départ et de l'arrivée."))
+        if cleaned_data["stopover2"] and _same_place(cleaned_data["stopover1"], cleaned_data["stopover2"]):
+            self.add_error("stopover2", _("Les deux escales doivent être différentes."))
+
+        if "flight_number" in cleaned_data:
+            cleaned_data["flight_number"] = normalize_flight_numbers(cleaned_data["flight_number"])
+        return cleaned_data
+
+
 class PlainInitialMixin:
     """When editing, pre-fill dates, times and numbers in the plain format the
     inputs and date pickers expect (2026-12-04, 14:05, 5.0), whatever the
@@ -54,7 +89,7 @@ class FutureDateMixin:
         return self._check_future_date()
 
 
-class TravelOfferForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
+class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.ModelForm):
 
     class Meta:
         model = TravelOffer
@@ -62,6 +97,8 @@ class TravelOfferForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
             "date",
             "airport",
             "airport2",
+            "stopover1",
+            "stopover2",
             "departure",
             "poids",
             "elder",
@@ -72,6 +109,8 @@ class TravelOfferForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
             "date": _("Date du voyage"),
             "airport": _("Aéroport de départ"),
             "airport2": _("Aéroport d'arrivée"),
+            "stopover1": _("Escale"),
+            "stopover2": _("Deuxième escale"),
             "departure": _("Heure de départ"),
             "poids": _("Poids maximal"),
             "elder": _("Accompagnement"),
@@ -100,12 +139,7 @@ class TravelOfferForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
         if not elder:
             cleaned_data["flight_number"] = ""
 
-        airport = cleaned_data.get("airport")
-        airport2 = cleaned_data.get("airport2")
-        if airport and airport2 and _same_place(airport, airport2):
-            self.add_error("airport2", _("L'aéroport d'arrivée doit être différent de l'aéroport de départ."))
-
-        return cleaned_data
+        return self._clean_route(cleaned_data)
 
 
 class PackageRequestForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
@@ -142,9 +176,21 @@ class ListingFilterForm(forms.Form):
     date = forms.DateField(label=_("Date"), required=False)
 
 
-class ElderlyRequestForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
+class ElderlyRequestForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.ModelForm):
 
     date_field_name = "flight_date"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Optional in the database only for requests published before it existed.
+        self.fields["airport2"].required = True
+
+    def clean(self):
+        cleaned_data = self._clean_route(super().clean())
+        if not cleaned_data["stopover1"]:
+            # Only meaningful with layovers; keep the friendly default otherwise.
+            cleaned_data["partial_ok"] = True
+        return cleaned_data
 
     class Meta:
         model = ElderlyRequest
@@ -153,15 +199,23 @@ class ElderlyRequestForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
             "flight_date",
             "heure",
             "airport",
+            "airport2",
+            "stopover1",
+            "stopover2",
             "flight_number",
+            "partial_ok",
             "details",
         ]
 
         labels = {
             "flight_date": _("Date du vol"),
             "heure": _("Heure du vol"),
-            "airport": _("Aéroport"),
+            "airport": _("Aéroport de départ"),
+            "airport2": _("Aéroport d'arrivée"),
+            "stopover1": _("Escale"),
+            "stopover2": _("Deuxième escale"),
             "flight_number": _("Numéro du vol"),
+            "partial_ok": _("Une aide sur une partie du trajet me convient aussi"),
             "details": _("Détails à ajouter"),
         }
 

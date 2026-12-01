@@ -2,17 +2,20 @@
 <article class="pass pass--elderly">
     <div class="pass-main">
         <div class="pass-top">
-            <span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>
+            <span class="pass-tags"><span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>{% include "posts/partials/_stop_tag.html" with listing=item %}</span>
             <span class="posted">{% blocktranslate with date=item.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
         </div>
         <a class="route" href="{% url 'announcement_detail' 'elderly' item.id %}">
-            <span>{% blocktranslate with airport=item.airport %}Départ de {{ airport }}{% endblocktranslate %}</span>
+            {% if item.airport2 %}{% include "posts/partials/_route.html" with listing=item %}{% else %}<span>{% blocktranslate with airport=item.airport %}Départ de {{ airport }}{% endblocktranslate %}</span>{% endif %}
         </a>
         <div class="pass-facts">
             <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ item.flight_date|date:"d/m/Y" }}</strong></div>
             <div class="fact"><span>{% translate "Heure" %}</span><strong>{{ item.heure|time:"H:i" }}</strong></div>
             <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ item.flight_number }}</strong></div>
         </div>
+        {% if item.stop_count and item.partial_ok %}
+            <span class="pass-extra">{% icon "users" %}{% translate "Une aide sur une partie du trajet convient aussi" %}</span>
+        {% endif %}
         {% if item.details %}
             <p class="pass-notes"><b>{% translate "Besoins" %}</b>{{ item.details|truncatechars:280 }}</p>
         {% endif %}

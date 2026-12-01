@@ -1,0 +1,5 @@
+{% load i18n ui %}{% comment %}
+The inside of a route: "Paris – CDG → IST → Beyrouth". Layovers show as their
+airport code with the full name on hover. Needs `listing` (a trip or an
+accompaniment request).
+{% endcomment %}{% for part in listing.route_parts %}{% if not forloop.first %}<span class="route-arrow{% if part.stop or listing.stop_count %} route-arrow--small{% endif %}" aria-label="{% translate 'vers' %}">{% icon "arrow-right" %}</span>{% endif %}{% if part.stop %}<span class="route-stop" title="{% blocktranslate with airport=part.name %}Escale : {{ airport }}{% endblocktranslate %}">{{ part.name|airport_code }}</span>{% else %}<span>{{ part.name }}</span>{% endif %}{% endfor %}
