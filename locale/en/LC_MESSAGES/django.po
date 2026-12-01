@@ -2373,3 +2373,15 @@ msgid "%(counter)s escale"
 msgid_plural "%(counter)s escales"
 msgstr[0] "%(counter)s layover"
 msgstr[1] "%(counter)s layovers"
+
+msgid "Indiquez le numéro du vol de correspondance."
+msgstr "Enter the connecting flight number."
+
+msgid "Vol de correspondance"
+msgstr "Connecting flight"
+
+msgid "Pour que la famille vérifie que vous êtes sur le même vol. Avec escale : le premier vol ici, les vols de correspondance à côté de chaque escale."
+msgstr "So the family can check you're on the same flight. With a layover: the first flight here, each connecting flight next to its layover."
+
+msgid "Avec escale : le numéro du premier vol ici, et celui de chaque vol de correspondance à côté de l’escale."
+msgstr "With a layover: the first flight's number here, and each connecting flight's number next to its layover."

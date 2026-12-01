@@ -33,7 +33,7 @@
                 </div>
                 {% if announcement.elder %}
                     <span class="pass-extra">{% icon "users" %}{% translate "Accompagnement de personne âgée possible" %}</span>
-                    {% if announcement.flight_number %}<div class="detail-facts"><div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flight_number }}</strong></div></div>{% endif %}
+                    {% if announcement.flight_number %}<div class="detail-facts"><div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flights_display }}</strong></div></div>{% endif %}
                 {% endif %}
                 {% if announcement.notes %}
                     <div class="detail-block"><h3>{% translate "Infos du voyageur" %}</h3><p>{{ announcement.notes }}</p></div>
@@ -56,7 +56,7 @@
                 <div class="detail-facts">
                     <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ announcement.flight_date|date:"d/m/Y" }}</strong></div>
                     <div class="fact"><span>{% translate "Heure" %}</span><strong>{{ announcement.heure|time:"H:i" }}</strong></div>
-                    <div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flight_number }}</strong></div>
+                    <div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flights_display }}</strong></div>
                 </div>
                 {% if announcement.stop_count and announcement.partial_ok %}
                     <span class="pass-extra">{% icon "users" %}{% translate "Une aide sur une partie du trajet convient aussi" %}</span>

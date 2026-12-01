@@ -26,14 +26,23 @@ def normalize_flight_numbers(value):
 
 
 class RouteFormMixin:
-    """Departure (airport), arrival (airport2) and up to two optional layovers."""
+    """Departure (airport), arrival (airport2) and up to two optional layovers,
+    each with the number of the connecting flight that leaves from it."""
 
-    def _clean_route(self, cleaned_data):
-        stops = [(cleaned_data.get(name) or "").strip() for name in ("stopover1", "stopover2")]
-        stops = [stop for stop in stops if stop]
-        # A second layover alone simply becomes the first one.
-        cleaned_data["stopover1"] = stops[0] if stops else ""
-        cleaned_data["stopover2"] = stops[1] if len(stops) > 1 else ""
+    def _clean_route(self, cleaned_data, need_connecting_flights=False):
+        stops = []
+        for n in (1, 2):
+            stop = (cleaned_data.get(f"stopover{n}") or "").strip()
+            flight = normalize_flight_numbers(cleaned_data.get(f"stopover{n}_flight"))
+            if stop:  # a connecting flight without its layover is dropped
+                stops.append((n, stop, flight))
+        # A second layover alone simply becomes the first one, with its flight.
+        for i, n in enumerate((1, 2)):
+            stop, flight = stops[i][1:] if i < len(stops) else ("", "")
+            cleaned_data[f"stopover{n}"] = stop
+            cleaned_data[f"stopover{n}_flight"] = flight if need_connecting_flights else ""
+            if stop and need_connecting_flights and not flight:
+                self.add_error(f"stopover{n}_flight", _("Indiquez le numéro du vol de correspondance."))
 
         airport = cleaned_data.get("airport")
         airport2 = cleaned_data.get("airport2")
@@ -41,12 +50,12 @@ class RouteFormMixin:
             self.add_error("airport2", _("L'aéroport d'arrivée doit être différent de l'aéroport de départ."))
 
         for name in ("stopover1", "stopover2"):
-            stop = cleaned_data[name]
+            stop = cleaned_data.get(name)
             if not stop:
                 continue
             if _same_place(stop, airport) or _same_place(stop, airport2):
                 self.add_error(name, _("L'escale doit être différente du départ et de l'arrivée."))
-        if cleaned_data["stopover2"] and _same_place(cleaned_data["stopover1"], cleaned_data["stopover2"]):
+        if cleaned_data.get("stopover2") and _same_place(cleaned_data.get("stopover1"), cleaned_data["stopover2"]):
             self.add_error("stopover2", _("Les deux escales doivent être différentes."))
 
         if "flight_number" in cleaned_data:
@@ -98,7 +107,9 @@ class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.
             "airport",
             "airport2",
             "stopover1",
+            "stopover1_flight",
             "stopover2",
+            "stopover2_flight",
             "departure",
             "poids",
             "elder",
@@ -110,7 +121,9 @@ class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.
             "airport": _("Aéroport de départ"),
             "airport2": _("Aéroport d'arrivée"),
             "stopover1": _("Escale"),
+            "stopover1_flight": _("Vol de correspondance"),
             "stopover2": _("Deuxième escale"),
+            "stopover2_flight": _("Vol de correspondance"),
             "departure": _("Heure de départ"),
             "poids": _("Poids maximal"),
             "elder": _("Accompagnement"),
@@ -139,7 +152,8 @@ class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.
         if not elder:
             cleaned_data["flight_number"] = ""
 
-        return self._clean_route(cleaned_data)
+        # Flight numbers only matter to families looking for a companion.
+        return self._clean_route(cleaned_data, need_connecting_flights=bool(elder))
 
 
 class PackageRequestForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
@@ -186,8 +200,8 @@ class ElderlyRequestForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, for
         self.fields["airport2"].required = True
 
     def clean(self):
-        cleaned_data = self._clean_route(super().clean())
-        if not cleaned_data["stopover1"]:
+        cleaned_data = self._clean_route(super().clean(), need_connecting_flights=True)
+        if not cleaned_data.get("stopover1"):
             # Only meaningful with layovers; keep the friendly default otherwise.
             cleaned_data["partial_ok"] = True
         return cleaned_data
@@ -201,7 +215,9 @@ class ElderlyRequestForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, for
             "airport",
             "airport2",
             "stopover1",
+            "stopover1_flight",
             "stopover2",
+            "stopover2_flight",
             "flight_number",
             "partial_ok",
             "details",
@@ -213,7 +229,9 @@ class ElderlyRequestForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, for
             "airport": _("Aéroport de départ"),
             "airport2": _("Aéroport d'arrivée"),
             "stopover1": _("Escale"),
+            "stopover1_flight": _("Vol de correspondance"),
             "stopover2": _("Deuxième escale"),
+            "stopover2_flight": _("Vol de correspondance"),
             "flight_number": _("Numéro du vol"),
             "partial_ok": _("Une aide sur une partie du trajet me convient aussi"),
             "details": _("Détails à ajouter"),

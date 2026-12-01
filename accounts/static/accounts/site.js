@@ -146,6 +146,11 @@
             input.required = checkbox.checked;
             if (!checkbox.checked) input.value = "";
         });
+        // Fields elsewhere that go with it (connecting flights next to each layover).
+        document.querySelectorAll('[data-follows="' + checkbox.dataset.reveals + '"]').forEach(function (el) {
+            el.hidden = !checkbox.checked;
+            if (!checkbox.checked) el.querySelectorAll("input").forEach(function (input) { input.value = ""; });
+        });
     }
     document.addEventListener("change", function (e) {
         if (e.target.matches && e.target.matches("[data-reveals]")) syncToggle(e.target);
@@ -175,18 +180,21 @@
         const box = button.closest("[data-stopovers]");
         const stops = Array.from(box.querySelectorAll("[data-stop]"));
         const index = stops.indexOf(button.closest("[data-stop]"));
-        // Shift the later layovers up, then hide the last open one.
+        // Shift the later layovers (airport and connecting flight) up, then hide the last open one.
+        const inputsOf = function (stop) { return Array.from(stop.querySelectorAll("input")); };
         for (let i = index; i < stops.length - 1; i++) {
-            stops[i].querySelector("input").value = stops[i + 1].querySelector("input").value;
+            const from = inputsOf(stops[i + 1]);
+            inputsOf(stops[i]).forEach(function (input, k) { input.value = from[k] ? from[k].value : ""; });
         }
         const open = stops.filter(function (stop) { return !stop.hidden; });
         const last = open[open.length - 1];
-        last.querySelector("input").value = "";
+        inputsOf(last).forEach(function (input) { input.value = ""; });
         last.hidden = true;
         stops.forEach(function (stop) {
-            const input = stop.querySelector("input");
-            input.removeAttribute("aria-invalid");
-            input.dispatchEvent(new Event("input", { bubbles: true }));
+            inputsOf(stop).forEach(function (input) {
+                input.removeAttribute("aria-invalid");
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+            });
         });
         syncStops(box);
     });

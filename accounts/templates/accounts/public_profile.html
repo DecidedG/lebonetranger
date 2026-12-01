@@ -73,7 +73,7 @@
                                     <span class="route">{% if elderly.airport2 %}{% include "posts/partials/_route.html" with listing=elderly %}{% else %}{% blocktranslate with airport=elderly.airport %}Départ de {{ airport }}{% endblocktranslate %}{% endif %}</span>
                                     <div class="mine-facts">
                                         <span>{{ elderly.flight_date|date:"d/m/Y" }} · {{ elderly.heure|time:"H:i" }}</span>
-                                        <span>{% blocktranslate with flight=elderly.flight_number %}Vol {{ flight }}{% endblocktranslate %}</span>
+                                        <span>{% blocktranslate with flight=elderly.flights_display %}Vol {{ flight }}{% endblocktranslate %}</span>
                                     </div>
                                 </div>
                                 <span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>

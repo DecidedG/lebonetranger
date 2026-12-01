@@ -190,7 +190,7 @@ def _email_for(target, listing, kind, link, settings_link):
             }
             summary = _("%(name)s cherche quelqu'un sur le vol %(flight)s du %(date)s "
                         "(%(route)s) pour accompagner un proche.") % {
-                "name": poster, "flight": listing.flight_number,
+                "name": poster, "flight": listing.flights_display,
                 "date": listing.flight_date.strftime("%d/%m"), "route": _route_label(listing),
             }
             if listing.stop_count and listing.partial_ok:

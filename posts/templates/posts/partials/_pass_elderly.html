@@ -11,7 +11,7 @@
         <div class="pass-facts">
             <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ item.flight_date|date:"d/m/Y" }}</strong></div>
             <div class="fact"><span>{% translate "Heure" %}</span><strong>{{ item.heure|time:"H:i" }}</strong></div>
-            <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ item.flight_number }}</strong></div>
+            <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ item.flights_display }}</strong></div>
         </div>
         {% if item.stop_count and item.partial_ok %}
             <span class="pass-extra">{% icon "users" %}{% translate "Une aide sur une partie du trajet convient aussi" %}</span>

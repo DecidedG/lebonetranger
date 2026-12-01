@@ -1,4 +1,8 @@
-"""Layovers (escales), arrival airport and partial help for accompaniment."""
+"""Layovers (escales), connecting flights, arrival airport and partial help."""
+
+import importlib
+
+from django.apps import apps
 
 from django.core import mail
 from django.core.cache import cache
@@ -24,7 +28,7 @@ def trip(user, **fields):
 
 def accompaniment(user, **fields):
     data = {"flight_date": in_days(10), "heure": "08:00", "airport": YUL, "airport2": BEY,
-            "stopover1": CDG, "flight_number": "AC870, ME212", "partial_ok": True}
+            "stopover1": CDG, "flight_number": "AC870", "stopover1_flight": "ME212", "partial_ok": True}
     data.update(fields)
     return ElderlyRequest.objects.create(user=user, **data)
 
@@ -45,12 +49,34 @@ class FormTests(TestCase):
         form = TravelOfferForm(offer_data(airport=CDG, airport2=BEY, stopover1=IST, stopover2=IST))
         self.assertIn("stopover2", form.errors)
 
+    def test_lone_second_layover_moves_up_with_its_flight(self):
+        form = ElderlyRequestForm(elderly_data(stopover2=IST, stopover2_flight="tk 826"))
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual((form.cleaned_data["stopover1"], form.cleaned_data["stopover1_flight"]), (IST, "TK826"))
+        self.assertEqual((form.cleaned_data["stopover2"], form.cleaned_data["stopover2_flight"]), ("", ""))
+
+    def test_accompaniment_needs_the_connecting_flight(self):
+        form = ElderlyRequestForm(elderly_data(stopover1=IST))
+        self.assertIn("stopover1_flight", form.errors)
+
+    def test_trip_needs_connecting_flight_only_when_accompanying(self):
+        form = TravelOfferForm(offer_data(stopover1=IST, stopover1_flight="TK826"))  # parcels only
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["stopover1_flight"], "")
+        form = TravelOfferForm(offer_data(stopover1=IST, elder="on", flight_number="TK1830"))
+        self.assertIn("stopover1_flight", form.errors)
+
+    def test_both_layovers_wrong_does_not_crash(self):
+        form = TravelOfferForm(offer_data(airport=CDG, airport2=BEY, stopover1=CDG, stopover2=BEY))
+        self.assertIn("stopover1", form.errors)
+        self.assertIn("stopover2", form.errors)
+
     def test_accompaniment_needs_an_arrival(self):
         form = ElderlyRequestForm(elderly_data(airport2=""))
         self.assertIn("airport2", form.errors)
 
     def test_partial_help_is_kept_only_with_layovers(self):
-        form = ElderlyRequestForm(elderly_data(stopover1=IST))  # checkbox left unticked
+        form = ElderlyRequestForm(elderly_data(stopover1=IST, stopover1_flight="TK826"))  # checkbox left unticked
         self.assertTrue(form.is_valid(), form.errors)
         self.assertFalse(form.cleaned_data["partial_ok"])
         form = ElderlyRequestForm(elderly_data())  # direct flight
@@ -79,11 +105,13 @@ class PagesTests(TestCase):
 
     def test_publishing_a_trip_with_a_layover(self):
         response = self.client.post(reverse("travel"), offer_data(airport=CDG, airport2=BEY, stopover1=IST,
-                                                                  elder="on", flight_number="tk1830, tk826"))
+                                                                  stopover1_flight="tk826",
+                                                                  elder="on", flight_number="tk1830"))
         self.assertEqual(response.status_code, 302)
         offer = TravelOffer.objects.get()
         self.assertEqual(offer.route_points, [CDG, IST, BEY])
-        self.assertEqual(offer.flight_number, "TK1830, TK826")
+        self.assertEqual((offer.flight_number, offer.stopover1_flight), ("TK1830", "TK826"))
+        self.assertEqual(offer.flights_display, "TK1830, TK826")
 
     def test_cards_show_the_layover(self):
         trip(self.traveller, stopover1=IST)
@@ -94,7 +122,7 @@ class PagesTests(TestCase):
 
     def test_travellers_search_parcels_vs_accompaniment(self):
         trip(self.traveller, stopover1=IST)                     # parcels only
-        helper = trip(self.family, stopover1=IST, elder=True, flight_number="TK1830, TK826")
+        helper = trip(self.family, stopover1=IST, elder=True, flight_number="TK1830", stopover1_flight="TK826")
         response = self.client.get(reverse("offres"), {"origin": "Istanbul", "destination": "Beyrouth"})
         self.assertEqual([o.pk for o in response.context["offers"]], [helper.pk])
         response = self.client.get(reverse("offres"), {"origin": "Paris", "destination": "Beyrouth"})
@@ -113,6 +141,21 @@ class PagesTests(TestCase):
         response = self.client.get(reverse("demandes"))
         self.assertContains(response, "Départ de")
 
+    def test_cards_list_every_flight(self):
+        accompaniment(self.family)
+        response = self.client.get(reverse("demandes"))
+        self.assertContains(response, "AC870, ME212")
+
+    def test_old_comma_lists_are_split_by_the_migration(self):
+        old = accompaniment(self.family, flight_number="AC870, ME212", stopover1_flight="")
+        direct = trip(self.traveller, elder=True, flight_number="ME212, ME213")  # no layover: left alone
+        migration = importlib.import_module("posts.migrations.0008_connecting_flights")
+        migration.split_flight_lists(apps, None)
+        old.refresh_from_db()
+        direct.refresh_from_db()
+        self.assertEqual((old.flight_number, old.stopover1_flight), ("AC870", "ME212"))
+        self.assertEqual(direct.flight_number, "ME212, ME213")
+
     def test_edit_form_shows_saved_layovers(self):
         mine = trip(self.me, stopover1=IST)
         response = self.client.get(reverse("edit_offer", args=[mine.pk]))
@@ -129,7 +172,7 @@ class AccompanimentAlertTests(TestCase):
 
     def publish_request(self, **overrides):
         self.client.force_login(self.family)
-        data = elderly_data(airport=YUL, airport2=BEY, stopover1=CDG, flight_number="AC870, ME212",
+        data = elderly_data(airport=YUL, airport2=BEY, stopover1=CDG, flight_number="AC870", stopover1_flight="ME212",
                             flight_date=in_days(10).isoformat(), partial_ok="on")
         data.update(overrides)
         return self.client.post(reverse("send"), data)

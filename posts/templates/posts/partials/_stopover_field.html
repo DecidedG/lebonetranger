@@ -1,11 +1,20 @@
 {% load i18n ui %}
-<div class="field stopover" data-stop{% if not field.value and not field.errors %} hidden{% endif %}>
-    <label for="{{ field.html_name }}">{% if second %}{% translate "Deuxième escale" %}{% else %}{% translate "Escale" %}{% endif %}</label>
-    <div class="stopover-row">
-        <input type="text" id="{{ field.html_name }}" name="{{ field.html_name }}" data-airport-picker maxlength="200"
-               placeholder="{% translate 'Ville ou aéroport, ex. : Istanbul' %}"
-               value="{{ field.value|default:'' }}"{% if field.errors %} aria-invalid="true"{% endif %}>
+<div class="stopover" data-stop{% if not field.value and not field.errors %} hidden{% endif %}>
+    <div class="stopover-grid">
+        <div class="field">
+            <label for="{{ field.html_name }}">{% if second %}{% translate "Deuxième escale" %}{% else %}{% translate "Escale" %}{% endif %}</label>
+            <input type="text" id="{{ field.html_name }}" name="{{ field.html_name }}" data-airport-picker maxlength="200"
+                   placeholder="{% translate 'Ville ou aéroport, ex. : Istanbul' %}"
+                   value="{{ field.value|default:'' }}"{% if field.errors %} aria-invalid="true"{% endif %}>
+            {% include "posts/partials/_field_errors.html" with errors=field.errors %}
+        </div>
+        <div class="field"{% if follows %} data-follows="{{ follows }}"{% if not form.elder.value %} hidden{% endif %}{% endif %}>
+            <label for="{{ flight.html_name }}">{% translate "Vol de correspondance" %}</label>
+            <input type="text" id="{{ flight.html_name }}" name="{{ flight.html_name }}" maxlength="20" autocapitalize="characters"
+                   placeholder="{% translate 'Ex. : ME212' %}"
+                   value="{{ flight.value|default:'' }}"{% if flight.errors %} aria-invalid="true"{% endif %}>
+            {% include "posts/partials/_field_errors.html" with errors=flight.errors %}
+        </div>
         <button type="button" class="stopover-remove" data-remove-stop aria-label="{% translate 'Retirer cette escale' %}">{% icon "x" %}</button>
     </div>
-    {% include "posts/partials/_field_errors.html" with errors=field.errors %}
 </div>

@@ -16,13 +16,16 @@ weight_validators = [
 # Optional free text shown on the listing ("anything else to know?").
 NOTES_MAX_LENGTH = 500
 
-# Room for one flight number per leg: "AC870, ME212".
+# The first flight. Older listings may hold several numbers: "AC870, ME212".
 FLIGHT_NUMBERS_MAX_LENGTH = 100
+# A connecting flight, leaving from a layover.
+FLIGHT_NUMBER_MAX_LENGTH = 20
 
 
 class RouteMixin:
     """Shared by trips and accompaniment requests: a departure (airport), an
-    arrival (airport2) and up to two layovers (stopover1, stopover2)."""
+    arrival (airport2) and up to two layovers (stopover1, stopover2), each with
+    the number of the connecting flight that leaves from it."""
 
     @property
     def stopovers(self):
@@ -45,7 +48,14 @@ class RouteMixin:
 
     @property
     def flight_numbers(self):
-        return [n for n in (self.flight_number or "").replace(";", ",").split(",") if n.strip()]
+        """Every flight in flying order: the first one, then the connecting ones."""
+        first = [n.strip() for n in (self.flight_number or "").replace(";", ",").split(",") if n.strip()]
+        connecting = [n for n in (self.stopover1_flight, self.stopover2_flight) if n]
+        return first + connecting
+
+    @property
+    def flights_display(self):
+        return ", ".join(self.flight_numbers)
 
 
 class PackageRequest(models.Model):
@@ -73,6 +83,8 @@ class ElderlyRequest(RouteMixin, models.Model):
     stopover1 = models.CharField(max_length=200, blank=True)
     stopover2 = models.CharField(max_length=200, blank=True)
     flight_number = models.CharField(max_length=FLIGHT_NUMBERS_MAX_LENGTH)
+    stopover1_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
+    stopover2_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
     # With layovers: is help on only part of the journey useful too?
     partial_ok = models.BooleanField(default=True)
 
@@ -98,6 +110,8 @@ class TravelOffer(RouteMixin, models.Model):
     airport2 = models.CharField(max_length=200)
     stopover1 = models.CharField(max_length=200, blank=True)
     stopover2 = models.CharField(max_length=200, blank=True)
+    stopover1_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
+    stopover2_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
     departure = models.TimeField()
     poids = models.FloatField(validators=weight_validators)
     elder = models.BooleanField(default=False)

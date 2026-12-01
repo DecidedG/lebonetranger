@@ -13,7 +13,7 @@
             <div class="fact"><span>{% translate "Départ" %}</span><strong>{{ offer.departure|time:"H:i" }}</strong></div>
             <div class="fact"><span>{% translate "Place disponible" %}</span><strong>{{ offer.poids|floatformat:"-1" }} kg</strong></div>
             {% if offer.elder and offer.flight_number %}
-                <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ offer.flight_number }}</strong></div>
+                <div class="fact"><span>{% translate "Vol" %}</span><strong>{{ offer.flights_display }}</strong></div>
             {% endif %}
         </div>
         {% if offer.elder %}
