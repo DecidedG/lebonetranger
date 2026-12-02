@@ -55,6 +55,8 @@
                     </div>
                 </div>
 
+                {% include "posts/partials/_budget_fields.html" %}
+
                 <div class="field">
                     <label for="notes">{% translate "Informations complémentaires" %}<span class="optional">{% translate "facultatif" %}</span></label>
                     <textarea id="notes" name="notes" rows="3" maxlength="500"

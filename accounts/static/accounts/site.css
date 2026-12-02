@@ -368,6 +368,21 @@ p { margin: 0; }
 .footer-links a { color: rgba(255, 255, 255, .8); text-decoration: none; font-size: 14px; }
 .footer-links a:hover { color: #fff; text-decoration: underline; }
 .footer-note { width: 100%; font-size: 13px; color: rgba(255, 255, 255, .5); }
+.footer-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 10px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s, border-color .15s;
+}
+.footer-social:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .45); }
+.footer-social svg { width: 20px; height: 20px; }
 .footer-legal {
     display: flex;
     flex-wrap: wrap;
@@ -631,6 +646,57 @@ p { margin: 0; }
 .add-stop[hidden] { display: none; }
 .stopovers .field-hint { margin-top: -4px; }
 
+/* Phone: country calling code + number */
+.phone-row { display: flex; gap: 8px; }
+.phone-row select { flex: 0 0 auto; width: 42%; max-width: 230px; }
+.phone-row .dial-other { flex: 0 0 82px; width: 82px; }
+.phone-row input[type="tel"] { flex: 1; min-width: 0; }
+
+/* Prices: free / paid switch, amount, currency, "à discuter" */
+fieldset.price-block { margin: 0; padding: 0; border: 0; min-width: 0; }
+.price-block legend { margin-bottom: 8px; padding: 0; color: var(--navy); font-weight: 700; font-size: 14.5px; }
+.segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+}
+.segmented label { position: relative; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+    transition: background .15s, color .15s;
+}
+.segmented input:checked + span { background: var(--navy); color: #fff; }
+.segmented input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.price-details {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: #fffaf0;
+}
+.price-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px; align-items: end; }
+.price-row--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 560px) { .price-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .price-row > .field:first-child { grid-column: 1 / -1; } }
+.inline-check { display: inline-flex; align-items: center; gap: 8px; color: var(--navy); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+.inline-check input { width: 18px; height: 18px; accent-color: var(--navy); }
+.price-safety { display: flex; gap: 8px; margin: 0; color: #7a5b1e; font-size: 13px; line-height: 1.45; }
+.price-safety svg { flex: none; margin-top: 1px; }
+.price-block > .check-card + .price-details { margin-top: 10px; }
+
 /* Checkbox / switch cards */
 .check-card {
     display: flex;
@@ -842,7 +908,7 @@ p { margin: 0; }
 
 .filter-bar {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, .9fr) auto;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, .7fr) auto;
     align-items: end;
     gap: 12px;
     padding: 18px;
@@ -1054,6 +1120,8 @@ a.route:hover { color: var(--blue-700); }
 }
 .route-arrow--small svg { width: 18px; height: 18px; }
 .tag--stop { background: #fff4e2; color: #9a6412; }
+.tag--price { background: #fdf0d5; color: #8a5a00; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.tag--free { background: var(--green-50); color: var(--green); text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 .pass-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .detail-stops { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
 .detail-stops svg { flex: none; color: #9a6412; }
@@ -1706,7 +1774,7 @@ a.person-name:hover { color: var(--blue-700); text-decoration: underline; }
     .swap-button.is-swapped { transform: rotate(270deg); }
 
     .filter-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .filter-bar .field:nth-child(3) { grid-column: 1 / -1; }
+    /* departure | arrival, then date | price, then the buttons */
     .filter-actions { grid-column: 1 / -1; }
     .filter-actions .btn-primary { flex: 1; }
 

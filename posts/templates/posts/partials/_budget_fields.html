@@ -1,0 +1,33 @@
+{% load i18n ui %}
+{% comment %}Parcel request: "Je suis prêt(e) à payer", with an optional budget or "à discuter".{% endcomment %}
+<div class="price-block">
+    <label class="check-card">
+        <span class="switch"><input type="checkbox" id="willing_to_pay" name="willing_to_pay" data-shows="budget-details"{% if form.willing_to_pay.value %} checked{% endif %}><i></i></span>
+        <span>
+            <strong>{% translate "Je suis prêt(e) à payer pour ce service" %}</strong>
+            <span>{% translate "Laissez décoché pour une demande d’entraide gratuite." %}</span>
+        </span>
+    </label>
+
+    <div class="price-details" id="budget-details"{% if not form.willing_to_pay.value %} hidden{% endif %}>
+        <div class="price-row price-row--two">
+            <div class="field">
+                <label for="budget">{% translate "Budget" %}<span class="optional">{% translate "facultatif" %}</span></label>
+                <input type="number" id="budget" name="budget" step="0.01" min="0.01" max="100000" inputmode="decimal"
+                       placeholder="{% translate 'Ex. : 30' %}" value="{{ form.budget.value|default_if_none:'' }}"{% if form.budget.errors %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="field">
+                <label for="budget_currency">{% translate "Devise" %}</label>
+                <select id="budget_currency" name="currency">
+                    {% for code, symbol in form.fields.currency.choices %}<option value="{{ code }}"{% if form.currency.value == code %} selected{% endif %}>{{ symbol }} · {{ code }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        {% include "posts/partials/_field_errors.html" with errors=form.budget.errors %}
+        <label class="inline-check">
+            <input type="checkbox" name="budget_negotiable"{% if form.budget_negotiable.value %} checked{% endif %}>
+            <span>{% translate "Prix à discuter" %}</span>
+        </label>
+        <p class="price-safety">{% icon "shield" 16 %}<span>{% translate "Le site ne gère aucun paiement : vous vous arrangez directement. Ne payez jamais tout à l’avance : réglez à la remise du colis." %}</span></p>
+    </div>
+</div>

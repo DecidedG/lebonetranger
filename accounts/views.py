@@ -29,6 +29,7 @@ from django.views.i18n import set_language
 from posts.models import ElderlyRequest, PackageRequest, TravelOffer
 
 from . import ratelimit
+from .phone import split_phone
 from .forms import AccountDetailsForm, RegisterForm, ResendVerificationForm
 from .models import Account, email_is_verified
 from .tokens import email_verification_token
@@ -71,7 +72,7 @@ def create_account(request):
         # Typed values are sent back to the page so nothing has to be retyped.
         values = {
             key: request.POST.get(key, "")
-            for key in ("fname", "lname", "username", "email", "number")
+            for key in ("fname", "lname", "username", "email", "dial", "dial_other", "number")
         }
 
         if ratelimit.hit("register", ratelimit.client_ip(request), limit=5, window_seconds=3600):
@@ -356,8 +357,9 @@ def account(request):
     acct, _created = Account.objects.get_or_create(user=me, defaults={"tel": ""})
     section = request.POST.get("section", "") if request.method == "POST" else ""
 
+    dial, national = split_phone(acct.tel)
     details_form = AccountDetailsForm(initial={
-        "first_name": me.first_name, "last_name": me.last_name, "tel": acct.tel,
+        "first_name": me.first_name, "last_name": me.last_name, "dial": dial, "tel": national,
     })
     password_form = PasswordChangeForm(me)
     delete_error = None
@@ -413,7 +415,7 @@ def account(request):
 # Legal pages ---------------------------------------------------------------
 
 # Change this date whenever the text of a legal page changes.
-LEGAL_UPDATED = datetime.date(2026, 11, 26)
+LEGAL_UPDATED = datetime.date(2026, 12, 1)
 LEGAL_PAGES = {"legal", "terms", "privacy"}
 
 

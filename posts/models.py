@@ -2,7 +2,10 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+
+from .pricing import CURRENCY_CHOICES, format_money
 
 # Weight limits shared by offers and package requests (kilograms).
 MIN_WEIGHT_KG = 0.1
@@ -58,6 +61,14 @@ class RouteMixin:
         return ", ".join(self.flight_numbers)
 
 
+def _money_field():
+    return models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+
+
+def _currency_field():
+    return models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="EUR")
+
+
 class PackageRequest(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
@@ -68,10 +79,28 @@ class PackageRequest(models.Model):
     date = models.DateField()
     notes = models.TextField(max_length=NOTES_MAX_LENGTH, blank=True)
 
+    # "Je suis prêt(e) à payer": an optional budget, or "à discuter".
+    willing_to_pay = models.BooleanField(default=False)
+    budget = _money_field()
+    currency = _currency_field()
+    budget_negotiable = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         indexes = [models.Index(fields=["date"], name="packagerequest_date_idx")]
+
+    @property
+    def budget_label(self):
+        """'Prêt(e) à payer · 30 €', '… · à discuter', or '' for mutual help."""
+        if not self.willing_to_pay:
+            return ""
+        parts = [gettext("Prêt(e) à payer")]
+        if self.budget:
+            parts.append(format_money(self.budget, self.currency))
+        if self.budget_negotiable:
+            parts.append(gettext("à discuter"))
+        return " · ".join(parts)
 
 
 class ElderlyRequest(RouteMixin, models.Model):
@@ -104,6 +133,15 @@ class ElderlyRequest(RouteMixin, models.Model):
 
 
 class TravelOffer(RouteMixin, models.Model):
+    PRICE_FREE = "free"
+    PRICE_PER_KG = "per_kg"
+    PRICE_FLAT = "flat"
+    PRICE_CHOICES = [
+        (PRICE_FREE, _("Gratuit (entraide)")),
+        (PRICE_PER_KG, _("Par kg")),
+        (PRICE_FLAT, _("Forfait par colis")),
+    ]
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     date = models.DateField()
     airport = models.CharField(max_length=200)
@@ -114,6 +152,11 @@ class TravelOffer(RouteMixin, models.Model):
     stopover2_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
     departure = models.TimeField()
     poids = models.FloatField(validators=weight_validators)
+    # Free mutual help by default; or a price per kg / per parcel, possibly "à discuter".
+    price_mode = models.CharField(max_length=10, choices=PRICE_CHOICES, default=PRICE_FREE)
+    price = _money_field()
+    currency = _currency_field()
+    price_negotiable = models.BooleanField(default=False)
     elder = models.BooleanField(default=False)
     flight_number = models.CharField(max_length=FLIGHT_NUMBERS_MAX_LENGTH, blank=True)
     notes = models.TextField(max_length=NOTES_MAX_LENGTH, blank=True)
@@ -121,6 +164,26 @@ class TravelOffer(RouteMixin, models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["date"], name="traveloffer_date_idx")]
+
+    @property
+    def is_paid(self):
+        return self.price_mode != self.PRICE_FREE
+
+    @property
+    def price_label(self):
+        """'Gratuit', '10 €/kg', 'Forfait 25 €', '10 €/kg · à discuter', 'Prix à discuter'."""
+        if not self.is_paid:
+            return gettext("Gratuit")
+        if not self.price:
+            return gettext("Prix à discuter")
+        amount = format_money(self.price, self.currency)
+        if self.price_mode == self.PRICE_PER_KG:
+            label = gettext("%(price)s/kg") % {"price": amount}
+        else:
+            label = gettext("Forfait %(price)s") % {"price": amount}
+        if self.price_negotiable:
+            label += " · " + gettext("à discuter")
+        return label
 
 
 class RouteAlert(models.Model):

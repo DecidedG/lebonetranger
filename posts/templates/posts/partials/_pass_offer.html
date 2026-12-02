@@ -2,7 +2,7 @@
 <article class="pass pass--trip">
     <div class="pass-main">
         <div class="pass-top">
-            <span class="pass-tags"><span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>{% include "posts/partials/_stop_tag.html" with listing=offer %}</span>
+            <span class="pass-tags"><span class="tag">{% icon "plane" %}{% translate "Voyageur" %}</span>{% include "posts/partials/_stop_tag.html" with listing=offer %}<span class="tag {% if offer.is_paid %}tag--price{% else %}tag--free{% endif %}">{{ offer.price_label }}</span></span>
             <span class="posted">{% blocktranslate with date=offer.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
         </div>
         <a class="route" href="{% url 'announcement_detail' 'travel' offer.id %}">

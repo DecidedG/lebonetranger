@@ -156,6 +156,29 @@
         if (e.target.matches && e.target.matches("[data-reveals]")) syncToggle(e.target);
     });
 
+    // ------------------------------------------------------------- show / hide a block (prices)
+    // A checkbox with data-shows="id" shows the block while ticked; a radio
+    // with data-shows or data-hides shows or hides it when chosen.
+    function syncShows(input) {
+        const id = input.dataset.shows || input.dataset.hides;
+        const target = document.getElementById(id);
+        if (!target) return;
+        if (input.type === "checkbox") target.hidden = !input.checked;
+        else if (input.checked) target.hidden = !!input.dataset.hides;
+    }
+    document.addEventListener("change", function (e) {
+        if (e.target.matches && e.target.matches("[data-shows], [data-hides]")) syncShows(e.target);
+    });
+
+    // ------------------------------------------------------------- phone: "Other" calling code
+    document.addEventListener("change", function (e) {
+        if (!(e.target.matches && e.target.matches("[data-dial]"))) return;
+        const other = e.target.parentElement.querySelector(".dial-other");
+        if (!other) return;
+        other.hidden = e.target.value !== "OTHER";
+        if (!other.hidden) other.focus();
+    });
+
     // ------------------------------------------------------------- optional layovers (max 2)
     function syncStops(box) {
         const stops = Array.from(box.querySelectorAll("[data-stop]"));
@@ -294,6 +317,7 @@
         document.querySelectorAll("textarea[maxlength]").forEach(updateCounter);
         document.querySelectorAll("[data-reveals]").forEach(syncToggle);
         document.querySelectorAll("[data-stopovers]").forEach(syncStops);
+        document.querySelectorAll("[data-shows], [data-hides]").forEach(syncShows);
         refreshTags();
 
         // Success messages leave on their own; errors stay until closed.

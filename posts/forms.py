@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import NOTES_MAX_LENGTH, ElderlyRequest, PackageRequest, TravelOffer
+from .pricing import MAX_PRICE
 
 PAST_DATE_MESSAGE = _("La date ne peut pas être dans le passé.")
 
@@ -63,6 +64,20 @@ class RouteFormMixin:
         return cleaned_data
 
 
+def _optional_currency(form):
+    form.fields["currency"].required = False
+
+
+def _default_currency(cleaned_data):
+    if not cleaned_data.get("currency"):
+        cleaned_data["currency"] = "EUR"
+
+
+def _check_amount(form, field, value):
+    if value is not None and not (0 < value <= MAX_PRICE):
+        form.add_error(field, _("Indiquez un montant entre 0,01 et 100 000."))
+
+
 class PlainInitialMixin:
     """When editing, pre-fill dates, times and numbers in the plain format the
     inputs and date pickers expect (2026-12-04, 14:05, 5.0), whatever the
@@ -99,6 +114,43 @@ class FutureDateMixin:
 
 
 class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.ModelForm):
+    # "Gratuit (entraide)" or "Payant"; when paid, per kg or a flat price per parcel.
+    price_kind = forms.ChoiceField(
+        label=_("Rémunération"), required=False,
+        choices=[("free", _("Gratuit (entraide)")), ("paid", _("Payant"))],
+    )
+    price_unit = forms.ChoiceField(
+        label=_("Type de prix"), required=False,
+        choices=[(TravelOffer.PRICE_PER_KG, _("par kg")), (TravelOffer.PRICE_FLAT, _("forfait par colis"))],
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _optional_currency(self)
+        mode = self.instance.price_mode if self.instance.pk else TravelOffer.PRICE_FREE
+        self.initial.setdefault("price_kind", "free" if mode == TravelOffer.PRICE_FREE else "paid")
+        self.initial.setdefault("price_unit", TravelOffer.PRICE_FLAT if mode == TravelOffer.PRICE_FLAT
+                                else TravelOffer.PRICE_PER_KG)
+
+    def _clean_price(self, cleaned_data):
+        _default_currency(cleaned_data)
+        if cleaned_data.get("price_kind") != "paid":
+            self._price_mode = TravelOffer.PRICE_FREE
+            cleaned_data["price"] = None
+            cleaned_data["price_negotiable"] = False
+            return
+        self._price_mode = cleaned_data.get("price_unit") or TravelOffer.PRICE_PER_KG
+        price = cleaned_data.get("price")
+        _check_amount(self, "price", price)
+        if price is None and not cleaned_data.get("price_negotiable") and "price" not in self.errors:
+            self.add_error("price", _("Indiquez un prix ou cochez « Prix à discuter »."))
+
+    def save(self, commit=True):
+        offer = super().save(commit=False)
+        offer.price_mode = getattr(self, "_price_mode", TravelOffer.PRICE_FREE)
+        if commit:
+            offer.save()
+        return offer
 
     class Meta:
         model = TravelOffer
@@ -112,6 +164,9 @@ class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.
             "stopover2_flight",
             "departure",
             "poids",
+            "price",
+            "currency",
+            "price_negotiable",
             "elder",
             "flight_number",
             "notes",
@@ -126,6 +181,9 @@ class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.
             "stopover2_flight": _("Vol de correspondance"),
             "departure": _("Heure de départ"),
             "poids": _("Poids maximal"),
+            "price": _("Prix"),
+            "currency": _("Devise"),
+            "price_negotiable": _("Prix à discuter"),
             "elder": _("Accompagnement"),
             "flight_number": _("Numéro de vol"),
             "notes": _("Informations complémentaires"),
@@ -152,20 +210,30 @@ class TravelOfferForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.
         if not elder:
             cleaned_data["flight_number"] = ""
 
+        self._clean_price(cleaned_data)
+
         # Flight numbers only matter to families looking for a companion.
         return self._clean_route(cleaned_data, need_connecting_flights=bool(elder))
 
 
 class PackageRequestForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _optional_currency(self)
     class Meta:
         model = PackageRequest
-        fields = ["description", "poids", "depart", "destination", "date", "notes"]
+        fields = ["description", "poids", "depart", "destination", "date",
+                  "willing_to_pay", "budget", "currency", "budget_negotiable", "notes"]
         labels = {
             "description": _("Nom de l'article"),
             "poids": _("Poids"),
             "depart": _("Aéroport de départ"),
             "destination": _("Aéroport d'arrivée"),
             "date": _("Date limite"),
+            "willing_to_pay": _("Je suis prêt(e) à payer pour ce service"),
+            "budget": _("Budget"),
+            "currency": _("Devise"),
+            "budget_negotiable": _("À discuter"),
             "notes": _("Informations complémentaires"),
         }
         widgets = {
@@ -181,6 +249,13 @@ class PackageRequestForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
         destination = cleaned_data.get("destination")
         if depart and destination and _same_place(depart, destination):
             self.add_error("destination", _("La destination doit être différente de la ville de départ."))
+
+        _default_currency(cleaned_data)
+        if cleaned_data.get("willing_to_pay"):
+            _check_amount(self, "budget", cleaned_data.get("budget"))
+        else:
+            cleaned_data["budget"] = None
+            cleaned_data["budget_negotiable"] = False
         return cleaned_data
 
 
@@ -188,6 +263,10 @@ class ListingFilterForm(forms.Form):
     origin = forms.CharField(label=_("Ville de départ"), required=False, max_length=100)
     destination = forms.CharField(label=_("Destination"), required=False, max_length=100)
     date = forms.DateField(label=_("Date"), required=False)
+    price = forms.ChoiceField(
+        label=_("Prix"), required=False,
+        choices=[("", _("Tous")), ("free", _("Gratuit")), ("paid", _("Payant"))],
+    )
 
 
 class ElderlyRequestForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.ModelForm):

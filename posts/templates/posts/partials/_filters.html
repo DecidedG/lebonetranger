@@ -15,9 +15,17 @@
         <input type="text" id="date" name="date" data-date="future" autocomplete="off"
                placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ request.GET.date|default:'' }}">
     </div>
+    <div class="field">
+        <label for="price-filter">{% translate "Prix" %}</label>
+        <select id="price-filter" name="price">
+            <option value="">{% translate "Tous" %}</option>
+            <option value="free"{% if request.GET.price == "free" %} selected{% endif %}>{% translate "Gratuit" %}</option>
+            <option value="paid"{% if request.GET.price == "paid" %} selected{% endif %}>{% translate "Payant" %}</option>
+        </select>
+    </div>
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary">{% icon "search" %}{% translate "Rechercher" %}</button>
-        {% if request.GET.origin or request.GET.destination or request.GET.date %}
+        {% if request.GET.origin or request.GET.destination or request.GET.date or request.GET.price %}
             <a href="{{ reset_url }}" class="btn btn-ghost">{% translate "Réinitialiser" %}</a>
         {% endif %}
     </div>

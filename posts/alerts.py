@@ -206,6 +206,7 @@ def _email_for(target, listing, kind, link, settings_link):
             }
             if listing.stop_count:
                 summary += " " + _("Trajet complet : %(route)s.") % {"route": _route_label(listing)}
+            summary += " " + _("Prix : %(price)s.") % {"price": listing.price_label}
             if listing.elder:
                 summary += " " + _("Cette personne peut aussi accompagner un proche.")
         else:
@@ -217,6 +218,8 @@ def _email_for(target, listing, kind, link, settings_link):
                 "name": poster, "origin": listing.depart, "destination": listing.destination,
                 "date": listing.date.strftime("%d/%m"), "item": listing.description,
             }
+            if listing.willing_to_pay:
+                summary += " " + listing.budget_label + "."
         body = render_to_string("posts/alert_email.txt", {
             "name": user.first_name or user.username,
             "summary": summary,

@@ -2,7 +2,7 @@
 <article class="pass pass--package">
     <div class="pass-main">
         <div class="pass-top">
-            <span class="tag tag--navy">{% icon "package" %}{% translate "Colis" %}</span>
+            <span class="pass-tags"><span class="tag tag--navy">{% icon "package" %}{% translate "Colis" %}</span>{% if demande.willing_to_pay %}<span class="tag tag--price">{{ demande.budget_label }}</span>{% endif %}</span>
             <span class="posted">{% blocktranslate with date=demande.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
         </div>
         <a class="route" href="{% url 'announcement_detail' 'package' demande.id %}">

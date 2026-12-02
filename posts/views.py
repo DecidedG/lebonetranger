@@ -89,6 +89,11 @@ def offres(request):
         if cd["date"]:
             offers = offers.filter(date=cd["date"])
 
+        if cd["price"] == "free":
+            offers = offers.filter(price_mode=TravelOffer.PRICE_FREE)
+        elif cd["price"] == "paid":
+            offers = offers.exclude(price_mode=TravelOffer.PRICE_FREE)
+
         # Layovers: a trip matches on its whole route, or on any of its legs
         # when the traveller offers to accompany someone (see posts/routes.py).
         if cd["origin"] or cd["destination"]:
@@ -180,6 +185,11 @@ def demandes(request):
 
         if cd["date"]:
             demandes = demandes.filter(date=cd["date"])
+
+        if cd["price"] == "free":
+            demandes = demandes.filter(willing_to_pay=False)
+        elif cd["price"] == "paid":
+            demandes = demandes.filter(willing_to_pay=True)
 
     page = Paginator(
         demandes.order_by("date", "-created_at"), LISTINGS_PER_PAGE

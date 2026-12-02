@@ -34,12 +34,7 @@
         <input type="email" id="email" name="email" value="{{ values.email|default:'' }}" autocomplete="email"
                placeholder="{% translate 'vous@exemple.com' %}" required>
     </div>
-    <div class="field">
-        <label for="number">{% translate "Téléphone / WhatsApp" %}</label>
-        <input type="tel" id="number" name="number" value="{{ values.number|default:'' }}" autocomplete="tel"
-               placeholder="{% translate 'Ex. : +33 6 12 34 56 78' %}" required>
-        <small class="field-hint">{% translate "Jamais affiché sur vos annonces." %}</small>
-    </div>
+    {% include "accounts/_phone_field.html" with name="number" dial=values.dial dial_other=values.dial_other number=values.number %}
     <div class="field">
         <label for="password">{% translate "Mot de passe" %}</label>
         <div class="password-field">

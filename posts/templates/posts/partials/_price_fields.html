@@ -1,0 +1,38 @@
+{% load i18n ui %}
+{% comment %}Trip form: free mutual help, or a price per kg / per parcel ("à discuter" possible).{% endcomment %}
+<fieldset class="field price-block">
+    <legend>{% translate "Rémunération" %}</legend>
+    <div class="segmented" role="radiogroup">
+        <label><input type="radio" name="price_kind" value="free" data-hides="price-details"{% if form.price_kind.value != "paid" %} checked{% endif %}><span>{% icon "heart" 16 %}{% translate "Gratuit (entraide)" %}</span></label>
+        <label><input type="radio" name="price_kind" value="paid" data-shows="price-details"{% if form.price_kind.value == "paid" %} checked{% endif %}><span>{% translate "Payant" %}</span></label>
+    </div>
+
+    <div class="price-details" id="price-details"{% if form.price_kind.value != "paid" %} hidden{% endif %}>
+        <div class="price-row">
+            <div class="field">
+                <label for="price">{% translate "Prix" %}<span class="optional">{% translate "facultatif si à discuter" %}</span></label>
+                <input type="number" id="price" name="price" step="0.01" min="0.01" max="100000" inputmode="decimal"
+                       placeholder="{% translate 'Ex. : 10' %}" value="{{ form.price.value|default_if_none:'' }}"{% if form.price.errors %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="field">
+                <label for="currency">{% translate "Devise" %}</label>
+                <select id="currency" name="currency">
+                    {% for code, symbol in form.fields.currency.choices %}<option value="{{ code }}"{% if form.currency.value == code %} selected{% endif %}>{{ symbol }} · {{ code }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="price_unit">{% translate "Type de prix" %}</label>
+                <select id="price_unit" name="price_unit">
+                    <option value="per_kg"{% if form.price_unit.value != "flat" %} selected{% endif %}>{% translate "par kg" %}</option>
+                    <option value="flat"{% if form.price_unit.value == "flat" %} selected{% endif %}>{% translate "forfait par colis" %}</option>
+                </select>
+            </div>
+        </div>
+        {% include "posts/partials/_field_errors.html" with errors=form.price.errors %}
+        <label class="inline-check">
+            <input type="checkbox" name="price_negotiable"{% if form.price_negotiable.value %} checked{% endif %}>
+            <span>{% translate "Prix à discuter" %}</span>
+        </label>
+        <p class="price-safety">{% icon "shield" 16 %}<span>{% translate "Le site ne gère aucun paiement : vous vous arrangez directement. Ne vous faites jamais payer, ni ne payez, tout à l’avance : réglez à la remise du colis." %}</span></p>
+    </div>
+</fieldset>

@@ -108,6 +108,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.template.context_processors.i18n',
                 'accounts.context_processors.ui_strings',
+                'accounts.context_processors.social_links',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'messaging.context_processors.unread_conversation_count',
@@ -221,6 +222,9 @@ SITE_CONTACT_EMAIL = env_str("SITE_CONTACT_EMAIL", "contact@lebonetranger.com")
 LEGAL_PUBLISHER = env_str("LEGAL_PUBLISHER", "")
 # Host's name, address and phone, as the host company gives them.
 LEGAL_HOST = env_str("LEGAL_HOST", "")
+
+# Social links shown in the footer of every page. Empty hides the link.
+INSTAGRAM_URL = env_str("INSTAGRAM_URL", "https://www.instagram.com/lebonetranger/")
 
 
 # Production security

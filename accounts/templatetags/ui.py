@@ -7,6 +7,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from accounts.models import public_name as _public_name
+from accounts.phone import dial_options as _dial_options
 
 register = template.Library()
 
@@ -44,6 +45,7 @@ ICONS = {
     "globe": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     "weight": '<circle cx="12" cy="5" r="3"/><path d="M6.5 8h11l3 13h-17z"/>',
     "x": '<path d="M18 6 6 18M6 6l12 12"/>',
+    "instagram": '<rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r=".9" fill="currentColor"/>',
 }
 
 
@@ -91,3 +93,9 @@ def airport_code(name):
     """'Istanbul – Aéroport (IST)' -> 'IST'. Free text without a code is kept as it is."""
     match = re.search(r"\(([A-Z0-9]{3})\)\s*$", name or "")
     return match.group(1) if match else name
+
+
+@register.simple_tag
+def dial_options():
+    """Country calling codes for the phone menu, in the page's language."""
+    return _dial_options()

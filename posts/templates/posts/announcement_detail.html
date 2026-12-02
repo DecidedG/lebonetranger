@@ -30,6 +30,7 @@
                     <div class="fact"><span>{% translate "Date du voyage" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}</strong></div>
                     <div class="fact"><span>{% translate "Heure de départ" %}</span><strong>{{ announcement.departure|time:"H:i" }}</strong></div>
                     <div class="fact"><span>{% translate "Place disponible" %}</span><strong>{{ announcement.poids|floatformat:"-2" }} kg</strong></div>
+                    <div class="fact"><span>{% translate "Prix" %}</span><strong>{{ announcement.price_label }}</strong></div>
                 </div>
                 {% if announcement.elder %}
                     <span class="pass-extra">{% icon "users" %}{% translate "Accompagnement de personne âgée possible" %}</span>
@@ -44,6 +45,7 @@
                 <div class="detail-facts">
                     <div class="fact"><span>{% translate "Poids" %}</span><strong>{{ announcement.poids|floatformat:"-2" }} kg</strong></div>
                     <div class="fact"><span>{% translate "Date limite" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}</strong></div>
+                    {% if announcement.willing_to_pay %}<div class="fact"><span>{% translate "Budget" %}</span><strong>{{ announcement.budget_label }}</strong></div>{% endif %}
                 </div>
                 {% if announcement.notes %}
                     <div class="detail-block"><h3>{% translate "Précisions" %}</h3><p>{{ announcement.notes }}</p></div>

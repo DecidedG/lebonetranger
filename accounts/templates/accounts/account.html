@@ -52,12 +52,8 @@
                                    value="{{ details_form.last_name.value|default:'' }}"{% if details_form.last_name.errors %} aria-invalid="true"{% endif %}>
                             {% include "posts/partials/_field_errors.html" with errors=details_form.last_name.errors %}
                         </div>
-                        <div class="field span-2">
-                            <label for="id_tel">{% translate "Téléphone / WhatsApp" %}</label>
-                            <input type="tel" id="id_tel" name="tel" maxlength="20" autocomplete="tel" required
-                                   value="{{ details_form.tel.value|default:'' }}"{% if details_form.tel.errors %} aria-invalid="true"{% endif %}>
-                            {% include "posts/partials/_field_errors.html" with errors=details_form.tel.errors %}
-                        </div>
+                        {% include "accounts/_phone_field.html" with name="tel" extra_class="span-2" dial=details_form.dial.value dial_other=details_form.dial_other.value number=details_form.tel.value errors=details_form.tel.errors dial_error=details_form.dial.errors %}
+                        {% if details_form.dial.errors or details_form.dial_other.errors %}<div class="span-2">{% include "posts/partials/_field_errors.html" with errors=details_form.dial.errors %}{% include "posts/partials/_field_errors.html" with errors=details_form.dial_other.errors %}</div>{% endif %}
                     </div>
                     <div class="form-actions mt-0">
                         <button type="submit" class="btn btn-primary">{% translate "Enregistrer" %}</button>

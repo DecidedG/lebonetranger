@@ -2385,3 +2385,117 @@ msgstr "So the family can check you're on the same flight. With a layover: the f
 
 msgid "Avec escale : le numéro du premier vol ici, et celui de chaque vol de correspondance à côté de l’escale."
 msgstr "With a layover: the first flight's number here, and each connecting flight's number next to its layover."
+
+msgid "Choisissez l’indicatif de votre pays."
+msgstr "Choose your country code."
+
+msgid "Saisissez un indicatif valide, par exemple +44."
+msgstr "Enter a valid country code, for example +44."
+
+msgid "Indicatif"
+msgstr "Code"
+
+msgid "Indicatif du pays"
+msgstr "Country code"
+
+msgid "Autre indicatif…"
+msgstr "Other code…"
+
+msgid "Ex. : 3 123 456"
+msgstr "E.g. 7700 900123"
+
+msgid "Choisissez le pays, puis tapez votre numéro. Jamais affiché sur vos annonces."
+msgstr "Choose the country, then type your number. Never shown on your listings."
+
+#, python-format
+msgid "Prix : %(price)s."
+msgstr "Price: %(price)s."
+
+msgid "Indiquez un montant entre 0,01 et 100 000."
+msgstr "Enter an amount between 0.01 and 100,000."
+
+msgid "Rémunération"
+msgstr "Payment"
+
+msgid "Gratuit (entraide)"
+msgstr "Free (mutual help)"
+
+msgid "Payant"
+msgstr "Paid"
+
+msgid "Type de prix"
+msgstr "Price type"
+
+msgid "par kg"
+msgstr "per kg"
+
+msgid "forfait par colis"
+msgstr "flat rate per parcel"
+
+msgid "Indiquez un prix ou cochez « Prix à discuter »."
+msgstr "Enter a price or tick \"Price negotiable\"."
+
+msgid "Prix"
+msgstr "Price"
+
+msgid "Devise"
+msgstr "Currency"
+
+msgid "Prix à discuter"
+msgstr "Price negotiable"
+
+msgid "Je suis prêt(e) à payer pour ce service"
+msgstr "I'm willing to pay for this service"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "À discuter"
+msgstr "Negotiable"
+
+msgid "Tous"
+msgstr "All"
+
+msgid "Gratuit"
+msgstr "Free"
+
+msgid "Prêt(e) à payer"
+msgstr "Willing to pay"
+
+msgid "à discuter"
+msgstr "negotiable"
+
+msgid "Par kg"
+msgstr "Per kg"
+
+msgid "Forfait par colis"
+msgstr "Flat rate per parcel"
+
+#, python-format
+msgid "%(price)s/kg"
+msgstr "%(price)s/kg"
+
+#, python-format
+msgid "Forfait %(price)s"
+msgstr "Flat rate %(price)s"
+
+msgid "Laissez décoché pour une demande d’entraide gratuite."
+msgstr "Leave unticked for a free mutual-help request."
+
+msgid "Ex. : 30"
+msgstr "E.g. 30"
+
+msgid "Ex. : 10"
+msgstr "E.g. 10"
+
+msgid "facultatif si à discuter"
+msgstr "optional if negotiable"
+
+msgid "Le site ne gère aucun paiement : vous vous arrangez directement. Ne payez jamais tout à l’avance : réglez à la remise du colis."
+msgstr "The site handles no payments: you arrange it directly. Never pay everything in advance: pay when the parcel is handed over."
+
+msgid "Le site ne gère aucun paiement : vous vous arrangez directement. Ne vous faites jamais payer, ni ne payez, tout à l’avance : réglez à la remise du colis."
+msgstr "The site handles no payments: you arrange it directly. Never ask for or make full payment in advance: settle it when the parcel is handed over."
+
+msgid "LeBonEtranger sur Instagram"
+msgstr "LeBonEtranger on Instagram"

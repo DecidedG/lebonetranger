@@ -1,4 +1,10 @@
+from django.conf import settings
 from django.utils.translation import gettext as _
+
+
+def social_links(request):
+    """Links to the site's social accounts, for the footer."""
+    return {"instagram_url": settings.INSTAGRAM_URL}
 
 
 def ui_strings(request):

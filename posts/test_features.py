@@ -195,7 +195,7 @@ class AccountPageTests(TestCase):
         self.assertRedirects(response, reverse("account"))
         self.member.refresh_from_db()
         self.assertEqual(self.member.get_full_name(), "Karim Haddad")
-        self.assertEqual(self.member.account.tel, "+33 6 11 22 33 44")
+        self.assertEqual(self.member.account.tel, "+33 611223344")
 
     def test_invalid_phone_is_refused(self):
         response = self.client.post(reverse("account"), {

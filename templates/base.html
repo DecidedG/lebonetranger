@@ -145,6 +145,11 @@
                 <a href="{% url 'register' %}">{% translate "Créer un compte" %}</a>
             {% endif %}
         </nav>
+        {% if instagram_url %}
+            <a class="footer-social" href="{{ instagram_url }}" target="_blank" rel="noopener" aria-label="{% translate 'LeBonEtranger sur Instagram' %}">
+                {% icon "instagram" %}<span>@lebonetranger</span>
+            </a>
+        {% endif %}
         <p class="footer-note">{% translate "LeBonEtranger · Voyagez et échangez en toute simplicité. Le site met les membres en relation ; il ne transporte rien lui-même." %}</p>
         <nav class="footer-legal" aria-label="{% translate 'Pages légales' %}">
             <a href="{% url 'legal_notice' %}">{% translate "Mentions légales" %}</a>

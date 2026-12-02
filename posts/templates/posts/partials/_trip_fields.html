@@ -50,6 +50,8 @@
                     {% include "posts/partials/_field_errors.html" with errors=form.poids.errors %}
                 </div>
 
+                {% include "posts/partials/_price_fields.html" %}
+
                 <label class="check-card">
                     <span class="switch"><input type="checkbox" id="elder" name="elder" data-reveals="flight-number-group"{% if form.elder.value %} checked{% endif %}><i></i></span>
                     <span>

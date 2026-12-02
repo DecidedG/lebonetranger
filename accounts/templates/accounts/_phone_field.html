@@ -1,0 +1,25 @@
+{% load i18n ui %}
+{% comment %}
+Country calling code + phone number. Needs: name (the number's field name),
+dial, dial_other, number (current values) and optionally errors / extra_class.
+{% endcomment %}
+{% dial_options as options %}
+<div class="field {{ extra_class }}">
+    <label for="id_{{ name }}">{% translate "Téléphone / WhatsApp" %}</label>
+    <div class="phone-row">
+        <select name="dial" id="id_dial" aria-label="{% translate 'Indicatif du pays' %}" data-dial autocomplete="tel-country-code"{% if dial_error %} aria-invalid="true"{% endif %}>
+            <option value=""{% if not dial %} selected{% endif %}>{% translate "Indicatif" %}</option>
+            {% for value, label in options %}
+                <option value="{{ value }}"{% if dial == value %} selected{% endif %}>{{ label }}</option>
+                {% if forloop.counter == 2 %}<option disabled>──────────</option>{% endif %}
+            {% endfor %}
+            <option value="OTHER"{% if dial == "OTHER" %} selected{% endif %}>{% translate "Autre indicatif…" %}</option>
+        </select>
+        <input type="text" name="dial_other" id="id_dial_other" class="dial-other" maxlength="6" inputmode="tel"
+               placeholder="+44" aria-label="{% translate 'Indicatif' %}" value="{{ dial_other|default:'' }}"{% if dial != "OTHER" %} hidden{% endif %}>
+        <input type="tel" id="id_{{ name }}" name="{{ name }}" maxlength="30" autocomplete="tel-national" required inputmode="tel"
+               placeholder="{% translate 'Ex. : 3 123 456' %}" value="{{ number|default:'' }}"{% if errors %} aria-invalid="true"{% endif %}>
+    </div>
+    <small class="field-hint">{% translate "Choisissez le pays, puis tapez votre numéro. Jamais affiché sur vos annonces." %}</small>
+    {% include "posts/partials/_field_errors.html" with errors=errors %}
+</div>
