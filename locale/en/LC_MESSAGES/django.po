@@ -2499,3 +2499,12 @@ msgstr "The site handles no payments: you arrange it directly. Never ask for or 
 
 msgid "LeBonEtranger sur Instagram"
 msgstr "LeBonEtranger on Instagram"
+
+msgid "Choisir dans la liste"
+msgstr "Choose from the list"
+
+msgid "Escale pas dans la liste ?"
+msgstr "Layover not in the list?"
+
+msgid "Nom de l’aéroport, ville (pays)"
+msgstr "Airport name, city (country)"

@@ -151,6 +151,8 @@
         }
 
         function open(query) {
+            // "Not in the list": the field is plain text, no suggestions.
+            if (input.dataset.manual === "true") return;
             render(query);
             list.hidden = false;
             wrapper.classList.add("is-open");

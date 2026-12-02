@@ -244,8 +244,8 @@ class ListingPageTests(TestCase):
         self.assertNotContains(response, "Ancien")
 
         response = self.client.get(reverse("offres") + "?origin=lyon")
-        self.assertContains(response, "Tunis")
-        self.assertNotContains(response, "Alger")
+        # The airport list on the page contains every city, so check the results themselves.
+        self.assertEqual([o.airport2 for o in response.context["offers"]], ["Tunis"])
 
     def test_invalid_filter_date_shows_a_readable_error(self):
         response = self.client.get(reverse("offres") + "?date=demain")

@@ -511,7 +511,7 @@ p { margin: 0; }
 
 .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 
-.field > label, .field-label {
+.field > label, .label-row > label, .field-label {
     color: var(--navy);
     font-size: 14px;
     font-weight: 700;
@@ -630,6 +630,19 @@ p { margin: 0; }
 }
 .stopover-remove:hover { border-color: var(--red); color: var(--red); }
 .stopover-remove svg { width: 18px; height: 18px; }
+.label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.manual-airport {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue-700);
+    font: 600 13px var(--font);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.manual-airport:hover { color: var(--navy); }
+.airport-picker.is-manual .airport-picker-toggle { display: none; }
 .add-stop {
     display: inline-flex;
     align-items: center;

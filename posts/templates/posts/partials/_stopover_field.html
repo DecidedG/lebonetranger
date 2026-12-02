@@ -2,7 +2,13 @@
 <div class="stopover" data-stop{% if not field.value and not field.errors %} hidden{% endif %}>
     <div class="stopover-grid">
         <div class="field">
-            <label for="{{ field.html_name }}">{% if second %}{% translate "Deuxième escale" %}{% else %}{% translate "Escale" %}{% endif %}</label>
+            <div class="label-row">
+                <label for="{{ field.html_name }}">{% if second %}{% translate "Deuxième escale" %}{% else %}{% translate "Escale" %}{% endif %}</label>
+                {% comment %}Airport missing from the list: switch the field to plain text.{% endcomment %}
+                <button type="button" class="manual-airport" data-manual-airport="{{ field.html_name }}" aria-pressed="false"
+                        data-on-text="{% translate 'Choisir dans la liste' %}" data-off-text="{% translate 'Escale pas dans la liste ?' %}"
+                        data-on-placeholder="{% translate 'Nom de l’aéroport, ville (pays)' %}">{% translate "Escale pas dans la liste ?" %}</button>
+            </div>
             <input type="text" id="{{ field.html_name }}" name="{{ field.html_name }}" data-airport-picker maxlength="200"
                    placeholder="{% translate 'Ville ou aéroport, ex. : Istanbul' %}"
                    value="{{ field.value|default:'' }}"{% if field.errors %} aria-invalid="true"{% endif %}>

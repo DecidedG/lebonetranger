@@ -179,6 +179,33 @@
         if (!other.hidden) other.focus();
     });
 
+    // ------------------------------------------------------------- airport not in the list (layovers)
+    function setManual(button, on) {
+        const input = document.getElementById(button.dataset.manualAirport);
+        if (!input) return;
+        if (!input.dataset.listPlaceholder) input.dataset.listPlaceholder = input.placeholder;
+        input.dataset.manual = on ? "true" : "";
+        input.placeholder = on ? button.dataset.onPlaceholder : input.dataset.listPlaceholder;
+        const picker = input.closest(".airport-picker");
+        if (picker) {
+            picker.classList.toggle("is-manual", on);
+            picker.classList.remove("is-open");
+            const list = picker.querySelector(".airport-picker-list");
+            if (list) list.hidden = true;
+        }
+        button.textContent = on ? button.dataset.onText : button.dataset.offText;
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    on("[data-manual-airport]", "click", function (e, button) {
+        const turnOn = button.getAttribute("aria-pressed") !== "true";
+        setManual(button, turnOn);
+        const input = document.getElementById(button.dataset.manualAirport);
+        if (input) {
+            if (turnOn) input.value = "";
+            input.focus();
+        }
+    });
+
     // ------------------------------------------------------------- optional layovers (max 2)
     function syncStops(box) {
         const stops = Array.from(box.querySelectorAll("[data-stop]"));

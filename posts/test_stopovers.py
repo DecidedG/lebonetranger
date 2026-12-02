@@ -205,3 +205,28 @@ class AccompanimentAlertTests(TestCase):
         trip(self.traveller, elder=True, flight_number="ME212", date=in_days(14))
         self.publish_request()
         self.assertEqual(mail.outbox, [])
+
+
+class AirportListTests(TestCase):
+    def test_mena_turkey_and_cyprus_airports_are_offered(self):
+        from posts.airports import airport_choices
+        codes = {a["code"] for a in airport_choices()}
+        for code in ("AMM", "AQJ", "CAI", "SPX", "HBE", "AUH", "SHJ", "DWC", "DMM", "BGW", "EBL",
+                     "DAM", "CMN", "ALG", "TUN", "ESB", "AYT", "PFO"):
+            self.assertIn(code, codes)
+
+    def test_searching_by_city_finds_every_airport_of_that_city(self):
+        user = make_member("karim")
+        trip(user, airport="Le Caire – Sphinx (SPX)", airport2=BEY)
+        trip(user, airport="Le Caire (CAI)", airport2=BEY)
+        self.client.force_login(make_member("me"))
+        response = self.client.get(reverse("offres"), {"origin": "Le Caire (CAI)"})
+        self.assertEqual(len(response.context["offers"]), 2)
+
+    def test_layover_can_be_typed_when_missing_from_the_list(self):
+        self.client.force_login(make_member("me"))
+        response = self.client.get(reverse("send") + "?type=elderly")
+        self.assertContains(response, "Escale pas dans la liste ?")
+        form = ElderlyRequestForm(elderly_data(stopover1="Sohag, Égypte", stopover1_flight="MS101"))
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["stopover1"], "Sohag, Égypte")
