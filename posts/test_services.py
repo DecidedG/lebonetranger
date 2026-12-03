@@ -67,9 +67,10 @@ class ServiceFormTests(TestCase):
         self.assertEqual(form.cleaned_data["destination"], "")  # one place only
 
     def test_paid_offer_needs_a_price_or_negotiable(self):
-        form = ServiceForm(data(kind="offer", paid="on"))
+        offer = {"kind": "offer", "category": "other", "custom_category": "Siège auto"}
+        form = ServiceForm(data(paid="on", **offer))
         self.assertIn("price", form.errors)
-        form = ServiceForm(data(kind="offer", paid="on", price_negotiable="on"))
+        form = ServiceForm(data(paid="on", price_negotiable="on", **offer))
         self.assertTrue(form.is_valid(), form.errors)
         form = ServiceForm(data(kind="request", paid="on"))  # requests: budget optional
         self.assertTrue(form.is_valid(), form.errors)
@@ -175,7 +176,7 @@ class ServicePlaceTests(TestCase):
         response = self.client.get(reverse("service_new"))
         for text in ("Où acheter ?", "Où livrer ?", "Ville de départ", "Ville d'arrivée"):
             self.assertContains(response, text)
-        self.assertContains(response, 'data-plain-for="shopping document"', count=2)
+        self.assertContains(response, 'data-plain-for="shopping document carpool"', count=2)
         self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
         response = self.client.get(reverse("service_new"))
         for text in ("Where to buy?", "Where to deliver?", "Departure city", "Arrival city"):
@@ -194,3 +195,39 @@ class ServicePlaceTests(TestCase):
         form = ServiceForm(data(category="shopping", depart="Paris, France", destination="Beyrouth"))
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual((form.cleaned_data["depart"], form.cleaned_data["destination"]), ("Paris, France", "Beyrouth"))
+
+
+
+class ServiceOfferRuleTests(TestCase):
+    """Offers ("Je propose") are only carpooling or "Autre"; "Je cherche" comes first."""
+
+    def setUp(self):
+        cache.clear()
+        self.client.force_login(make_member("me"))
+
+    @translation.override("fr")
+    def test_only_carpool_and_other_can_be_offered(self):
+        for category in ("shopping", "document", "airport", "welcome"):
+            form = ServiceForm(data(kind="offer", category=category, depart="Paris", destination="Lyon",
+                                    airport_direction="pickup"))
+            self.assertEqual(form.errors.get("category"), ["Pour une offre, choisissez Covoiturage ou Autre."], category)
+        form = ServiceForm(data(kind="offer", category="carpool", depart="Paris", destination="Lyon",
+                                seats="2", time="08:00", description=""))
+        self.assertTrue(form.is_valid(), form.errors)
+        form = ServiceForm(data(kind="offer", category="other", custom_category="Siège auto"))
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_je_cherche_is_first_and_default(self):
+        html = self.client.get(reverse("service_new")).content.decode()
+        self.assertLess(html.index('value="request"'), html.index('value="offer"'))
+        self.assertIn('name="kind" value="request" checked', html)
+        services = self.client.get(reverse("services")).content.decode()
+        self.assertLess(services.index("?kind=request"), services.index("?kind=offer"))
+
+    def test_request_only_types_are_marked_and_french_cities_offered(self):
+        response = self.client.get(reverse("service_new"))
+        self.assertContains(response, 'class="type-choice" data-kinds="request"', count=4)  # shopping, document, airport, welcome
+        self.assertContains(response, '<datalist id="fr-cities">')
+        self.assertContains(response, '<option value="Paris">')
+        self.assertContains(response, '<option value="Saint-Étienne">')
+        self.assertContains(response, 'data-cities-for="document carpool"', count=2)

@@ -1,4 +1,4 @@
-{% load i18n ui %}
+{% load i18n ui airports %}
 {% comment %}
 The services form. Which blocks show depends on the type (data-categories) and on
 offer / request (data-kinds); texts switch with data-t-* attributes. See syncService
@@ -7,8 +7,8 @@ in site.js. Without JavaScript every block shows and the server still checks eve
 <fieldset class="field">
     <legend class="field-label">{% translate "Vous proposez ou vous cherchez ?" %}</legend>
     <div class="segmented">
-        <label><input type="radio" name="kind" value="offer"{% if form.kind.value == "offer" %} checked{% endif %}><span>{% icon "heart" 16 %}{% translate "Je propose" %}</span></label>
         <label><input type="radio" name="kind" value="request"{% if form.kind.value != "offer" %} checked{% endif %}><span>{% icon "search" 16 %}{% translate "Je cherche" %}</span></label>
+        <label><input type="radio" name="kind" value="offer"{% if form.kind.value == "offer" %} checked{% endif %}><span>{% icon "heart" 16 %}{% translate "Je propose" %}</span></label>
     </div>
 </fieldset>
 
@@ -16,7 +16,7 @@ in site.js. Without JavaScript every block shows and the server still checks eve
     <legend class="field-label">{% translate "Type de service" %}</legend>
     <div class="type-grid">
         {% for value, label in form.fields.category.choices %}{% if value %}
-            <label class="type-choice">
+            <label class="type-choice"{% if value != "carpool" and value != "other" %} data-kinds="request"{% endif %}>
                 <input type="radio" name="category" value="{{ value }}" required{% if form.category.value == value %} checked{% endif %}>
                 <span>{% if value == "shopping" %}{% icon "package" %}{% elif value == "document" %}{% icon "mail" %}{% elif value == "airport" %}{% icon "plane" %}{% elif value == "welcome" %}{% icon "users" %}{% elif value == "carpool" %}{% icon "car" %}{% else %}{% icon "edit" %}{% endif %}{{ label }}</span>
             </label>
@@ -48,25 +48,31 @@ in site.js. Without JavaScript every block shows and the server still checks eve
 <div class="route-fields" data-route>
     <div class="field">
         <label for="depart" data-t-default="{% translate 'Départ' %}" data-t-airport="{% translate 'Aéroport' %}" data-t-welcome="{% translate "Ville ou aéroport d'arrivée" %}"
-               data-t-shopping="{% translate 'Où acheter ?' %}" data-t-document="{% translate 'Ville de départ' %}">{% translate "Départ" %}</label>
-        <input type="text" id="depart" name="depart" data-airport-picker data-plain-for="shopping document" maxlength="100"
+               data-t-shopping="{% translate 'Où acheter ?' %}" data-t-document="{% translate 'Ville de départ' %}"
+               data-t-carpool="{% translate 'Ville de départ' %}">{% translate "Départ" %}</label>
+        <input type="text" id="depart" name="depart" data-airport-picker data-plain-for="shopping document carpool"
+               data-cities-for="document carpool" maxlength="100"
                placeholder="{% translate 'Ville ou aéroport' %}" data-ph-default="{% translate 'Ville ou aéroport' %}"
                data-ph-shopping="{% translate 'Ex. : Paris, France' %}" data-ph-document="{% translate 'Ex. : Lyon' %}"
+               data-ph-carpool="{% translate 'Ex. : Paris' %}"
                value="{{ form.depart.value|default:'' }}"{% if form.depart.errors %} aria-invalid="true"{% endif %}>
         {% include "posts/partials/_field_errors.html" with errors=form.depart.errors %}
     </div>
     <button type="button" class="swap-button" data-swap="depart,destination" data-categories="shopping document carpool other" aria-label="{% translate 'Inverser départ et arrivée' %}">{% icon "swap" %}</button>
     <div class="field" data-categories="shopping document carpool other">
         <label for="destination" data-t-default="{% translate 'Arrivée' %}" data-t-shopping="{% translate 'Où livrer ?' %}"
-               data-t-document="{% translate "Ville d'arrivée" %}">{% translate "Arrivée" %}</label>
-        <input type="text" id="destination" name="destination" data-airport-picker data-plain-for="shopping document" maxlength="100"
+               data-t-document="{% translate "Ville d'arrivée" %}" data-t-carpool="{% translate "Ville d'arrivée" %}">{% translate "Arrivée" %}</label>
+        <input type="text" id="destination" name="destination" data-airport-picker data-plain-for="shopping document carpool"
+               data-cities-for="document carpool" maxlength="100"
                placeholder="{% translate 'Ville ou aéroport' %}" data-ph-default="{% translate 'Ville ou aéroport' %}"
                data-ph-shopping="{% translate 'Ex. : Beyrouth' %}" data-ph-document="{% translate 'Ex. : Marseille' %}"
+               data-ph-carpool="{% translate 'Ex. : Lyon' %}"
                value="{{ form.destination.value|default:'' }}"{% if form.destination.errors %} aria-invalid="true"{% endif %}>
         {% include "posts/partials/_field_errors.html" with errors=form.destination.errors %}
     </div>
 </div>
 <small class="field-hint" data-categories="document">{% translate "Documents : trajets en France uniquement." %}</small>
+{% french_cities_datalist %}
 <small class="field-hint" data-categories="other">{% translate "Départ et arrivée facultatifs pour ce type." %}</small>
 
 <div class="form-grid">

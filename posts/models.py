@@ -163,6 +163,8 @@ class ServiceListing(models.Model):
     DESCRIPTION_REQUIRED = {SHOPPING, AIRPORT, WELCOME, OTHER}
     # Types with one place (an airport or a city) instead of a route.
     SINGLE_PLACE = {AIRPORT, WELCOME}
+    # Types a member can offer ("Je propose"); the others can only be asked for.
+    OFFER_CATEGORIES = {CARPOOL, OTHER}
 
     PICKUP = "pickup"
     DROPOFF = "dropoff"

@@ -3098,3 +3098,9 @@ msgstr "Enter the departure city."
 
 msgid "Indiquez la ville d'arrivée."
 msgstr "Enter the arrival city."
+
+msgid "Pour une offre, choisissez Covoiturage ou Autre."
+msgstr "For an offer, choose Carpooling or Other."
+
+msgid "Ex. : Paris"
+msgstr "E.g. Paris"

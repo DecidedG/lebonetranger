@@ -241,6 +241,12 @@
             const kinds = el.dataset.kinds ? el.dataset.kinds.split(" ") : null;
             el.hidden = (cats && cats.indexOf(cat) === -1) || (kinds && kinds.indexOf(kind) === -1);
         });
+        // A type that can't be offered was ticked, then "Je propose" chosen: untick it.
+        if (catInput && catInput.closest("[hidden]")) {
+            catInput.checked = false;
+            syncService(form);
+            return;
+        }
         form.querySelectorAll("[data-t-default], [data-t-offer], [data-t-request], [data-t-sell], [data-t-seek]").forEach(function (el) {
             const text = pick(el, "t", kind, cat);
             if (text === null) return;
@@ -255,7 +261,12 @@
         const details = form.querySelector("[data-paid-details]");
         if (details) details.hidden = !paid;
 
-        // Shopping and documents take cities, not airports: no airport list there.
+        // French cities suggested where the journey stays in France (carpooling, documents).
+        form.querySelectorAll("[data-cities-for]").forEach(function (input) {
+            if (input.dataset.citiesFor.split(" ").indexOf(cat) !== -1) input.setAttribute("list", "fr-cities");
+            else input.removeAttribute("list");
+        });
+        // Shopping, documents and carpooling take cities, not airports: no airport list there.
         form.querySelectorAll("[data-plain-for]").forEach(function (input) {
             const plain = input.dataset.plainFor.split(" ").indexOf(cat) !== -1;
             input.dataset.manual = plain ? "true" : "";

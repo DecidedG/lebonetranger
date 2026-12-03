@@ -14,8 +14,8 @@
             <p>{% translate "Un achat à rapporter, un document en France, un coup de main à l'aéroport, un accueil, un covoiturage… Proposez ou demandez." %}</p>
         </div>
         <div class="hero-actions">
-            <a href="{% url 'service_new' %}?kind=offer" class="btn btn-light">{% icon "heart" %}{% translate "Je propose un service" %}</a>
             <a href="{% url 'service_new' %}?kind=request" class="btn btn-light">{% icon "search" %}{% translate "Je cherche un service" %}</a>
+            <a href="{% url 'service_new' %}?kind=offer" class="btn btn-light">{% icon "heart" %}{% translate "Je propose un service" %}</a>
         </div>
     </div>
 </section>

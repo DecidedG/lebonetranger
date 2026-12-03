@@ -19,3 +19,15 @@ def airport_picker_assets():
         static("posts/airport-picker.css"),
         static("posts/airport-picker.js"),
     )
+
+
+@register.simple_tag
+def french_cities_datalist():
+    """Suggestions of French cities (the browser's own list) for inputs with list="fr-cities"."""
+    from django.utils.html import format_html_join
+    from django.utils.safestring import mark_safe
+
+    from posts.cities import FRENCH_CITIES
+
+    options = format_html_join("", '<option value="{}">', ((city,) for city in FRENCH_CITIES))
+    return mark_safe('<datalist id="fr-cities">' + options + "</datalist>")

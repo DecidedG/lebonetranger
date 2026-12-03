@@ -415,6 +415,9 @@ class ServiceForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
         if not category:
             return data
 
+        if offer and category not in ServiceListing.OFFER_CATEGORIES:
+            self.add_error("category", _("Pour une offre, choisissez Covoiturage ou Autre."))
+
         # "Autre": the person names the service.
         if category == ServiceListing.OTHER:
             if not (data.get("custom_category") or "").strip():
