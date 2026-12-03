@@ -248,12 +248,27 @@
             el.textContent = text;
             if (extra) el.appendChild(extra);
         });
-        form.querySelectorAll("[data-ph-shopping], [data-ph-shopping-offer]").forEach(function (el) {
+        form.querySelectorAll("[data-ph-default], [data-ph-shopping], [data-ph-shopping-offer]").forEach(function (el) {
             const text = pick(el, "ph", kind, cat);
             if (text) el.placeholder = text;
         });
         const details = form.querySelector("[data-paid-details]");
         if (details) details.hidden = !paid;
+
+        // Shopping and documents take cities, not airports: no airport list there.
+        form.querySelectorAll("[data-plain-for]").forEach(function (input) {
+            const plain = input.dataset.plainFor.split(" ").indexOf(cat) !== -1;
+            input.dataset.manual = plain ? "true" : "";
+            const picker = input.closest(".airport-picker");
+            if (picker) {
+                picker.classList.toggle("is-manual", plain);
+                if (plain) {
+                    picker.classList.remove("is-open");
+                    const list = picker.querySelector(".airport-picker-list");
+                    if (list) list.hidden = true;
+                }
+            }
+        });
     }
     document.addEventListener("change", function (e) {
         const form = e.target.closest && e.target.closest("[data-service-form]");
@@ -427,6 +442,7 @@
         document.querySelectorAll("[data-stopovers]").forEach(syncStops);
         document.querySelectorAll("[data-shows], [data-hides]").forEach(syncShows);
         document.querySelectorAll("[data-service-form]").forEach(syncService);
+        setTimeout(function () { document.querySelectorAll("[data-service-form]").forEach(syncService); }, 0);
         refreshTags();
 
         // Success messages leave on their own; errors stay until closed.

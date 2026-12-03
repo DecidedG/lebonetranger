@@ -47,16 +47,22 @@ in site.js. Without JavaScript every block shows and the server still checks eve
 
 <div class="route-fields" data-route>
     <div class="field">
-        <label for="depart" data-t-default="{% translate 'Départ' %}" data-t-airport="{% translate 'Aéroport' %}" data-t-welcome="{% translate "Ville ou aéroport d'arrivée" %}">{% translate "Départ" %}</label>
-        <input type="text" id="depart" name="depart" data-airport-picker maxlength="100"
-               placeholder="{% translate 'Ville ou aéroport' %}" value="{{ form.depart.value|default:'' }}"{% if form.depart.errors %} aria-invalid="true"{% endif %}>
+        <label for="depart" data-t-default="{% translate 'Départ' %}" data-t-airport="{% translate 'Aéroport' %}" data-t-welcome="{% translate "Ville ou aéroport d'arrivée" %}"
+               data-t-shopping="{% translate 'Où acheter ?' %}" data-t-document="{% translate 'Ville de départ' %}">{% translate "Départ" %}</label>
+        <input type="text" id="depart" name="depart" data-airport-picker data-plain-for="shopping document" maxlength="100"
+               placeholder="{% translate 'Ville ou aéroport' %}" data-ph-default="{% translate 'Ville ou aéroport' %}"
+               data-ph-shopping="{% translate 'Ex. : Paris, France' %}" data-ph-document="{% translate 'Ex. : Lyon' %}"
+               value="{{ form.depart.value|default:'' }}"{% if form.depart.errors %} aria-invalid="true"{% endif %}>
         {% include "posts/partials/_field_errors.html" with errors=form.depart.errors %}
     </div>
     <button type="button" class="swap-button" data-swap="depart,destination" data-categories="shopping document carpool other" aria-label="{% translate 'Inverser départ et arrivée' %}">{% icon "swap" %}</button>
     <div class="field" data-categories="shopping document carpool other">
-        <label for="destination">{% translate "Arrivée" %}</label>
-        <input type="text" id="destination" name="destination" data-airport-picker maxlength="100"
-               placeholder="{% translate 'Ville ou aéroport' %}" value="{{ form.destination.value|default:'' }}"{% if form.destination.errors %} aria-invalid="true"{% endif %}>
+        <label for="destination" data-t-default="{% translate 'Arrivée' %}" data-t-shopping="{% translate 'Où livrer ?' %}"
+               data-t-document="{% translate "Ville d'arrivée" %}">{% translate "Arrivée" %}</label>
+        <input type="text" id="destination" name="destination" data-airport-picker data-plain-for="shopping document" maxlength="100"
+               placeholder="{% translate 'Ville ou aéroport' %}" data-ph-default="{% translate 'Ville ou aéroport' %}"
+               data-ph-shopping="{% translate 'Ex. : Beyrouth' %}" data-ph-document="{% translate 'Ex. : Marseille' %}"
+               value="{{ form.destination.value|default:'' }}"{% if form.destination.errors %} aria-invalid="true"{% endif %}>
         {% include "posts/partials/_field_errors.html" with errors=form.destination.errors %}
     </div>
 </div>

@@ -162,3 +162,35 @@ class ServicePageTests(TestCase):
         response = self.client.get(reverse("service_new"))
         self.assertContains(response, "Are you offering or looking?")
         self.assertContains(response, "Carpooling")
+
+
+class ServicePlaceTests(TestCase):
+    """Shopping and documents take cities (where to buy / deliver, departure / arrival city), not airports."""
+
+    def setUp(self):
+        cache.clear()
+        self.client.force_login(make_member("me"))
+
+    def test_form_labels_and_plain_fields(self):
+        response = self.client.get(reverse("service_new"))
+        for text in ("Où acheter ?", "Où livrer ?", "Ville de départ", "Ville d'arrivée"):
+            self.assertContains(response, text)
+        self.assertContains(response, 'data-plain-for="shopping document"', count=2)
+        self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
+        response = self.client.get(reverse("service_new"))
+        for text in ("Where to buy?", "Where to deliver?", "Departure city", "Arrival city"):
+            self.assertContains(response, text)
+
+    @translation.override("fr")
+    def test_matching_error_messages(self):
+        form = ServiceForm(data(category="shopping", depart="", destination=""))
+        self.assertEqual(form.errors["depart"], ["Indiquez où acheter."])
+        self.assertEqual(form.errors["destination"], ["Indiquez où livrer."])
+        form = ServiceForm(data(category="document", depart="", destination=""))
+        self.assertEqual(form.errors["depart"], ["Indiquez la ville de départ."])
+        self.assertEqual(form.errors["destination"], ["Indiquez la ville d'arrivée."])
+
+    def test_cities_are_saved_as_typed(self):
+        form = ServiceForm(data(category="shopping", depart="Paris, France", destination="Beyrouth"))
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual((form.cleaned_data["depart"], form.cleaned_data["destination"]), ("Paris, France", "Beyrouth"))

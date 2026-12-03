@@ -3065,3 +3065,36 @@ msgstr "PDF document"
 
 msgid "Vous avez envoyé beaucoup de fichiers. Réessayez dans une heure."
 msgstr "You've sent a lot of files. Try again in an hour."
+
+msgid "Où acheter ?"
+msgstr "Where to buy?"
+
+msgid "Où livrer ?"
+msgstr "Where to deliver?"
+
+msgid "Ville d'arrivée"
+msgstr "Arrival city"
+
+msgid "Ex. : Paris, France"
+msgstr "E.g. Paris, France"
+
+msgid "Ex. : Lyon"
+msgstr "E.g. Lyon"
+
+msgid "Ex. : Beyrouth"
+msgstr "E.g. Beirut"
+
+msgid "Ex. : Marseille"
+msgstr "E.g. Marseille"
+
+msgid "Indiquez où acheter."
+msgstr "Enter where to buy."
+
+msgid "Indiquez où livrer."
+msgstr "Enter where to deliver."
+
+msgid "Indiquez la ville de départ."
+msgstr "Enter the departure city."
+
+msgid "Indiquez la ville d'arrivée."
+msgstr "Enter the arrival city."

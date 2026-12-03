@@ -12,7 +12,7 @@
         <a class="service-title" href="{% url 'announcement_detail' 'service' service.id %}">{{ service.title }}</a>
         {% if service.depart or service.destination %}
             <p class="service-route">
-                {% icon "plane" 16 %}
+                {% icon service.category_icon 16 %}
                 {% if service.has_route and service.destination %}{{ service.depart|default:"…" }} → {{ service.destination }}{% else %}{{ service.depart }}{% endif %}
             </p>
         {% endif %}

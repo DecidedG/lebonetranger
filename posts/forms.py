@@ -432,6 +432,16 @@ class ServiceForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
             data["destination"] = ""
             if not depart:
                 self.add_error("depart", _("Indiquez la ville ou l'aéroport."))
+        elif category == ServiceListing.SHOPPING:
+            if not depart:
+                self.add_error("depart", _("Indiquez où acheter."))
+            if not destination:
+                self.add_error("destination", _("Indiquez où livrer."))
+        elif category == ServiceListing.DOCUMENT:
+            if not depart:
+                self.add_error("depart", _("Indiquez la ville de départ."))
+            if not destination:
+                self.add_error("destination", _("Indiquez la ville d'arrivée."))
         elif category != ServiceListing.OTHER:
             if not depart:
                 self.add_error("depart", _("Indiquez le départ."))
