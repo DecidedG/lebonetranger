@@ -217,6 +217,12 @@ p { margin: 0; }
 .nav-link[aria-current="page"] { background: var(--blue-50); color: var(--navy); }
 .nav-link svg { width: 18px; height: 18px; flex: none; }
 
+/* Labels as wide as their longest translation: switching FR/EN never moves the header. */
+.stable-label { display: inline-grid; justify-items: center; }
+.stable-label > * { grid-area: 1 / 1; white-space: nowrap; }
+.stable-layer { display: inline-flex; align-items: center; gap: 7px; }
+.stable-ghost { visibility: hidden; }
+
 .header-actions {
     display: flex;
     align-items: center;

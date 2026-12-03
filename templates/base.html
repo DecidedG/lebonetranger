@@ -53,19 +53,19 @@
         {% if user.is_authenticated %}
         <nav class="main-nav" aria-label="{% translate 'Navigation principale' %}">
             <a class="nav-link" href="{% url 'offres' %}"{% nav_current 'offres' %}>
-                {% icon "plane" %}<span>{% translate "Voyageurs" %}</span>
+                {% stable_label "Voyageurs" "plane" %}
             </a>
             <a class="nav-link" href="{% url 'demandes' %}"{% nav_current 'demandes' %}>
-                {% icon "package" %}<span>{% translate "Demandes" %}</span>
+                {% stable_label "Demandes" "package" %}
             </a>
             <a class="nav-link" href="{% url 'services' %}"{% nav_current 'services' 'service_new' 'service_edit' %}>
-                {% icon "grid" %}<span>{% translate "Services" %}</span>
+                {% stable_label "Services" "grid" %}
             </a>
             <a class="nav-link" href="{% url 'tickets' %}"{% nav_current 'tickets' 'ticket_new' 'ticket_edit' %}>
-                {% icon "ticket" %}<span>{% translate "Billets" %}</span>
+                {% stable_label "Billets" "ticket" %}
             </a>
             <a class="nav-link" href="{% url 'inbox' %}"{% nav_current 'inbox' 'chat' 'start_conversation' %}>
-                {% icon "message" %}<span>{% translate "Messages" %}</span>
+                {% stable_label "Messages" "message" %}
                 {% with unread=unread_conversation_count %}{% if unread %}
                     <span class="badge-count" aria-label="{% blocktranslate count counter=unread %}{{ counter }} conversation non lue{% plural %}{{ counter }} conversations non lues{% endblocktranslate %}">{% if unread > 99 %}99+{% else %}{{ unread }}{% endif %}</span>
                 {% endif %}{% endwith %}
@@ -79,7 +79,7 @@
 
             {% if user.is_authenticated %}
                 <details class="menu header-publish">
-                    <summary class="btn btn-primary btn-sm">{% icon "plus" %}{% translate "Publier" %}</summary>
+                    <summary class="btn btn-primary btn-sm">{% stable_label "Publier" "plus" %}</summary>
                     <div class="menu-panel">
                         <a class="menu-item" href="{% url 'travel' %}">
                             {% icon "plane" %}
@@ -119,8 +119,8 @@
                     </div>
                 </details>
             {% else %}
-                <a href="{% url 'login' %}" class="btn btn-ghost btn-sm header-login">{% translate "Se connecter" %}</a>
-                <a href="{% url 'register' %}" class="btn btn-primary btn-sm header-register">{% translate "Créer un compte" %}</a>
+                <a href="{% url 'login' %}" class="btn btn-ghost btn-sm header-login">{% stable_label "Se connecter" %}</a>
+                <a href="{% url 'register' %}" class="btn btn-primary btn-sm header-register">{% stable_label "Créer un compte" %}</a>
             {% endif %}
         </div>
     </div>

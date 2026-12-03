@@ -104,3 +104,28 @@ def airport_code(name):
 def dial_options():
     """Country calling codes for the phone menu, in the page's language."""
     return _dial_options()
+
+
+@register.simple_tag
+def stable_label(text, icon_name=None):
+    """A label (with its icon) as wide as its longest translation, so the header
+    does not move when the visitor switches between French and English.
+
+    Every language's version is laid in the same grid cell, centred; only the
+    current one is visible, the others just hold the space.
+    """
+    from django.conf import settings
+    from django.utils import translation
+
+    glyph = icon(icon_name) if icon_name else ""
+    current = translation.gettext(text)
+    ghosts = []
+    for code, _name in settings.LANGUAGES:
+        with translation.override(code):
+            other = translation.gettext(text)
+        if other != current and other not in ghosts:
+            ghosts.append(other)
+    html = format_html('<span class="stable-label"><span class="stable-layer">{}{}</span>', glyph, current)
+    for ghost in ghosts:
+        html += format_html('<span class="stable-layer stable-ghost" aria-hidden="true">{}{}</span>', glyph, ghost)
+    return mark_safe(html + "</span>")
