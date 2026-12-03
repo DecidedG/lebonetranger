@@ -1,0 +1,44 @@
+{% load i18n ui %}
+<article class="pass pass--service{% if service.is_offer %} pass--service-offer{% endif %}">
+    <div class="pass-main">
+        <div class="pass-top">
+            <span class="pass-tags">
+                <span class="tag {% if service.is_offer %}tag--offer{% else %}tag--request{% endif %}">{% if service.is_offer %}{% translate "Offre" %}{% else %}{% translate "Demande" %}{% endif %}</span>
+                <span class="tag tag--navy">{% icon service.category_icon %}{{ service.category_label }}</span>
+                {% if service.price_label %}<span class="tag {% if service.paid %}tag--price{% else %}tag--free{% endif %}">{{ service.price_label }}</span>{% endif %}
+            </span>
+            <span class="posted">{% blocktranslate with date=service.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
+        </div>
+        <a class="service-title" href="{% url 'announcement_detail' 'service' service.id %}">{{ service.title }}</a>
+        {% if service.depart or service.destination %}
+            <p class="service-route">
+                {% icon "plane" 16 %}
+                {% if service.has_route and service.destination %}{{ service.depart|default:"…" }} → {{ service.destination }}{% else %}{{ service.depart }}{% endif %}
+            </p>
+        {% endif %}
+        <div class="pass-facts">
+            <div class="fact"><span>{% translate "Date" %}</span><strong>{{ service.date|date:"d/m/Y" }}</strong></div>
+            {% if service.time %}<div class="fact"><span>{% translate "Heure" %}</span><strong>{{ service.time|time:"H:i" }}</strong></div>{% endif %}
+            {% if service.seats %}<div class="fact"><span>{% if service.is_offer %}{% translate "Places disponibles" %}{% else %}{% translate "Places recherchées" %}{% endif %}</span><strong>{{ service.seats }}</strong></div>{% endif %}
+            {% if service.airport_direction %}<div class="fact"><span>{% translate "Type" %}</span><strong>{{ service.get_airport_direction_display }}</strong></div>{% endif %}
+        </div>
+        {% if service.description %}
+            <p class="pass-notes"><b>{% translate "Détails" %}</b>{{ service.description|truncatechars:240 }}</p>
+        {% endif %}
+    </div>
+    <div class="pass-stub">
+        {% include "posts/partials/_person.html" with owner=service.user rating_count=service.rating_count average_rating=service.average_rating %}
+        <div class="pass-actions">
+            {% if service.user == request.user %}
+                <a href="{% url 'service_edit' service.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                <form method="POST" action="{% url 'service_delete' service.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer ce service ?' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                </form>
+            {% else %}
+                <a href="{% url 'start_conversation' service.user.id %}" class="btn btn-primary btn-sm">{% icon "message" %}{% translate "Contacter" %}</a>
+                <a href="{% url 'report_service' service.id %}" class="report-link">{% icon "flag" %}{% translate "Signaler" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

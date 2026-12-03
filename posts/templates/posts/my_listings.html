@@ -116,5 +116,36 @@
             {% endfor %}
         </div>
     </section>
+
+    <section class="section">
+        <div class="section-head"><h2>{% icon "grid" 20 %} {% translate "Mes services" %}</h2></div>
+        <div class="mine-list">
+            {% for service in my_services %}
+                <div class="mine{% if service.date < today %} is-expired{% endif %}">
+                    <div>
+                        <a class="route" href="{% url 'announcement_detail' 'service' service.id %}">{{ service.title }}</a>
+                        <div class="mine-facts">
+                            <span class="tag {% if service.is_offer %}tag--offer{% else %}tag--request{% endif %}">{% if service.is_offer %}{% translate "Offre" %}{% else %}{% translate "Demande" %}{% endif %}</span>
+                            <span>{{ service.category_label }}</span>
+                            <span>{{ service.date|date:"d/m/Y" }}</span>
+                            {% if service.date < today %}<span class="tag tag--muted">{% translate "Expirée" %}</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="mine-actions">
+                        <a href="{% url 'service_edit' service.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                        <form method="POST" action="{% url 'service_delete' service.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer ce service ?' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <p>{% translate "Vous n'avez publié aucun service." %}</p>
+                    <a href="{% url 'service_new' %}" class="btn btn-outline btn-sm">{% translate "Publier un service" %}</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

@@ -2508,3 +2508,304 @@ msgstr "Layover not in the list?"
 
 msgid "Nom de l’aéroport, ville (pays)"
 msgstr "Airport name, city (country)"
+
+msgid "Vous proposez ou vous cherchez ?"
+msgstr "Are you offering or looking?"
+
+msgid "Type de service"
+msgstr "Type of service"
+
+msgid "Quel service ?"
+msgstr "Which service?"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Places"
+msgstr "Seats"
+
+msgid "Valeur approximative de l'achat"
+msgstr "Approximate value of the purchase"
+
+msgid "Paiement de l'achat"
+msgstr "Paying for the purchase"
+
+msgid "Récupération ou remise"
+msgstr "Pickup or handover"
+
+msgid "Remise en main propre"
+msgstr "Hand delivery"
+
+msgid "Indiquez de quel service il s'agit."
+msgstr "Say which service it is."
+
+msgid "Décrivez le service : c'est obligatoire pour ce type."
+msgstr "Describe the service: it's required for this type."
+
+msgid "Indiquez la ville ou l'aéroport."
+msgstr "Enter the city or airport."
+
+msgid "Indiquez le départ."
+msgstr "Enter the departure."
+
+msgid "Indiquez l'arrivée."
+msgstr "Enter the arrival."
+
+msgid "L'arrivée doit être différente du départ."
+msgstr "The arrival must be different from the departure."
+
+msgid "Les documents se limitent aux trajets en France."
+msgstr "Documents are limited to journeys within France."
+
+msgid "Indiquez un nombre de places entre 1 et 8."
+msgstr "Enter a number of seats between 1 and 8."
+
+msgid "Indiquez l'heure de départ."
+msgstr "Enter the departure time."
+
+msgid "Choisissez récupération ou remise."
+msgstr "Choose pickup or handover."
+
+msgid "Je propose"
+msgstr "I'm offering"
+
+msgid "Je cherche"
+msgstr "I'm looking"
+
+msgid "Achat à rapporter"
+msgstr "Buy and bring back"
+
+msgid "Document (France)"
+msgstr "Document (France)"
+
+msgid "Aéroport : récupération ou remise"
+msgstr "Airport: pickup or handover"
+
+msgid "Accueil à l'arrivée"
+msgstr "Welcome on arrival"
+
+msgid "Covoiturage"
+msgstr "Carpooling"
+
+msgid "Récupération"
+msgstr "Pickup"
+
+msgid "Remise"
+msgstr "Handover"
+
+msgid "Remboursé à la remise"
+msgstr "Paid back on delivery"
+
+msgid "Payé avant l'achat"
+msgstr "Paid before buying"
+
+msgid "Participation aux frais"
+msgstr "Cost sharing"
+
+#, python-format
+msgid "%(price)s/place"
+msgstr "%(price)s/seat"
+
+msgid "Offre"
+msgstr "Offer"
+
+msgid "Demande"
+msgstr "Request"
+
+msgid "Places disponibles"
+msgstr "Seats available"
+
+msgid "Places recherchées"
+msgstr "Seats needed"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Valeur de l'achat"
+msgstr "Purchase value"
+
+msgid "Détails"
+msgstr "Details"
+
+msgid "Mes services"
+msgstr "My services"
+
+msgid "Voulez-vous vraiment supprimer ce service ?"
+msgstr "Do you really want to delete this service?"
+
+msgid "Vous n'avez publié aucun service."
+msgstr "You haven't posted any service."
+
+msgid "Publier un service"
+msgstr "Post a service"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Ex. : Rapporter un siège auto"
+msgstr "E.g. Bring back a car seat"
+
+msgid "Un titre court et clair"
+msgstr "A short, clear title"
+
+msgid "Ex. : Chargeur MacBook depuis Paris"
+msgstr "E.g. MacBook charger from Paris"
+
+msgid "Ex. : Contrat signé à remettre à Lyon"
+msgstr "E.g. Signed contract to deliver in Lyon"
+
+msgid "Ex. : Récupérer une valise à CDG lundi"
+msgstr "E.g. Collect a suitcase at CDG on Monday"
+
+msgid "Ex. : Accueillir un étudiant à Lyon"
+msgstr "E.g. Welcome a student in Lyon"
+
+msgid "Ex. : Paris → Lyon samedi matin"
+msgstr "E.g. Paris → Lyon on Saturday morning"
+
+msgid "Ex. : Rapporter un siège auto de Paris"
+msgstr "E.g. Bring back a car seat from Paris"
+
+msgid "Ville ou aéroport d'arrivée"
+msgstr "Arrival city or airport"
+
+msgid "Documents : trajets en France uniquement."
+msgstr "Documents: journeys within France only."
+
+msgid "Départ et arrivée facultatifs pour ce type."
+msgstr "Departure and arrival are optional for this type."
+
+msgid "Date souhaitée"
+msgstr "Preferred date"
+
+msgid "Ex. : 3"
+msgstr "E.g. 3"
+
+msgid "Ex. : 60"
+msgstr "E.g. 60"
+
+msgid "Décrivez le service."
+msgstr "Describe the service."
+
+msgid "Ce que vous pouvez rapporter, jusqu’à quel montant, depuis quelle ville ou quels magasins…"
+msgstr "What you can bring back, up to what amount, from which city or shops…"
+
+msgid "Ce dont vous avez besoin : produit exact ou lien, prix approximatif, où le trouver…"
+msgstr "What you need: exact product or link, approximate price, where to find it…"
+
+msgid "Le trajet que vous faites en France et les documents que vous pouvez transporter…"
+msgstr "The journey you're making in France and the documents you can carry…"
+
+msgid "Le document à transporter (sans données personnelles) et à qui le remettre…"
+msgstr "The document to carry (no personal data) and who to hand it to…"
+
+msgid "Quand vous serez à l’aéroport et ce que vous pouvez récupérer ou remettre…"
+msgstr "When you'll be at the airport and what you can collect or hand over…"
+
+msgid "Ce qu’il faut récupérer ou remettre, à qui, et où l’apporter ensuite…"
+msgstr "What needs collecting or handing over, to whom, and where to take it afterwards…"
+
+msgid "Où vous habitez et l’aide que vous pouvez apporter : accueil à l’aéroport, transport, premiers pas…"
+msgstr "Where you live and the help you can give: airport welcome, transport, first steps…"
+
+msgid "Qui arrive (étudiant, famille…), quand, et l’aide dont il ou elle a besoin…"
+msgstr "Who is arriving (student, family…), when, and the help they need…"
+
+msgid "Point de rendez-vous, bagages acceptés, détours possibles…"
+msgstr "Meeting point, luggage allowed, possible detours…"
+
+msgid "Souplesse sur l’heure, bagages, nombre de personnes…"
+msgstr "Flexibility on time, luggage, number of people…"
+
+msgid "Décrivez le service que vous proposez…"
+msgstr "Describe the service you're offering…"
+
+msgid "Décrivez le service dont vous avez besoin…"
+msgstr "Describe the service you need…"
+
+msgid "Je suis prêt(e) à payer"
+msgstr "I'm willing to pay"
+
+msgid "Par place"
+msgstr "Per seat"
+
+msgid "Covoiturage : seul le partage des frais (carburant, péages) est autorisé, sans bénéfice."
+msgstr "Carpooling: only sharing costs (fuel, tolls) is allowed, with no profit."
+
+msgid "Le site ne gère aucun paiement : vous vous arrangez directement. Ne payez jamais tout à l’avance."
+msgstr "The site handles no payments: you arrange it directly. Never pay everything in advance."
+
+msgid "Un service"
+msgstr "A service"
+
+msgid "Modifier le service"
+msgstr "Edit the service"
+
+msgid "Services entre membres"
+msgstr "Services between members"
+
+msgid "Achat à rapporter, document en France, aéroport, accueil, covoiturage ou autre : proposez votre aide ou demandez-la."
+msgstr "Buying and bringing back, a document in France, airport, welcome, carpooling or anything else: offer your help or ask for it."
+
+msgid "Votre service"
+msgstr "Your service"
+
+msgid "Publier mon service"
+msgstr "Post my service"
+
+msgid "Entraide entre membres"
+msgstr "Mutual help between members"
+
+msgid "Un achat à rapporter, un document en France, un coup de main à l'aéroport, un accueil, un covoiturage… Proposez ou demandez."
+msgstr "Something to bring back, a document in France, a hand at the airport, a welcome, a carpool… Offer or ask."
+
+msgid "Je propose un service"
+msgstr "I'm offering a service"
+
+msgid "Je cherche un service"
+msgstr "I'm looking for a service"
+
+msgid "Filtrer les services"
+msgstr "Filter services"
+
+msgid "Offres"
+msgstr "Offers"
+
+msgid "Tous les types"
+msgstr "All types"
+
+msgid "Services publiés"
+msgstr "Posted services"
+
+msgid "Aucun service pour le moment"
+msgstr "No services yet"
+
+msgid "Soyez le premier : proposez un coup de main ou demandez-en un."
+msgstr "Be the first: offer a hand or ask for one."
+
+msgid "Pages des services"
+msgstr "Service pages"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Votre service a été publié."
+msgstr "Your service has been posted."
+
+msgid "Votre service a été modifié."
+msgstr "Your service has been updated."
+
+msgid "Votre service a été supprimé."
+msgstr "Your service has been deleted."
+
+msgid "Achat, document, aéroport, accueil, covoiturage…"
+msgstr "Shopping, document, airport, welcome, carpooling…"
+
+#, python-format
+msgid "%(counter)s service"
+msgid_plural "%(counter)s services"
+msgstr[0] "%(counter)s service"
+msgstr[1] "%(counter)s services"

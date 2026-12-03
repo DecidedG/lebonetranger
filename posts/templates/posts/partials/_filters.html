@@ -1,5 +1,7 @@
 {% load i18n ui %}
 <form method="GET" class="card filter-bar" role="search">
+    {% if request.GET.kind %}<input type="hidden" name="kind" value="{{ request.GET.kind }}">{% endif %}
+    {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
     <div class="field">
         <label for="origin">{% translate "Départ" %}</label>
         <input type="text" id="origin" name="origin" data-airport-picker maxlength="100"

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n ui airports %}
+
+{% block title %}{% if editing %}{% translate "Modifier le service" %}{% else %}{% translate "Publier un service" %}{% endif %} | LeBonEtranger{% endblock %}
+{% block body_class %}no-dock{% endblock %}
+
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container container-form page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "grid" 16 %} {% translate "Services entre membres" %}</span>
+            <h1>{% if editing %}{% translate "Modifier le service" %}{% else %}{% translate "Publier un service" %}{% endif %}</h1>
+            <p>{% translate "Achat à rapporter, document en France, aéroport, accueil, covoiturage ou autre : proposez votre aide ou demandez-la." %}</p>
+        </div>
+    </div>
+</section>
+
+<div class="container container-form lift">
+    <form method="POST" class="card" id="service-form" novalidate data-validate data-service-form>
+        {% csrf_token %}
+        <div class="card-body stack">
+            <div class="card-head mt-0">
+                <div>
+                    <h2>{% translate "Votre service" %}</h2>
+                    <p>{% translate "Les champs sans mention « facultatif » sont obligatoires." %}</p>
+                </div>
+            </div>
+
+            {% include "posts/partials/_form_errors.html" %}
+
+            {% include "posts/partials/_service_fields.html" with date_mode=editing|yesno:"any,future" %}
+
+            <div class="form-actions">
+                <a href="{% if editing %}{% url 'my_listings' %}{% else %}{% url 'services' %}{% endif %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary btn-lg">{% icon "send" %}{% if editing %}{% translate "Enregistrer" %}{% else %}{% translate "Publier mon service" %}{% endif %}</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

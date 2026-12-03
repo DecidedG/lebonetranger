@@ -7,11 +7,12 @@
 {% with owner=announcement.user %}
 <section class="page-hero page-hero--compact">
     <div class="container">
-        <a class="back-link" href="{% if announcement_type == 'travel' %}{% url 'offres' %}{% else %}{% url 'demandes' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
+        <a class="back-link" href="{% if announcement_type == 'travel' %}{% url 'offres' %}{% elif announcement_type == 'service' %}{% url 'services' %}{% else %}{% url 'demandes' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
         <span class="eyebrow">{{ announcement_label }}</span>
         <h1>
             {% if announcement_type == "travel" %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% elif announcement_type == "package" %}{{ announcement.depart }} → {{ announcement.destination }}
+            {% elif announcement_type == "service" %}{{ announcement.title }}
             {% elif announcement.airport2 %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% else %}{% blocktranslate with airport=announcement.airport %}Départ de {{ airport }}{% endblocktranslate %}{% endif %}
         </h1>
@@ -49,6 +50,29 @@
                 </div>
                 {% if announcement.notes %}
                     <div class="detail-block"><h3>{% translate "Précisions" %}</h3><p>{{ announcement.notes }}</p></div>
+                {% endif %}
+            {% elif announcement_type == "service" %}
+                <span class="pass-tags">
+                    <span class="tag {% if announcement.is_offer %}tag--offer{% else %}tag--request{% endif %}">{% if announcement.is_offer %}{% translate "Offre" %}{% else %}{% translate "Demande" %}{% endif %}</span>
+                    <span class="tag tag--navy">{% icon announcement.category_icon %}{{ announcement.category_label }}</span>
+                </span>
+                {% if announcement.depart or announcement.destination %}
+                    <p class="detail-stops">{% icon "plane" 16 %}<span>{% if announcement.has_route and announcement.destination %}{{ announcement.depart|default:"…" }} → {{ announcement.destination }}{% else %}{{ announcement.depart }}{% endif %}</span></p>
+                {% endif %}
+                <div class="detail-facts">
+                    <div class="fact"><span>{% translate "Date" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}</strong></div>
+                    {% if announcement.time %}<div class="fact"><span>{% translate "Heure" %}</span><strong>{{ announcement.time|time:"H:i" }}</strong></div>{% endif %}
+                    {% if announcement.seats %}<div class="fact"><span>{% if announcement.is_offer %}{% translate "Places disponibles" %}{% else %}{% translate "Places recherchées" %}{% endif %}</span><strong>{{ announcement.seats }}</strong></div>{% endif %}
+                    {% if announcement.airport_direction %}<div class="fact"><span>{% translate "Type" %}</span><strong>{{ announcement.get_airport_direction_display }}</strong></div>{% endif %}
+                    {% if announcement.item_value %}<div class="fact"><span>{% translate "Valeur de l'achat" %}</span><strong>{{ announcement.item_value|floatformat:"-2" }} {{ announcement.currency }}</strong></div>{% endif %}
+                    {% if announcement.purchase_payer %}<div class="fact"><span>{% translate "Paiement de l'achat" %}</span><strong>{{ announcement.get_purchase_payer_display }}</strong></div>{% endif %}
+                    {% if announcement.price_label %}<div class="fact"><span>{% translate "Prix" %}</span><strong>{{ announcement.price_label }}</strong></div>{% endif %}
+                </div>
+                {% if announcement.category == "document" and announcement.hand_delivery %}
+                    <span class="pass-extra">{% icon "check" %}{% translate "Remise en main propre" %}</span>
+                {% endif %}
+                {% if announcement.description %}
+                    <div class="detail-block"><h3>{% translate "Détails" %}</h3><p>{{ announcement.description|linebreaksbr }}</p></div>
                 {% endif %}
             {% else %}
                 <span class="pass-tags"><span class="tag tag--green">{% icon "users" %}{% translate "Accompagnement" %}</span>{% include "posts/partials/_stop_tag.html" with listing=announcement %}</span>

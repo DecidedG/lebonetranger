@@ -58,6 +58,9 @@
             <a class="nav-link" href="{% url 'demandes' %}"{% nav_current 'demandes' %}>
                 {% icon "package" %}<span>{% translate "Demandes" %}</span>
             </a>
+            <a class="nav-link" href="{% url 'services' %}"{% nav_current 'services' 'service_new' 'service_edit' %}>
+                {% icon "grid" %}<span>{% translate "Services" %}</span>
+            </a>
             <a class="nav-link" href="{% url 'inbox' %}"{% nav_current 'inbox' 'chat' 'start_conversation' %}>
                 {% icon "message" %}<span>{% translate "Messages" %}</span>
                 {% with unread=unread_conversation_count %}{% if unread %}
@@ -82,6 +85,10 @@
                         <a class="menu-item" href="{% url 'send' %}">
                             {% icon "package" %}
                             <span>{% translate "J'ai besoin d'un voyageur" %}<small>{% translate "Envoyer un colis, faire accompagner un proche" %}</small></span>
+                        </a>
+                        <a class="menu-item" href="{% url 'service_new' %}">
+                            {% icon "grid" %}
+                            <span>{% translate "Un service" %}<small>{% translate "Achat, document, aéroport, accueil, covoiturage…" %}</small></span>
                         </a>
                     </div>
                 </details>
@@ -138,6 +145,7 @@
             {% if user.is_authenticated %}
                 <a href="{% url 'offres' %}">{% translate "Voyageurs" %}</a>
                 <a href="{% url 'demandes' %}">{% translate "Demandes" %}</a>
+                <a href="{% url 'services' %}">{% translate "Services" %}</a>
                 <a href="{% url 'my_listings' %}">{% translate "Mes annonces" %}</a>
                 <a href="{% url 'account' %}">{% translate "Mon compte" %}</a>
             {% else %}

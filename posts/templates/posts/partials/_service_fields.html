@@ -1,0 +1,168 @@
+{% load i18n ui %}
+{% comment %}
+The services form. Which blocks show depends on the type (data-categories) and on
+offer / request (data-kinds); texts switch with data-t-* attributes. See syncService
+in site.js. Without JavaScript every block shows and the server still checks everything.
+{% endcomment %}
+<fieldset class="field">
+    <legend class="field-label">{% translate "Vous proposez ou vous cherchez ?" %}</legend>
+    <div class="segmented">
+        <label><input type="radio" name="kind" value="offer"{% if form.kind.value == "offer" %} checked{% endif %}><span>{% icon "heart" 16 %}{% translate "Je propose" %}</span></label>
+        <label><input type="radio" name="kind" value="request"{% if form.kind.value != "offer" %} checked{% endif %}><span>{% icon "search" 16 %}{% translate "Je cherche" %}</span></label>
+    </div>
+</fieldset>
+
+<fieldset class="field">
+    <legend class="field-label">{% translate "Type de service" %}</legend>
+    <div class="type-grid">
+        {% for value, label in form.fields.category.choices %}{% if value %}
+            <label class="type-choice">
+                <input type="radio" name="category" value="{{ value }}" required{% if form.category.value == value %} checked{% endif %}>
+                <span>{% if value == "shopping" %}{% icon "package" %}{% elif value == "document" %}{% icon "mail" %}{% elif value == "airport" %}{% icon "plane" %}{% elif value == "welcome" %}{% icon "users" %}{% elif value == "carpool" %}{% icon "car" %}{% else %}{% icon "edit" %}{% endif %}{{ label }}</span>
+            </label>
+        {% endif %}{% endfor %}
+    </div>
+    {% include "posts/partials/_field_errors.html" with errors=form.category.errors %}
+</fieldset>
+
+<div class="field" data-categories="other">
+    <label for="custom_category">{% translate "Quel service ?" %}</label>
+    <input type="text" id="custom_category" name="custom_category" maxlength="60"
+           placeholder="{% translate 'Ex. : Rapporter un siège auto' %}" value="{{ form.custom_category.value|default:'' }}"{% if form.custom_category.errors %} aria-invalid="true"{% endif %}>
+    {% include "posts/partials/_field_errors.html" with errors=form.custom_category.errors %}
+</div>
+
+<div class="field">
+    <label for="title">{% translate "Titre" %}</label>
+    <input type="text" id="title" name="title" maxlength="120" required value="{{ form.title.value|default:'' }}"
+           placeholder="{% translate 'Un titre court et clair' %}"
+           data-ph-shopping="{% translate 'Ex. : Chargeur MacBook depuis Paris' %}"
+           data-ph-document="{% translate 'Ex. : Contrat signé à remettre à Lyon' %}"
+           data-ph-airport="{% translate 'Ex. : Récupérer une valise à CDG lundi' %}"
+           data-ph-welcome="{% translate 'Ex. : Accueillir un étudiant à Lyon' %}"
+           data-ph-carpool="{% translate 'Ex. : Paris → Lyon samedi matin' %}"
+           data-ph-other="{% translate 'Ex. : Rapporter un siège auto de Paris' %}"{% if form.title.errors %} aria-invalid="true"{% endif %}>
+    {% include "posts/partials/_field_errors.html" with errors=form.title.errors %}
+</div>
+
+<div class="route-fields" data-route>
+    <div class="field">
+        <label for="depart" data-t-default="{% translate 'Départ' %}" data-t-airport="{% translate 'Aéroport' %}" data-t-welcome="{% translate "Ville ou aéroport d'arrivée" %}">{% translate "Départ" %}</label>
+        <input type="text" id="depart" name="depart" data-airport-picker maxlength="100"
+               placeholder="{% translate 'Ville ou aéroport' %}" value="{{ form.depart.value|default:'' }}"{% if form.depart.errors %} aria-invalid="true"{% endif %}>
+        {% include "posts/partials/_field_errors.html" with errors=form.depart.errors %}
+    </div>
+    <button type="button" class="swap-button" data-swap="depart,destination" data-categories="shopping document carpool other" aria-label="{% translate 'Inverser départ et arrivée' %}">{% icon "swap" %}</button>
+    <div class="field" data-categories="shopping document carpool other">
+        <label for="destination">{% translate "Arrivée" %}</label>
+        <input type="text" id="destination" name="destination" data-airport-picker maxlength="100"
+               placeholder="{% translate 'Ville ou aéroport' %}" value="{{ form.destination.value|default:'' }}"{% if form.destination.errors %} aria-invalid="true"{% endif %}>
+        {% include "posts/partials/_field_errors.html" with errors=form.destination.errors %}
+    </div>
+</div>
+<small class="field-hint" data-categories="document">{% translate "Documents : trajets en France uniquement." %}</small>
+<small class="field-hint" data-categories="other">{% translate "Départ et arrivée facultatifs pour ce type." %}</small>
+
+<div class="form-grid">
+    <div class="field">
+        <label for="date" data-t-default="{% translate 'Date' %}" data-t-request="{% translate 'Date souhaitée' %}">{% translate "Date" %}</label>
+        <input type="text" id="date" name="date" data-date="{{ date_mode|default:'future' }}" autocomplete="off" required
+               placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ form.date.value|default:'' }}"{% if form.date.errors %} aria-invalid="true"{% endif %}>
+        {% include "posts/partials/_field_errors.html" with errors=form.date.errors %}
+    </div>
+    <div class="field" data-categories="carpool airport">
+        <label for="time" data-t-default="{% translate 'Heure de départ' %}" data-t-airport="{% translate 'Heure du vol' %}">{% translate "Heure de départ" %}<span class="optional" data-categories="airport" data-kinds="offer request">{% translate "facultatif" %}</span></label>
+        <input type="text" id="time" name="time" data-time autocomplete="off" placeholder="HH:MM"
+               value="{{ form.time.value|default:'' }}"{% if form.time.errors %} aria-invalid="true"{% endif %}>
+        {% include "posts/partials/_field_errors.html" with errors=form.time.errors %}
+    </div>
+</div>
+
+<div class="field" data-categories="carpool">
+    <label for="seats" data-t-offer="{% translate 'Places disponibles' %}" data-t-request="{% translate 'Places recherchées' %}">{% translate "Places" %}</label>
+    <input type="number" id="seats" name="seats" min="1" max="8" step="1" inputmode="numeric"
+           placeholder="{% translate 'Ex. : 3' %}" value="{{ form.seats.value|default_if_none:'' }}"{% if form.seats.errors %} aria-invalid="true"{% endif %}>
+    {% include "posts/partials/_field_errors.html" with errors=form.seats.errors %}
+</div>
+
+<fieldset class="field" data-categories="airport">
+    <legend class="field-label">{% translate "Récupération ou remise" %}</legend>
+    <div class="segmented">
+        <label><input type="radio" name="airport_direction" value="pickup"{% if form.airport_direction.value == "pickup" %} checked{% endif %}><span>{% translate "Récupération" %}</span></label>
+        <label><input type="radio" name="airport_direction" value="dropoff"{% if form.airport_direction.value == "dropoff" %} checked{% endif %}><span>{% translate "Remise" %}</span></label>
+    </div>
+    {% include "posts/partials/_field_errors.html" with errors=form.airport_direction.errors %}
+</fieldset>
+
+<div class="form-grid" data-categories="shopping">
+    <div class="field">
+        <label for="item_value">{% translate "Valeur approximative de l'achat" %}<span class="optional">{% translate "facultatif" %}</span></label>
+        <input type="number" id="item_value" name="item_value" step="0.01" min="0.01" max="100000" inputmode="decimal"
+               placeholder="{% translate 'Ex. : 60' %}" value="{{ form.item_value.value|default_if_none:'' }}"{% if form.item_value.errors %} aria-invalid="true"{% endif %}>
+        {% include "posts/partials/_field_errors.html" with errors=form.item_value.errors %}
+    </div>
+    <div class="field">
+        <label for="purchase_payer">{% translate "Paiement de l'achat" %}<span class="optional">{% translate "facultatif" %}</span></label>
+        <select id="purchase_payer" name="purchase_payer">
+            <option value="">—</option>
+            <option value="on_delivery"{% if form.purchase_payer.value == "on_delivery" %} selected{% endif %}>{% translate "Remboursé à la remise" %}</option>
+            <option value="before"{% if form.purchase_payer.value == "before" %} selected{% endif %}>{% translate "Payé avant l'achat" %}</option>
+        </select>
+    </div>
+</div>
+
+<label class="inline-check" data-categories="document">
+    <input type="checkbox" name="hand_delivery"{% if form.hand_delivery.value %} checked{% endif %}>
+    <span>{% translate "Remise en main propre" %}</span>
+</label>
+
+<div class="field">
+    <label for="service_description">{% translate "Description" %}<span class="optional" data-categories="document carpool">{% translate "facultatif" %}</span></label>
+    <textarea id="service_description" name="description" rows="4" maxlength="1500"
+              placeholder="{% translate 'Décrivez le service.' %}"
+              data-ph-shopping-offer="{% translate 'Ce que vous pouvez rapporter, jusqu’à quel montant, depuis quelle ville ou quels magasins…' %}"
+              data-ph-shopping-request="{% translate 'Ce dont vous avez besoin : produit exact ou lien, prix approximatif, où le trouver…' %}"
+              data-ph-document-offer="{% translate 'Le trajet que vous faites en France et les documents que vous pouvez transporter…' %}"
+              data-ph-document-request="{% translate 'Le document à transporter (sans données personnelles) et à qui le remettre…' %}"
+              data-ph-airport-offer="{% translate 'Quand vous serez à l’aéroport et ce que vous pouvez récupérer ou remettre…' %}"
+              data-ph-airport-request="{% translate 'Ce qu’il faut récupérer ou remettre, à qui, et où l’apporter ensuite…' %}"
+              data-ph-welcome-offer="{% translate 'Où vous habitez et l’aide que vous pouvez apporter : accueil à l’aéroport, transport, premiers pas…' %}"
+              data-ph-welcome-request="{% translate 'Qui arrive (étudiant, famille…), quand, et l’aide dont il ou elle a besoin…' %}"
+              data-ph-carpool-offer="{% translate 'Point de rendez-vous, bagages acceptés, détours possibles…' %}"
+              data-ph-carpool-request="{% translate 'Souplesse sur l’heure, bagages, nombre de personnes…' %}"
+              data-ph-other-offer="{% translate 'Décrivez le service que vous proposez…' %}"
+              data-ph-other-request="{% translate 'Décrivez le service dont vous avez besoin…' %}"{% if form.description.errors %} aria-invalid="true"{% endif %}>{{ form.description.value|default:'' }}</textarea>
+    <span class="field-counter"></span>
+    {% include "posts/partials/_field_errors.html" with errors=form.description.errors %}
+</div>
+
+<fieldset class="field price-block">
+    <legend data-t-default="{% translate 'Rémunération' %}" data-t-request="{% translate 'Budget' %}">{% translate "Rémunération" %}</legend>
+    <div class="segmented">
+        <label><input type="radio" name="paid" value=""{% if not form.paid.value %} checked{% endif %}><span>{% icon "heart" 16 %}{% translate "Gratuit (entraide)" %}</span></label>
+        <label><input type="radio" name="paid" value="on"{% if form.paid.value %} checked{% endif %}><span data-t-default="{% translate 'Payant' %}" data-t-offer-carpool="{% translate 'Participation aux frais' %}" data-t-request="{% translate 'Je suis prêt(e) à payer' %}">{% translate "Payant" %}</span></label>
+    </div>
+
+    <div class="price-details" data-paid-details>
+        <div class="price-row price-row--two">
+            <div class="field">
+                <label for="service_price" data-t-default="{% translate 'Prix' %}" data-t-carpool="{% translate 'Par place' %}" data-t-request="{% translate 'Budget' %}">{% translate "Prix" %}<span class="optional" data-kinds="request">{% translate "facultatif" %}</span></label>
+                <input type="number" id="service_price" name="price" step="0.01" min="0.01" max="100000" inputmode="decimal"
+                       placeholder="{% translate 'Ex. : 10' %}" value="{{ form.price.value|default_if_none:'' }}"{% if form.price.errors %} aria-invalid="true"{% endif %}>
+            </div>
+            <div class="field">
+                <label for="service_currency">{% translate "Devise" %}</label>
+                <select id="service_currency" name="currency">
+                    {% for code, symbol in form.fields.currency.choices %}<option value="{{ code }}"{% if form.currency.value == code %} selected{% endif %}>{{ symbol }} · {{ code }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        {% include "posts/partials/_field_errors.html" with errors=form.price.errors %}
+        <label class="inline-check">
+            <input type="checkbox" name="price_negotiable"{% if form.price_negotiable.value %} checked{% endif %}>
+            <span>{% translate "Prix à discuter" %}</span>
+        </label>
+        <p class="price-safety" data-categories="carpool">{% icon "shield" 16 %}<span>{% translate "Covoiturage : seul le partage des frais (carburant, péages) est autorisé, sans bénéfice." %}</span></p>
+        <p class="price-safety" data-categories="shopping document airport welcome other">{% icon "shield" 16 %}<span>{% translate "Le site ne gère aucun paiement : vous vous arrangez directement. Ne payez jamais tout à l’avance." %}</span></p>
+    </div>
+</fieldset>

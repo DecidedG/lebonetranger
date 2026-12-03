@@ -415,7 +415,7 @@ def account(request):
 # Legal pages ---------------------------------------------------------------
 
 # Change this date whenever the text of a legal page changes.
-LEGAL_UPDATED = datetime.date(2026, 12, 1)
+LEGAL_UPDATED = datetime.date(2026, 12, 3)
 LEGAL_PAGES = {"legal", "terms", "privacy"}
 
 

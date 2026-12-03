@@ -2,7 +2,8 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import NOTES_MAX_LENGTH, ElderlyRequest, PackageRequest, TravelOffer
+from .airports import airport_choices
+from .models import NOTES_MAX_LENGTH, ElderlyRequest, PackageRequest, ServiceListing, TravelOffer
 from .pricing import MAX_PRICE
 
 PAST_DATE_MESSAGE = _("La date ne peut pas être dans le passé.")
@@ -359,3 +360,123 @@ class ElderlyRequestForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, for
     # Previously this method was indented inside Meta, so Django never ran it.
     def clean_flight_date(self):
         return self._check_future_date()
+
+
+# Airports from the list that are outside France (documents stay within France).
+_FOREIGN_AIRPORT_LABELS = {a["label"].casefold() for a in airport_choices() if a["country"] != "France"}
+
+MAX_SEATS = 8
+
+
+class ServiceForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
+    """Other services, offered or looked for. Which fields count depends on the type."""
+
+    class Meta:
+        model = ServiceListing
+        fields = [
+            "kind", "category", "custom_category", "title", "description",
+            "depart", "destination", "date", "time", "seats",
+            "item_value", "purchase_payer", "airport_direction", "hand_delivery",
+            "paid", "price", "currency", "price_negotiable",
+        ]
+        labels = {
+            "kind": _("Vous proposez ou vous cherchez ?"),
+            "category": _("Type de service"),
+            "custom_category": _("Quel service ?"),
+            "title": _("Titre"),
+            "description": _("Description"),
+            "depart": _("Départ"),
+            "destination": _("Arrivée"),
+            "date": _("Date"),
+            "time": _("Heure"),
+            "seats": _("Places"),
+            "item_value": _("Valeur approximative de l'achat"),
+            "purchase_payer": _("Paiement de l'achat"),
+            "airport_direction": _("Récupération ou remise"),
+            "hand_delivery": _("Remise en main propre"),
+            "paid": _("Payant"),
+            "price": _("Prix"),
+            "currency": _("Devise"),
+            "price_negotiable": _("Prix à discuter"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["currency"].required = False
+        self.fields["kind"].required = True
+        # The form can't know the type before it's chosen, so these are checked in clean().
+        for name in ("title", "date"):
+            self.fields[name].required = True
+
+    def clean(self):
+        data = super().clean()
+        category = data.get("category")
+        offer = data.get("kind") == ServiceListing.OFFER
+        if not category:
+            return data
+
+        # "Autre": the person names the service.
+        if category == ServiceListing.OTHER:
+            if not (data.get("custom_category") or "").strip():
+                self.add_error("custom_category", _("Indiquez de quel service il s'agit."))
+        else:
+            data["custom_category"] = ""
+
+        if category in ServiceListing.DESCRIPTION_REQUIRED and not (data.get("description") or "").strip():
+            self.add_error("description", _("Décrivez le service : c'est obligatoire pour ce type."))
+
+        # Places: a route, a single airport or city, or (for "Autre") whatever fits.
+        depart = (data.get("depart") or "").strip()
+        destination = (data.get("destination") or "").strip()
+        if category in ServiceListing.SINGLE_PLACE:
+            data["destination"] = ""
+            if not depart:
+                self.add_error("depart", _("Indiquez la ville ou l'aéroport."))
+        elif category != ServiceListing.OTHER:
+            if not depart:
+                self.add_error("depart", _("Indiquez le départ."))
+            if not destination:
+                self.add_error("destination", _("Indiquez l'arrivée."))
+        if depart and destination and _same_place(depart, destination):
+            self.add_error("destination", _("L'arrivée doit être différente du départ."))
+
+        if category == ServiceListing.DOCUMENT:
+            for name, value in (("depart", depart), ("destination", destination)):
+                if value.casefold() in _FOREIGN_AIRPORT_LABELS:
+                    self.add_error(name, _("Les documents se limitent aux trajets en France."))
+        else:
+            data["hand_delivery"] = True
+
+        if category == ServiceListing.CARPOOL:
+            seats = data.get("seats")
+            if not seats or not 1 <= seats <= MAX_SEATS:
+                self.add_error("seats", _("Indiquez un nombre de places entre 1 et 8."))
+            if offer and not data.get("time"):
+                self.add_error("time", _("Indiquez l'heure de départ."))
+        else:
+            data["seats"] = None
+
+        if category == ServiceListing.AIRPORT:
+            if not data.get("airport_direction"):
+                self.add_error("airport_direction", _("Choisissez récupération ou remise."))
+        else:
+            data["airport_direction"] = ""
+            if category != ServiceListing.CARPOOL:
+                data["time"] = None
+
+        if category == ServiceListing.SHOPPING:
+            _check_amount(self, "item_value", data.get("item_value"))
+        else:
+            data["item_value"] = None
+            data["purchase_payer"] = ""
+
+        # Price: offers are free or paid (a price or "à discuter"); requests may say "willing to pay".
+        _default_currency(data)
+        if data.get("paid"):
+            _check_amount(self, "price", data.get("price"))
+            if offer and data.get("price") is None and not data.get("price_negotiable") and "price" not in self.errors:
+                self.add_error("price", _("Indiquez un prix ou cochez « Prix à discuter »."))
+        else:
+            data["price"] = None
+            data["price_negotiable"] = False
+        return data

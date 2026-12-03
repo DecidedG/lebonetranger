@@ -179,6 +179,49 @@
         if (!other.hidden) other.focus();
     });
 
+    // ------------------------------------------------------------- services form: show what the type needs
+    function camel(key) { return key.replace(/-([a-z])/g, function (_m, c) { return c.toUpperCase(); }); }
+    // First match among: kind-category, category-kind, kind, category, default.
+    function pick(el, prefix, kind, cat) {
+        const keys = [kind + "-" + cat, cat + "-" + kind, kind, cat, "default"];
+        for (let i = 0; i < keys.length; i++) {
+            const value = el.dataset[camel(prefix + "-" + keys[i])];
+            if (value !== undefined) return value;
+        }
+        return null;
+    }
+    function syncService(form) {
+        const kindInput = form.querySelector('input[name="kind"]:checked');
+        const catInput = form.querySelector('input[name="category"]:checked');
+        const kind = kindInput ? kindInput.value : "request";
+        const cat = catInput ? catInput.value : "";
+        const paidInput = form.querySelector('input[name="paid"]:checked');
+        const paid = !!(paidInput && paidInput.value);
+
+        form.querySelectorAll("[data-categories], [data-kinds]").forEach(function (el) {
+            const cats = el.dataset.categories ? el.dataset.categories.split(" ") : null;
+            const kinds = el.dataset.kinds ? el.dataset.kinds.split(" ") : null;
+            el.hidden = (cats && cats.indexOf(cat) === -1) || (kinds && kinds.indexOf(kind) === -1);
+        });
+        form.querySelectorAll("[data-t-default], [data-t-offer], [data-t-request]").forEach(function (el) {
+            const text = pick(el, "t", kind, cat);
+            if (text === null) return;
+            const extra = el.querySelector(".optional");
+            el.textContent = text;
+            if (extra) el.appendChild(extra);
+        });
+        form.querySelectorAll("[data-ph-shopping], [data-ph-shopping-offer]").forEach(function (el) {
+            const text = pick(el, "ph", kind, cat);
+            if (text) el.placeholder = text;
+        });
+        const details = form.querySelector("[data-paid-details]");
+        if (details) details.hidden = !paid;
+    }
+    document.addEventListener("change", function (e) {
+        const form = e.target.closest && e.target.closest("[data-service-form]");
+        if (form) syncService(form);
+    });
+
     // ------------------------------------------------------------- airport not in the list (layovers)
     function setManual(button, on) {
         const input = document.getElementById(button.dataset.manualAirport);
@@ -345,6 +388,7 @@
         document.querySelectorAll("[data-reveals]").forEach(syncToggle);
         document.querySelectorAll("[data-stopovers]").forEach(syncStops);
         document.querySelectorAll("[data-shows], [data-hides]").forEach(syncShows);
+        document.querySelectorAll("[data-service-form]").forEach(syncService);
         refreshTags();
 
         // Success messages leave on their own; errors stay until closed.

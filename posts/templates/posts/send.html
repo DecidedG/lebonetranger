@@ -27,6 +27,7 @@
     <nav class="tabs" aria-label="{% translate 'Type de demande' %}">
         <a class="tab" href="?type=package" aria-selected="{% if active == 'package' %}true{% else %}false{% endif %}">{% icon "package" 18 %}{% translate "Un colis" %}</a>
         <a class="tab" href="?type=elderly" aria-selected="{% if active == 'elderly' %}true{% else %}false{% endif %}">{% icon "users" 18 %}{% translate "Un proche à accompagner" %}</a>
+        <a class="tab" href="{% url 'service_new' %}" aria-selected="false">{% icon "grid" 18 %}{% translate "Un service" %}</a>
     </nav>
 
     {% if active == "package" %}

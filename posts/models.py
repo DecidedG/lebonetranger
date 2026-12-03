@@ -132,6 +132,117 @@ class ElderlyRequest(RouteMixin, models.Model):
         indexes = [models.Index(fields=["flight_date"], name="elderlyrequest_date_idx")]
 
 
+class ServiceListing(models.Model):
+    """Services that are not a parcel or an accompaniment: buying something and
+    bringing it back, a document within France, an airport pickup or handover,
+    welcoming a newcomer, carpooling, or anything else. Offer or request."""
+
+    OFFER = "offer"
+    REQUEST = "request"
+    KIND_CHOICES = [(OFFER, _("Je propose")), (REQUEST, _("Je cherche"))]
+
+    SHOPPING = "shopping"
+    DOCUMENT = "document"
+    AIRPORT = "airport"
+    WELCOME = "welcome"
+    CARPOOL = "carpool"
+    OTHER = "other"
+    CATEGORY_CHOICES = [
+        (SHOPPING, _("Achat à rapporter")),
+        (DOCUMENT, _("Document (France)")),
+        (AIRPORT, _("Aéroport : récupération ou remise")),
+        (WELCOME, _("Accueil à l'arrivée")),
+        (CARPOOL, _("Covoiturage")),
+        (OTHER, _("Autre")),
+    ]
+    CATEGORY_ICONS = {
+        SHOPPING: "package", DOCUMENT: "mail", AIRPORT: "plane",
+        WELCOME: "users", CARPOOL: "car", OTHER: "edit",
+    }
+    # Types whose description must be filled in (offer and request).
+    DESCRIPTION_REQUIRED = {SHOPPING, AIRPORT, WELCOME, OTHER}
+    # Types with one place (an airport or a city) instead of a route.
+    SINGLE_PLACE = {AIRPORT, WELCOME}
+
+    PICKUP = "pickup"
+    DROPOFF = "dropoff"
+    DIRECTION_CHOICES = [(PICKUP, _("Récupération")), (DROPOFF, _("Remise"))]
+
+    PAYER_ON_DELIVERY = "on_delivery"
+    PAYER_BEFORE = "before"
+    PAYER_CHOICES = [
+        (PAYER_ON_DELIVERY, _("Remboursé à la remise")),
+        (PAYER_BEFORE, _("Payé avant l'achat")),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="services")
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=REQUEST)
+    category = models.CharField(max_length=10, choices=CATEGORY_CHOICES)
+    custom_category = models.CharField(max_length=60, blank=True)
+    title = models.CharField(max_length=120)
+    description = models.TextField(max_length=1500, blank=True)
+
+    depart = models.CharField(max_length=100, blank=True)
+    destination = models.CharField(max_length=100, blank=True)
+    date = models.DateField()
+    time = models.TimeField(null=True, blank=True)
+
+    seats = models.PositiveSmallIntegerField(null=True, blank=True)
+    item_value = _money_field()
+    purchase_payer = models.CharField(max_length=12, choices=PAYER_CHOICES, blank=True)
+    airport_direction = models.CharField(max_length=10, choices=DIRECTION_CHOICES, blank=True)
+    hand_delivery = models.BooleanField(default=True)
+
+    # Offers: free (mutual help / for carpooling: no cost share) or paid; requests:
+    # "willing to pay". Amount optional, or "à discuter".
+    paid = models.BooleanField(default=False)
+    price = _money_field()
+    currency = _currency_field()
+    price_negotiable = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["date"], name="servicelisting_date_idx")]
+
+    @property
+    def is_offer(self):
+        return self.kind == self.OFFER
+
+    @property
+    def category_label(self):
+        if self.category == self.OTHER and self.custom_category:
+            return self.custom_category
+        return self.get_category_display()
+
+    @property
+    def category_icon(self):
+        return self.CATEGORY_ICONS.get(self.category, "edit")
+
+    @property
+    def has_route(self):
+        return self.category not in self.SINGLE_PLACE
+
+    @property
+    def price_label(self):
+        carpool = self.category == self.CARPOOL
+        if self.is_offer:
+            if not self.paid:
+                return gettext("Gratuit") if not carpool else gettext("Gratuit (entraide)")
+            prefix = gettext("Participation aux frais") if carpool else ""
+        else:
+            if not self.paid:
+                return ""
+            prefix = gettext("Prêt(e) à payer")
+        parts = [prefix] if prefix else []
+        if self.price:
+            amount = format_money(self.price, self.currency)
+            parts.append(gettext("%(price)s/place") % {"price": amount} if carpool else amount)
+        if self.price_negotiable or not self.price:
+            parts.append(gettext("à discuter"))
+        return " · ".join(parts)
+
+
 class TravelOffer(RouteMixin, models.Model):
     PRICE_FREE = "free"
     PRICE_PER_KG = "per_kg"
@@ -217,6 +328,18 @@ class RouteAlert(models.Model):
         return f"{self.user} · {self.depart} → {self.destination} ({self.want})"
 
 
+# The announcement a report is about: exactly one of these is filled in.
+REPORT_TARGETS = ["package_request", "travel_offer", "elderly_request", "service_listing"]
+
+
+def _exactly_one(fields):
+    condition = None
+    for chosen in fields:
+        part = Q(**{f"{name}__isnull": name != chosen for name in fields})
+        condition = part if condition is None else condition | part
+    return condition
+
+
 class Report(models.Model):
 
     REASON_CHOICES = [
@@ -256,6 +379,14 @@ class Report(models.Model):
         related_name="reports"
     )
 
+    service_listing = models.ForeignKey(
+        "ServiceListing",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="reports"
+    )
+
     elderly_request = models.ForeignKey(
         "posts.ElderlyRequest",
         on_delete=models.CASCADE,
@@ -285,12 +416,14 @@ class Report(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=(
-                    Q(package_request__isnull=False, travel_offer__isnull=True, elderly_request__isnull=True)
-                    | Q(package_request__isnull=True, travel_offer__isnull=False, elderly_request__isnull=True)
-                    | Q(package_request__isnull=True, travel_offer__isnull=True, elderly_request__isnull=False)
-                ),
+                condition=_exactly_one(REPORT_TARGETS),
                 name="report_exactly_one_announcement"
+            ),
+
+            models.UniqueConstraint(
+                fields=["reporter", "service_listing"],
+                condition=Q(service_listing__isnull=False),
+                name="unique_reporter_service_listing"
             ),
 
             models.UniqueConstraint(

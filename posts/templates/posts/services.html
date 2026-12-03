@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n ui airports %}
+
+{% block title %}{% translate "Services" %} | LeBonEtranger{% endblock %}
+
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "grid" 16 %} {% translate "Entraide entre membres" %}</span>
+            <h1>{% translate "Services" %}</h1>
+            <p>{% translate "Un achat à rapporter, un document en France, un coup de main à l'aéroport, un accueil, un covoiturage… Proposez ou demandez." %}</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'service_new' %}?kind=offer" class="btn btn-light">{% icon "heart" %}{% translate "Je propose un service" %}</a>
+            <a href="{% url 'service_new' %}?kind=request" class="btn btn-light">{% icon "search" %}{% translate "Je cherche un service" %}</a>
+        </div>
+    </div>
+</section>
+
+<div class="container lift">
+    {% include "posts/partials/_listing_tabs.html" with current="services" %}
+
+    <nav class="service-filters" aria-label="{% translate 'Filtrer les services' %}">
+        <div class="tabs">
+            <a class="tab" href="?{{ kind_querystring }}"{% if not kind %} aria-selected="true"{% endif %}>{% translate "Tous" %}</a>
+            <a class="tab" href="?{{ kind_querystring }}{% if kind_querystring %}&amp;{% endif %}kind=offer"{% if kind == "offer" %} aria-selected="true"{% endif %}>{% translate "Offres" %}</a>
+            <a class="tab" href="?{{ kind_querystring }}{% if kind_querystring %}&amp;{% endif %}kind=request"{% if kind == "request" %} aria-selected="true"{% endif %}>{% translate "Demandes" %}</a>
+        </div>
+        <div class="category-chips">
+            <a class="chip{% if not category %} is-on{% endif %}" href="?{{ category_querystring }}">{% translate "Tous les types" %}</a>
+            {% for value, label, icon_name in categories %}
+                <a class="chip{% if category == value %} is-on{% endif %}" href="?{{ category_querystring }}{% if category_querystring %}&amp;{% endif %}category={{ value }}">{% icon icon_name 15 %}{{ label }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+
+    {% translate "Date" as date_label %}
+    {% url 'services' as reset_url %}
+    <div class="service-search">
+        {% include "posts/partials/_filters.html" with extra_hidden=True %}
+    </div>
+
+    <div class="results-meta">
+        <h2>{% translate "Services publiés" %}</h2>
+        <span>{% blocktranslate count counter=services.paginator.count %}{{ counter }} service{% plural %}{{ counter }} services{% endblocktranslate %}</span>
+    </div>
+
+    <div class="pass-list reveal">
+        {% for service in services %}
+            {% include "posts/partials/_pass_service.html" %}
+        {% empty %}
+            <div class="empty-state">
+                <div class="icon-circle">{% icon "grid" %}</div>
+                <h2>{% translate "Aucun service pour le moment" %}</h2>
+                <p>{% translate "Soyez le premier : proposez un coup de main ou demandez-en un." %}</p>
+                <a href="{% url 'service_new' %}" class="btn btn-primary">{% translate "Publier un service" %}</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% translate "Pages des services" as pager_label %}
+    {% include "posts/partials/_pagination.html" with page=services param="page" label=pager_label %}
+</div>
+{% endblock %}

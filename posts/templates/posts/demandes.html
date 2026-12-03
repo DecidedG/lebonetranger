@@ -20,6 +20,7 @@
 </section>
 
 <div class="container lift">
+    {% include "posts/partials/_listing_tabs.html" with current="demandes" %}
     {% translate "Date limite" as date_label %}
     {% translate "Nous vous écrirons dès que quelqu'un publie une demande sur ce trajet." as alert_hint %}
     {% url 'demandes' as reset_url %}

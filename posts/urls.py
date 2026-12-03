@@ -23,5 +23,10 @@ urlpatterns = [
     path("alertes/creer/", views.create_alert, name="create_alert"),
     path("alertes/<int:alert_id>/supprimer/", views.delete_alert, name="delete_alert"),
     path("annonces/<str:post_type>/<int:post_id>/",views.announcement_detail,name="announcement_detail"),
+    path("services/", views.services, name="services"),
+    path("services/publier/", views.service_new, name="service_new"),
+    path("services/<int:service_id>/modifier/", views.service_edit, name="service_edit"),
+    path("services/<int:service_id>/supprimer/", views.service_delete, name="service_delete"),
+    path("services/<int:post_id>/signaler/", views.report_post, {"post_type": "service"}, name="report_service"),
 
 ]

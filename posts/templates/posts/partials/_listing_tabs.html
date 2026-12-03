@@ -1,0 +1,7 @@
+{% load i18n ui %}
+{% comment %}Phones: switch between the listing pages (the bottom bar has no room for all of them).{% endcomment %}
+<nav class="listing-tabs" aria-label="{% translate 'Annonces' %}">
+    <a href="{% url 'offres' %}"{% if current == "offres" %} aria-current="page"{% endif %}>{% icon "plane" 16 %}{% translate "Voyageurs" %}</a>
+    <a href="{% url 'demandes' %}"{% if current == "demandes" %} aria-current="page"{% endif %}>{% icon "package" 16 %}{% translate "Demandes" %}</a>
+    <a href="{% url 'services' %}"{% if current == "services" %} aria-current="page"{% endif %}>{% icon "grid" 16 %}{% translate "Services" %}</a>
+</nav>

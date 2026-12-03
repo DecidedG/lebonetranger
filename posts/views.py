@@ -13,8 +13,8 @@ from django.views.decorators.http import require_POST
 
 from .airports import airport_search_term
 from .alerts import send_alerts
-from .forms import ElderlyRequestForm, ListingFilterForm, PackageRequestForm, TravelOfferForm
-from .models import ElderlyRequest, PackageRequest, Report, RouteAlert, TravelOffer
+from .forms import ElderlyRequestForm, ListingFilterForm, PackageRequestForm, ServiceForm, TravelOfferForm
+from .models import ElderlyRequest, PackageRequest, Report, RouteAlert, ServiceListing, TravelOffer
 from .routes import accompaniment_fits_search, trip_fits_search
 
 LISTINGS_PER_PAGE = 20
@@ -253,11 +253,13 @@ def my_listings(request):
     package_requests = PackageRequest.objects.filter(user=request.user).order_by("-date")
     travel_offers = TravelOffer.objects.filter(user=request.user).order_by("-date")
     elderly_requests = ElderlyRequest.objects.filter(user=request.user).order_by("-flight_date")
+    my_services = ServiceListing.objects.filter(user=request.user).order_by("-date")
 
     return render(request, "posts/my_listings.html", {
         "package_requests": package_requests,
         "travel_offers": travel_offers,
         "elderly_requests": elderly_requests,
+        "my_services": my_services,
         "today": timezone.localdate(),
     })
 
@@ -366,6 +368,7 @@ REPORTABLE = {
     "offer": {"model": TravelOffer, "field": "travel_offer", "listing_page": "offres"},
     "request": {"model": PackageRequest, "field": "package_request", "listing_page": "demandes"},
     "elderly": {"model": ElderlyRequest, "field": "elderly_request", "listing_page": "demandes"},
+    "service": {"model": ServiceListing, "field": "service_listing", "listing_page": "services"},
 }
 
 
@@ -374,6 +377,8 @@ def _announcement_title(post_type, announcement):
         return f"{announcement.airport} → {announcement.airport2}"
     if post_type == "request":
         return announcement.description
+    if post_type == "service":
+        return announcement.title
     return _("Accompagnement depuis %(airport)s") % {"airport": announcement.airport}
 
 
@@ -472,6 +477,15 @@ def announcement_detail(request, post_type, post_id):
         )
         announcement_label = _("Demande d'accompagnement")
 
+    elif post_type == "service":
+        announcement = get_object_or_404(
+            ServiceListing.objects.select_related("user"),
+            pk=post_id,
+            date__gte=today,
+            user__is_active=True,
+        )
+        announcement_label = _("Service")
+
     else:
         raise Http404(_("Type d'annonce introuvable."))
 
@@ -529,3 +543,83 @@ def delete_alert(request, alert_id):
         "origin": alert.depart, "destination": alert.destination,
     })
     return redirect(reverse("account") + "#alertes")
+
+
+# Services --------------------------------------------------------------------
+
+@login_required
+def services(request):
+    """Other services: shopping, documents (France), airport, welcome, carpooling, other."""
+    listings = _with_owner_rating(ServiceListing.objects).filter(date__gte=timezone.localdate())
+
+    kind = request.GET.get("kind", "")
+    if kind in dict(ServiceListing.KIND_CHOICES):
+        listings = listings.filter(kind=kind)
+    category = request.GET.get("category", "")
+    if category in dict(ServiceListing.CATEGORY_CHOICES):
+        listings = listings.filter(category=category)
+
+    form = ListingFilterForm(request.GET)
+    if form.is_valid():
+        cd = form.cleaned_data
+        if cd["origin"]:
+            listings = listings.filter(depart__icontains=airport_search_term(cd["origin"]))
+        if cd["destination"]:
+            listings = listings.filter(destination__icontains=airport_search_term(cd["destination"]))
+        if cd["date"]:
+            listings = listings.filter(date=cd["date"])
+        if cd["price"] == "free":
+            listings = listings.filter(paid=False)
+        elif cd["price"] == "paid":
+            listings = listings.filter(paid=True)
+
+    page = Paginator(listings.order_by("date", "-created_at"), LISTINGS_PER_PAGE).get_page(request.GET.get("page"))
+    return render(request, "posts/services.html", {
+        "services": page,
+        "form": form,
+        "kind": kind,
+        "category": category,
+        "kinds": ServiceListing.KIND_CHOICES,
+        "categories": [(value, label, ServiceListing.CATEGORY_ICONS[value])
+                       for value, label in ServiceListing.CATEGORY_CHOICES],
+        "querystring": _querystring_without(request, "page"),
+        "kind_querystring": _querystring_without(request, "page", "kind"),
+        "category_querystring": _querystring_without(request, "page", "category"),
+    })
+
+
+@login_required
+def service_new(request):
+    initial = {}
+    if request.GET.get("kind") in dict(ServiceListing.KIND_CHOICES):
+        initial["kind"] = request.GET["kind"]
+    if request.GET.get("category") in dict(ServiceListing.CATEGORY_CHOICES):
+        initial["category"] = request.GET["category"]
+    form = ServiceForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        service = form.save(commit=False)
+        service.user = request.user
+        service.save()
+        messages.success(request, _("Votre service a été publié."))
+        return redirect("services")
+    return render(request, "posts/service_form.html", {"form": form, "editing": False})
+
+
+@login_required
+def service_edit(request, service_id):
+    service = get_object_or_404(ServiceListing, id=service_id, user=request.user)
+    form = ServiceForm(request.POST or None, instance=service)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Votre service a été modifié."))
+        return redirect("my_listings")
+    return render(request, "posts/service_form.html", {"form": form, "editing": True, "service": service})
+
+
+@login_required
+@require_POST
+def service_delete(request, service_id):
+    service = get_object_or_404(ServiceListing, id=service_id, user=request.user)
+    service.delete()
+    messages.success(request, _("Votre service a été supprimé."))
+    return redirect("my_listings")
