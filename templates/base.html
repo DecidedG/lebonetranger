@@ -81,22 +81,7 @@
                 <details class="menu header-publish">
                     <summary class="btn btn-primary btn-sm">{% stable_label "Publier" "plus" %}</summary>
                     <div class="menu-panel">
-                        <a class="menu-item" href="{% url 'travel' %}">
-                            {% icon "plane" %}
-                            <span>{% translate "Je voyage" %}<small>{% translate "Proposer de la place dans mes bagages" %}</small></span>
-                        </a>
-                        <a class="menu-item" href="{% url 'send' %}">
-                            {% icon "package" %}
-                            <span>{% translate "J'ai besoin d'un voyageur" %}<small>{% translate "Envoyer un colis, faire accompagner un proche" %}</small></span>
-                        </a>
-                        <a class="menu-item" href="{% url 'service_new' %}">
-                            {% icon "grid" %}
-                            <span>{% translate "Un service" %}<small>{% translate "Achat, document, aéroport, accueil, covoiturage…" %}</small></span>
-                        </a>
-                        <a class="menu-item" href="{% url 'ticket_new' %}">
-                            {% icon "ticket" %}
-                            <span>{% translate "Un billet d'avion" %}<small>{% translate "Céder un billet ou en chercher un" %}</small></span>
-                        </a>
+                        {% include "_publish_menu_items.html" %}
                     </div>
                 </details>
 
@@ -180,7 +165,13 @@
 <nav class="dock" aria-label="{% translate 'Navigation mobile' %}">
     <a href="{% url 'home' %}"{% nav_current 'home' %}>{% icon "home" %}{% translate "Accueil" %}</a>
     <a href="{% url 'offres' %}"{% nav_current 'offres' %}>{% icon "plane" %}{% translate "Voyageurs" %}</a>
-    <a href="{% url 'send' %}" class="dock-publish"{% nav_current 'send' 'travel' %}>{% icon "plus" %}{% translate "Publier" %}</a>
+    <details class="menu dock-menu">
+        <summary class="dock-publish"{% nav_current 'send' 'travel' 'service_new' 'ticket_new' %}>{% icon "plus" %}{% translate "Publier" %}</summary>
+        <div class="menu-panel dock-panel">
+            <p class="dock-panel-title">{% translate "Que voulez-vous publier ?" %}</p>
+            {% include "_publish_menu_items.html" %}
+        </div>
+    </details>
     <a href="{% url 'demandes' %}"{% nav_current 'demandes' %}>{% icon "package" %}{% translate "Demandes" %}</a>
     <a href="{% url 'inbox' %}"{% nav_current 'inbox' 'chat' %}>
         {% icon "message" %}{% translate "Messages" %}

@@ -3104,3 +3104,6 @@ msgstr "For an offer, choose Carpooling or Other."
 
 msgid "Ex. : Paris"
 msgstr "E.g. Paris"
+
+msgid "Que voulez-vous publier ?"
+msgstr "What would you like to post?"

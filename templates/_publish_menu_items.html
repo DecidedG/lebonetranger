@@ -1,0 +1,17 @@
+{% load i18n ui %}
+    <a class="menu-item" href="{% url 'travel' %}">
+        {% icon "plane" %}
+        <span>{% translate "Je voyage" %}<small>{% translate "Proposer de la place dans mes bagages" %}</small></span>
+    </a>
+    <a class="menu-item" href="{% url 'send' %}">
+        {% icon "package" %}
+        <span>{% translate "J'ai besoin d'un voyageur" %}<small>{% translate "Envoyer un colis, faire accompagner un proche" %}</small></span>
+    </a>
+    <a class="menu-item" href="{% url 'service_new' %}">
+        {% icon "grid" %}
+        <span>{% translate "Un service" %}<small>{% translate "Achat, document, aéroport, accueil, covoiturage…" %}</small></span>
+    </a>
+    <a class="menu-item" href="{% url 'ticket_new' %}">
+        {% icon "ticket" %}
+        <span>{% translate "Un billet d'avion" %}<small>{% translate "Céder un billet ou en chercher un" %}</small></span>
+    </a>
