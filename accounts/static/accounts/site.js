@@ -203,7 +203,7 @@
             const kinds = el.dataset.kinds ? el.dataset.kinds.split(" ") : null;
             el.hidden = (cats && cats.indexOf(cat) === -1) || (kinds && kinds.indexOf(kind) === -1);
         });
-        form.querySelectorAll("[data-t-default], [data-t-offer], [data-t-request]").forEach(function (el) {
+        form.querySelectorAll("[data-t-default], [data-t-offer], [data-t-request], [data-t-sell], [data-t-seek]").forEach(function (el) {
             const text = pick(el, "t", kind, cat);
             if (text === null) return;
             const extra = el.querySelector(".optional");

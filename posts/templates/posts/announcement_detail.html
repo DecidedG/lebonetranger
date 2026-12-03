@@ -7,12 +7,13 @@
 {% with owner=announcement.user %}
 <section class="page-hero page-hero--compact">
     <div class="container">
-        <a class="back-link" href="{% if announcement_type == 'travel' %}{% url 'offres' %}{% elif announcement_type == 'service' %}{% url 'services' %}{% else %}{% url 'demandes' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
+        <a class="back-link" href="{% if announcement_type == 'travel' %}{% url 'offres' %}{% elif announcement_type == 'service' %}{% url 'services' %}{% elif announcement_type == 'ticket' %}{% url 'tickets' %}{% else %}{% url 'demandes' %}{% endif %}">{% icon "arrow-left" 16 %}{% translate "Retour aux annonces" %}</a>
         <span class="eyebrow">{{ announcement_label }}</span>
         <h1>
             {% if announcement_type == "travel" %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% elif announcement_type == "package" %}{{ announcement.depart }} → {{ announcement.destination }}
             {% elif announcement_type == "service" %}{{ announcement.title }}
+            {% elif announcement_type == "ticket" %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% elif announcement.airport2 %}{% include "posts/partials/_route_text.html" with listing=announcement %}
             {% else %}{% blocktranslate with airport=announcement.airport %}Départ de {{ airport }}{% endblocktranslate %}{% endif %}
         </h1>
@@ -51,6 +52,33 @@
                 {% if announcement.notes %}
                     <div class="detail-block"><h3>{% translate "Précisions" %}</h3><p>{{ announcement.notes }}</p></div>
                 {% endif %}
+            {% elif announcement_type == "ticket" %}
+                <span class="pass-tags">
+                    <span class="tag {% if announcement.is_sale %}tag--offer{% else %}tag--request{% endif %}">{% icon "ticket" %}{% if announcement.is_sale %}{% translate "Billet à céder" %}{% else %}{% translate "Recherche de billet" %}{% endif %}</span>
+                    {% include "posts/partials/_stop_tag.html" with listing=announcement %}
+                </span>
+                {% if announcement.stop_count %}
+                    <p class="detail-stops">{% icon "plane" 16 %}<span>{% blocktranslate count counter=announcement.stop_count with stops=announcement.stopovers|join:", " %}Escale : {{ stops }}{% plural %}Escales : {{ stops }}{% endblocktranslate %}</span></p>
+                {% endif %}
+                <div class="detail-facts">
+                    <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ announcement.date|date:"d/m/Y" }}{% if announcement.flexible_dates %} ({% translate "flexible" %}){% endif %}</strong></div>
+                    {% if announcement.time %}<div class="fact"><span>{% translate "Heure de départ" %}</span><strong>{{ announcement.time|time:"H:i" }}</strong></div>{% endif %}
+                    {% if announcement.airline %}<div class="fact"><span>{% translate "Compagnie aérienne" %}</span><strong>{{ announcement.airline }}</strong></div>{% endif %}
+                    {% if announcement.flight_numbers %}<div class="fact"><span>{% translate "Numéro de vol" %}</span><strong>{{ announcement.flights_display }}</strong></div>{% endif %}
+                    {% if announcement.is_sale %}<div class="fact"><span>{% translate "Classe" %}</span><strong>{{ announcement.get_cabin_display }}</strong></div>{% endif %}
+                    {% if announcement.baggage %}<div class="fact"><span>{% translate "Bagages inclus" %}</span><strong>{{ announcement.get_baggage_display }}</strong></div>{% endif %}
+                    <div class="fact"><span>{% translate "Nombre de billets" %}</span><strong>{{ announcement.tickets }}</strong></div>
+                    {% if announcement.price_label %}<div class="fact"><span>{% if announcement.is_sale %}{% translate "Prix de revente" %}{% else %}{% translate "Budget" %}{% endif %}</span><strong>{{ announcement.price_label }}</strong></div>{% endif %}
+                </div>
+                {% if announcement.is_sale %}
+                    <span class="pass-extra{% if announcement.name_change == 'to_check' %} pass-extra--warn{% endif %}">{% icon "check" %}{{ announcement.get_name_change_display }}</span>
+                {% endif %}
+                {% if announcement.description %}
+                    <div class="detail-block"><h3>{% translate "Détails" %}</h3><p>{{ announcement.description|linebreaksbr }}</p></div>
+                {% endif %}
+                <div class="notice notice-warning ticket-safety mt-3" role="note">
+                    <p>{% translate "Payez seulement après que la compagnie a confirmé le billet à votre nom, et vérifiez la réservation vous-même sur le site de la compagnie. Ne partagez jamais une référence de réservation en public." %}</p>
+                </div>
             {% elif announcement_type == "service" %}
                 <span class="pass-tags">
                     <span class="tag {% if announcement.is_offer %}tag--offer{% else %}tag--request{% endif %}">{% if announcement.is_offer %}{% translate "Offre" %}{% else %}{% translate "Demande" %}{% endif %}</span>

@@ -1008,6 +1008,9 @@ fieldset.price-block { margin: 0; padding: 0; border: 0; min-width: 0; }
 }
 .notice p + p { margin-top: 6px; }
 .notice-error, .error { background: var(--red-50); color: #a1342d; }
+.notice-warning { background: #fff4e2; color: #7a4f0c; border: 1px solid #f3d9a8; }
+.notice-warning p { margin: 0 0 4px; }
+.notice-warning svg { vertical-align: -3px; }
 .error { padding: 14px 16px; border-radius: var(--radius-sm); font-weight: 550; }
 .error p + p { margin-top: 6px; }
 .notice-success { background: var(--green-50); color: #1f6b4a; }
@@ -1072,6 +1075,9 @@ fieldset.price-block { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pass--elderly { --pass-color: var(--green); }
 .pass--service { --pass-color: #c27d0e; }
 .pass--service-offer { --pass-color: var(--blue-600); }
+.pass--ticket { --pass-color: var(--navy-600); }
+.pass--ticket-seek { --pass-color: #c27d0e; }
+.pass-extra--warn { background: #fff4e2 !important; color: #9a6412 !important; }
 
 /* Services: title, route line, offer / request tags */
 .service-title {
@@ -1120,6 +1126,9 @@ fieldset.field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .type-choice:hover span { border-color: var(--blue); }
 .type-choice input:checked + span { border-color: var(--navy); background: var(--blue-50); box-shadow: inset 0 0 0 1px var(--navy); }
 .type-choice input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.stack-tight { display: grid; gap: 8px; }
+.ticket-safety { margin-bottom: 16px; }
 
 /* Phones: switch between Voyageurs / Demandes / Services */
 .listing-tabs { display: none; }

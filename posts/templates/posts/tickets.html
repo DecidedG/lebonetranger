@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n ui airports %}
+
+{% block title %}{% translate "Billets d'avion" %} | LeBonEtranger{% endblock %}
+
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "ticket" 16 %} {% translate "Entre membres" %}</span>
+            <h1>{% translate "Billets d'avion" %}</h1>
+            <p>{% translate "Un billet que vous ne pouvez plus utiliser ? Cédez-le à un membre. Vous cherchez un vol ? Publiez votre recherche." %}</p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'ticket_new' %}?kind=sell" class="btn btn-light">{% icon "ticket" %}{% translate "Céder un billet" %}</a>
+            <a href="{% url 'ticket_new' %}?kind=seek" class="btn btn-light">{% icon "search" %}{% translate "Chercher un billet" %}</a>
+        </div>
+    </div>
+</section>
+
+<div class="container lift">
+    {% include "posts/partials/_listing_tabs.html" with current="tickets" %}
+
+    <div class="notice notice-warning ticket-safety" role="note">
+        <p><strong>{% icon "shield" 16 %} {% translate "Avant de payer un billet" %}</strong></p>
+        <p>{% translate "Payez seulement après que la compagnie a confirmé le billet à votre nom, et vérifiez la réservation vous-même sur le site de la compagnie. Ne partagez jamais une référence de réservation en public." %}</p>
+    </div>
+
+    <nav class="service-filters" aria-label="{% translate 'Filtrer les billets' %}">
+        <div class="tabs">
+            <a class="tab" href="?{{ kind_querystring }}"{% if not kind %} aria-selected="true"{% endif %}>{% translate "Tous" %}</a>
+            <a class="tab" href="?{{ kind_querystring }}{% if kind_querystring %}&amp;{% endif %}kind=sell"{% if kind == "sell" %} aria-selected="true"{% endif %}>{% translate "À céder" %}</a>
+            <a class="tab" href="?{{ kind_querystring }}{% if kind_querystring %}&amp;{% endif %}kind=seek"{% if kind == "seek" %} aria-selected="true"{% endif %}>{% translate "Recherchés" %}</a>
+        </div>
+    </nav>
+
+    {% translate "Date du vol" as date_label %}
+    {% url 'tickets' as reset_url %}
+    {% include "posts/partials/_filters.html" with hide_price=True %}
+
+    <div class="results-meta">
+        <h2>{% translate "Annonces de billets" %}</h2>
+        <span>{% blocktranslate count counter=tickets.paginator.count %}{{ counter }} annonce{% plural %}{{ counter }} annonces{% endblocktranslate %}</span>
+    </div>
+
+    <div class="pass-list reveal">
+        {% for ticket in tickets %}
+            {% include "posts/partials/_pass_ticket.html" %}
+        {% empty %}
+            <div class="empty-state">
+                <div class="icon-circle">{% icon "ticket" %}</div>
+                <h2>{% translate "Aucun billet pour le moment" %}</h2>
+                <p>{% translate "Publiez le premier : un billet à céder ou le vol que vous cherchez." %}</p>
+                <a href="{% url 'ticket_new' %}" class="btn btn-primary">{% translate "Publier un billet" %}</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% translate "Pages des billets" as pager_label %}
+    {% include "posts/partials/_pagination.html" with page=tickets param="page" label=pager_label %}
+</div>
+{% endblock %}

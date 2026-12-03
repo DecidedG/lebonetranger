@@ -17,6 +17,7 @@
         <input type="text" id="date" name="date" data-date="future" autocomplete="off"
                placeholder="{% translate 'JJ/MM/AAAA' %}" value="{{ request.GET.date|default:'' }}">
     </div>
+    {% if not hide_price %}
     <div class="field">
         <label for="price-filter">{% translate "Prix" %}</label>
         <select id="price-filter" name="price">
@@ -25,6 +26,7 @@
             <option value="paid"{% if request.GET.price == "paid" %} selected{% endif %}>{% translate "Payant" %}</option>
         </select>
     </div>
+    {% endif %}
     <div class="filter-actions">
         <button type="submit" class="btn btn-primary">{% icon "search" %}{% translate "Rechercher" %}</button>
         {% if request.GET.origin or request.GET.destination or request.GET.date or request.GET.price %}

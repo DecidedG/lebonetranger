@@ -1,0 +1,44 @@
+{% load i18n ui %}
+<article class="pass pass--ticket{% if not ticket.is_sale %} pass--ticket-seek{% endif %}">
+    <div class="pass-main">
+        <div class="pass-top">
+            <span class="pass-tags">
+                <span class="tag {% if ticket.is_sale %}tag--offer{% else %}tag--request{% endif %}">{% icon "ticket" %}{% if ticket.is_sale %}{% translate "Billet à céder" %}{% else %}{% translate "Recherche de billet" %}{% endif %}</span>
+                {% include "posts/partials/_stop_tag.html" with listing=ticket %}
+                {% if ticket.price_label %}<span class="tag tag--price">{{ ticket.price_label }}</span>{% endif %}
+            </span>
+            <span class="posted">{% blocktranslate with date=ticket.created_at|date:"d/m/Y" %}Publié le {{ date }}{% endblocktranslate %}</span>
+        </div>
+        <a class="route" href="{% url 'announcement_detail' 'ticket' ticket.id %}">
+            {% include "posts/partials/_route.html" with listing=ticket %}
+        </a>
+        <div class="pass-facts">
+            <div class="fact"><span>{% translate "Date du vol" %}</span><strong>{{ ticket.date|date:"d/m/Y" }}{% if ticket.flexible_dates %} ±{% endif %}</strong></div>
+            {% if ticket.time %}<div class="fact"><span>{% translate "Départ" %}</span><strong>{{ ticket.time|time:"H:i" }}</strong></div>{% endif %}
+            {% if ticket.flight_numbers %}<div class="fact"><span>{% translate "Vol" %}</span><strong>{% if ticket.airline %}{{ ticket.airline }} · {% endif %}{{ ticket.flights_display }}</strong></div>{% endif %}
+            {% if ticket.is_sale %}<div class="fact"><span>{% translate "Classe" %}</span><strong>{{ ticket.get_cabin_display }}</strong></div>{% endif %}
+            {% if ticket.tickets > 1 %}<div class="fact"><span>{% translate "Billets" %}</span><strong>{{ ticket.tickets }}</strong></div>{% endif %}
+        </div>
+        {% if ticket.is_sale %}
+            <span class="pass-extra{% if ticket.name_change == 'to_check' %} pass-extra--warn{% endif %}">{% icon "check" %}{{ ticket.get_name_change_display }}</span>
+        {% endif %}
+        {% if ticket.description %}
+            <p class="pass-notes"><b>{% translate "Détails" %}</b>{{ ticket.description|truncatechars:200 }}</p>
+        {% endif %}
+    </div>
+    <div class="pass-stub">
+        {% include "posts/partials/_person.html" with owner=ticket.user rating_count=ticket.rating_count average_rating=ticket.average_rating %}
+        <div class="pass-actions">
+            {% if ticket.user == request.user %}
+                <a href="{% url 'ticket_edit' ticket.id %}" class="btn btn-outline btn-sm">{% icon "edit" %}{% translate "Modifier" %}</a>
+                <form method="POST" action="{% url 'ticket_delete' ticket.id %}" data-confirm="{% translate 'Voulez-vous vraiment supprimer cette annonce ?' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">{% icon "trash" %}{% translate "Supprimer" %}</button>
+                </form>
+            {% else %}
+                <a href="{% url 'start_conversation' ticket.user.id %}" class="btn btn-primary btn-sm">{% icon "message" %}{% translate "Contacter" %}</a>
+                <a href="{% url 'report_ticket' ticket.id %}" class="report-link">{% icon "flag" %}{% translate "Signaler" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

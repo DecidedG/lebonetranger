@@ -2809,3 +2809,214 @@ msgid "%(counter)s service"
 msgid_plural "%(counter)s services"
 msgstr[0] "%(counter)s service"
 msgstr[1] "%(counter)s services"
+
+msgid "Vous cédez ou vous cherchez un billet ?"
+msgstr "Are you passing on a ticket or looking for one?"
+
+msgid "Dates flexibles"
+msgstr "Flexible dates"
+
+msgid "Compagnie aérienne"
+msgstr "Airline"
+
+msgid "Classe"
+msgstr "Class"
+
+msgid "Bagages inclus"
+msgstr "Baggage included"
+
+msgid "Nombre de billets"
+msgstr "Number of tickets"
+
+msgid "Changement de nom du passager"
+msgstr "Passenger name change"
+
+msgid "Entre 1 et 9 billets."
+msgstr "Between 1 and 9 tickets."
+
+msgid "Indiquez la compagnie aérienne."
+msgstr "Enter the airline."
+
+msgid "Indiquez le numéro du vol."
+msgstr "Enter the flight number."
+
+msgid "Indiquez si le nom du passager peut être changé."
+msgstr "Say whether the passenger name can be changed."
+
+msgid "Indiquez le prix de revente ou cochez « Prix à discuter »."
+msgstr "Enter the resale price or tick \"Price negotiable\"."
+
+msgid "Je cède un billet"
+msgstr "I'm passing on a ticket"
+
+msgid "Je cherche un billet"
+msgstr "I'm looking for a ticket"
+
+msgid "Économique"
+msgstr "Economy"
+
+msgid "Premium économique"
+msgstr "Premium economy"
+
+msgid "Affaires"
+msgstr "Business"
+
+msgid "Première"
+msgstr "First"
+
+msgid "Bagage cabine seulement"
+msgstr "Cabin bag only"
+
+msgid "1 bagage en soute"
+msgstr "1 checked bag"
+
+msgid "2 bagages en soute"
+msgstr "2 checked bags"
+
+msgid "Changement de nom confirmé par la compagnie"
+msgstr "Name change confirmed by the airline"
+
+msgid "Changement de nom à vérifier"
+msgstr "Name change to be checked"
+
+#, python-format
+msgid "Budget max. %(price)s"
+msgstr "Max budget %(price)s"
+
+msgid "Billet à céder"
+msgstr "Ticket for sale"
+
+msgid "Recherche de billet"
+msgstr "Looking for a ticket"
+
+msgid "flexible"
+msgstr "flexible"
+
+msgid "Prix de revente"
+msgstr "Resale price"
+
+msgid "Payez seulement après que la compagnie a confirmé le billet à votre nom, et vérifiez la réservation vous-même sur le site de la compagnie. Ne partagez jamais une référence de réservation en public."
+msgstr "Only pay once the airline has confirmed the ticket in your name, and check the booking yourself on the airline's website. Never share a booking reference publicly."
+
+msgid "Mes billets"
+msgstr "My flight tickets"
+
+msgid "Voulez-vous vraiment supprimer cette annonce ?"
+msgstr "Do you really want to delete this listing?"
+
+msgid "Vous n'avez publié aucune annonce de billet."
+msgstr "You haven't posted any flight ticket listing."
+
+msgid "Publier un billet"
+msgstr "Post a flight ticket"
+
+msgid "Billets"
+msgstr "Flight tickets"
+
+msgid "Dates flexibles (quelques jours avant ou après)"
+msgstr "Flexible dates (a few days before or after)"
+
+msgid "Ex. : Middle East Airlines"
+msgstr "E.g. Middle East Airlines"
+
+msgid "Confirmé par la compagnie"
+msgstr "Confirmed by the airline"
+
+msgid "À vérifier avec la compagnie"
+msgstr "To be checked with the airline"
+
+msgid "La plupart des billets sont nominatifs : sans changement de nom possible, ils ne peuvent pas être utilisés par quelqu’un d’autre."
+msgstr "Most tickets are in the passenger's name: if the name can't be changed, nobody else can use them."
+
+msgid "Budget maximum"
+msgstr "Maximum budget"
+
+msgid "Prix (pour tous les billets)"
+msgstr "Price (for all tickets)"
+
+msgid "Ex. : 250"
+msgstr "E.g. 250"
+
+msgid "Ex. : vol direct, siège côté hublot, raison de la revente…"
+msgstr "E.g. direct flight, window seat, why you're selling…"
+
+msgid "N’écrivez jamais la référence de réservation (code PNR) ni le numéro du billet : avec eux, n’importe qui peut modifier ou annuler la réservation."
+msgstr "Never write the booking reference (PNR code) or the ticket number: with them, anyone can change or cancel the booking."
+
+msgid "Un billet"
+msgstr "A ticket"
+
+msgid "Modifier l'annonce de billet"
+msgstr "Edit the ticket listing"
+
+msgid "Billets d'avion"
+msgstr "Flight tickets"
+
+msgid "Cédez un billet que vous ne pouvez plus utiliser, ou cherchez-en un. Seulement les informations du vol et le prix : jamais la référence de réservation."
+msgstr "Pass on a ticket you can no longer use, or look for one. Only the flight details and the price: never the booking reference."
+
+msgid "Votre billet"
+msgstr "Your ticket"
+
+msgid "Publier mon annonce"
+msgstr "Post my listing"
+
+msgid "Entre membres"
+msgstr "Between members"
+
+msgid "Un billet que vous ne pouvez plus utiliser ? Cédez-le à un membre. Vous cherchez un vol ? Publiez votre recherche."
+msgstr "Got a ticket you can no longer use? Pass it on to a member. Looking for a flight? Post what you're looking for."
+
+msgid "Céder un billet"
+msgstr "Sell a ticket"
+
+msgid "Chercher un billet"
+msgstr "Look for a ticket"
+
+msgid "Avant de payer un billet"
+msgstr "Before paying for a ticket"
+
+msgid "Filtrer les billets"
+msgstr "Filter tickets"
+
+msgid "À céder"
+msgstr "For sale"
+
+msgid "Recherchés"
+msgstr "Wanted"
+
+msgid "Annonces de billets"
+msgstr "Ticket listings"
+
+msgid "Aucun billet pour le moment"
+msgstr "No tickets yet"
+
+msgid "Publiez le premier : un billet à céder ou le vol que vous cherchez."
+msgstr "Post the first one: a ticket for sale or the flight you're looking for."
+
+msgid "Pages des billets"
+msgstr "Ticket pages"
+
+msgid "Billet d'avion"
+msgstr "Flight ticket"
+
+msgid "Votre annonce de billet a été publiée."
+msgstr "Your ticket listing has been posted."
+
+msgid "Votre annonce de billet a été modifiée."
+msgstr "Your ticket listing has been updated."
+
+msgid "Votre annonce de billet a été supprimée."
+msgstr "Your ticket listing has been deleted."
+
+msgid "Un billet d'avion"
+msgstr "A flight ticket"
+
+msgid "Céder un billet ou en chercher un"
+msgstr "Sell a ticket or look for one"
+
+#, python-format
+msgid "%(counter)s annonce"
+msgid_plural "%(counter)s annonces"
+msgstr[0] "%(counter)s listing"
+msgstr[1] "%(counter)s listings"

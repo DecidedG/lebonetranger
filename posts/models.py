@@ -243,6 +243,79 @@ class ServiceListing(models.Model):
         return " · ".join(parts)
 
 
+class TicketListing(RouteMixin, models.Model):
+    """Plane tickets passed on between members, or looked for. Only flight
+    details and a price: never a booking reference."""
+
+    SELL = "sell"
+    SEEK = "seek"
+    KIND_CHOICES = [(SELL, _("Je cède un billet")), (SEEK, _("Je cherche un billet"))]
+
+    CABIN_CHOICES = [
+        ("economy", _("Économique")),
+        ("premium", _("Premium économique")),
+        ("business", _("Affaires")),
+        ("first", _("Première")),
+    ]
+    BAGGAGE_CHOICES = [
+        ("cabin", _("Bagage cabine seulement")),
+        ("one", _("1 bagage en soute")),
+        ("two", _("2 bagages en soute")),
+    ]
+    NAME_CONFIRMED = "confirmed"
+    NAME_TO_CHECK = "to_check"
+    NAME_CHANGE_CHOICES = [
+        (NAME_CONFIRMED, _("Changement de nom confirmé par la compagnie")),
+        (NAME_TO_CHECK, _("Changement de nom à vérifier")),
+    ]
+    MAX_TICKETS = 9
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tickets")
+    kind = models.CharField(max_length=4, choices=KIND_CHOICES, default=SELL)
+
+    airport = models.CharField(max_length=200)
+    airport2 = models.CharField(max_length=200)
+    stopover1 = models.CharField(max_length=200, blank=True)
+    stopover2 = models.CharField(max_length=200, blank=True)
+    stopover1_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
+    stopover2_flight = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
+
+    date = models.DateField()
+    time = models.TimeField(null=True, blank=True)
+    flexible_dates = models.BooleanField(default=False)
+    airline = models.CharField(max_length=60, blank=True)
+    flight_number = models.CharField(max_length=FLIGHT_NUMBER_MAX_LENGTH, blank=True)
+    cabin = models.CharField(max_length=10, choices=CABIN_CHOICES, default="economy")
+    baggage = models.CharField(max_length=5, choices=BAGGAGE_CHOICES, blank=True)
+    tickets = models.PositiveSmallIntegerField(default=1)
+    name_change = models.CharField(max_length=10, choices=NAME_CHANGE_CHOICES, blank=True)
+
+    # Sellers: the resale price (or "à discuter"); seekers: an optional maximum budget.
+    price = _money_field()
+    currency = _currency_field()
+    price_negotiable = models.BooleanField(default=False)
+    description = models.TextField(max_length=1000, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["date"], name="ticketlisting_date_idx")]
+
+    @property
+    def is_sale(self):
+        return self.kind == self.SELL
+
+    @property
+    def price_label(self):
+        if self.is_sale:
+            parts = [format_money(self.price, self.currency)] if self.price else []
+        else:
+            parts = [gettext("Budget max. %(price)s") % {"price": format_money(self.price, self.currency)}] if self.price else []
+        if self.price_negotiable or (self.is_sale and not self.price):
+            parts.append(gettext("à discuter"))
+        return " · ".join(parts)
+
+
 class TravelOffer(RouteMixin, models.Model):
     PRICE_FREE = "free"
     PRICE_PER_KG = "per_kg"
@@ -329,7 +402,7 @@ class RouteAlert(models.Model):
 
 
 # The announcement a report is about: exactly one of these is filled in.
-REPORT_TARGETS = ["package_request", "travel_offer", "elderly_request", "service_listing"]
+REPORT_TARGETS = ["package_request", "travel_offer", "elderly_request", "service_listing", "ticket_listing"]
 
 
 def _exactly_one(fields):
@@ -379,6 +452,14 @@ class Report(models.Model):
         related_name="reports"
     )
 
+    ticket_listing = models.ForeignKey(
+        "TicketListing",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="reports"
+    )
+
     service_listing = models.ForeignKey(
         "ServiceListing",
         on_delete=models.CASCADE,
@@ -418,6 +499,12 @@ class Report(models.Model):
             models.CheckConstraint(
                 condition=_exactly_one(REPORT_TARGETS),
                 name="report_exactly_one_announcement"
+            ),
+
+            models.UniqueConstraint(
+                fields=["reporter", "ticket_listing"],
+                condition=Q(ticket_listing__isnull=False),
+                name="unique_reporter_ticket_listing"
             ),
 
             models.UniqueConstraint(

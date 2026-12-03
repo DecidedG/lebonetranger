@@ -13,8 +13,8 @@ from django.views.decorators.http import require_POST
 
 from .airports import airport_search_term
 from .alerts import send_alerts
-from .forms import ElderlyRequestForm, ListingFilterForm, PackageRequestForm, ServiceForm, TravelOfferForm
-from .models import ElderlyRequest, PackageRequest, Report, RouteAlert, ServiceListing, TravelOffer
+from .forms import ElderlyRequestForm, ListingFilterForm, PackageRequestForm, ServiceForm, TicketForm, TravelOfferForm
+from .models import ElderlyRequest, PackageRequest, Report, RouteAlert, ServiceListing, TicketListing, TravelOffer
 from .routes import accompaniment_fits_search, trip_fits_search
 
 LISTINGS_PER_PAGE = 20
@@ -254,12 +254,14 @@ def my_listings(request):
     travel_offers = TravelOffer.objects.filter(user=request.user).order_by("-date")
     elderly_requests = ElderlyRequest.objects.filter(user=request.user).order_by("-flight_date")
     my_services = ServiceListing.objects.filter(user=request.user).order_by("-date")
+    my_tickets = TicketListing.objects.filter(user=request.user).order_by("-date")
 
     return render(request, "posts/my_listings.html", {
         "package_requests": package_requests,
         "travel_offers": travel_offers,
         "elderly_requests": elderly_requests,
         "my_services": my_services,
+        "my_tickets": my_tickets,
         "today": timezone.localdate(),
     })
 
@@ -369,6 +371,7 @@ REPORTABLE = {
     "request": {"model": PackageRequest, "field": "package_request", "listing_page": "demandes"},
     "elderly": {"model": ElderlyRequest, "field": "elderly_request", "listing_page": "demandes"},
     "service": {"model": ServiceListing, "field": "service_listing", "listing_page": "services"},
+    "ticket": {"model": TicketListing, "field": "ticket_listing", "listing_page": "tickets"},
 }
 
 
@@ -379,6 +382,8 @@ def _announcement_title(post_type, announcement):
         return announcement.description
     if post_type == "service":
         return announcement.title
+    if post_type == "ticket":
+        return f"{announcement.airport} → {announcement.airport2}"
     return _("Accompagnement depuis %(airport)s") % {"airport": announcement.airport}
 
 
@@ -485,6 +490,15 @@ def announcement_detail(request, post_type, post_id):
             user__is_active=True,
         )
         announcement_label = _("Service")
+
+    elif post_type == "ticket":
+        announcement = get_object_or_404(
+            TicketListing.objects.select_related("user"),
+            pk=post_id,
+            date__gte=today,
+            user__is_active=True,
+        )
+        announcement_label = _("Billet d'avion")
 
     else:
         raise Http404(_("Type d'annonce introuvable."))
@@ -622,4 +636,69 @@ def service_delete(request, service_id):
     service = get_object_or_404(ServiceListing, id=service_id, user=request.user)
     service.delete()
     messages.success(request, _("Votre service a été supprimé."))
+    return redirect("my_listings")
+
+
+# Plane tickets -----------------------------------------------------------------
+
+@login_required
+def tickets(request):
+    """Plane tickets passed on between members, or looked for."""
+    listings = _with_owner_rating(TicketListing.objects).filter(date__gte=timezone.localdate())
+    kind = request.GET.get("kind", "")
+    if kind in dict(TicketListing.KIND_CHOICES):
+        listings = listings.filter(kind=kind)
+
+    form = ListingFilterForm(request.GET)
+    if form.is_valid():
+        cd = form.cleaned_data
+        if cd["origin"]:
+            listings = listings.filter(airport__icontains=airport_search_term(cd["origin"]))
+        if cd["destination"]:
+            listings = listings.filter(airport2__icontains=airport_search_term(cd["destination"]))
+        if cd["date"]:
+            listings = listings.filter(date=cd["date"])
+
+    page = Paginator(listings.order_by("date", "-created_at"), LISTINGS_PER_PAGE).get_page(request.GET.get("page"))
+    return render(request, "posts/tickets.html", {
+        "tickets": page,
+        "form": form,
+        "kind": kind,
+        "querystring": _querystring_without(request, "page"),
+        "kind_querystring": _querystring_without(request, "page", "kind"),
+    })
+
+
+@login_required
+def ticket_new(request):
+    initial = {}
+    if request.GET.get("kind") in dict(TicketListing.KIND_CHOICES):
+        initial["kind"] = request.GET["kind"]
+    form = TicketForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        ticket = form.save(commit=False)
+        ticket.user = request.user
+        ticket.save()
+        messages.success(request, _("Votre annonce de billet a été publiée."))
+        return redirect("tickets")
+    return render(request, "posts/ticket_form.html", {"form": form, "editing": False})
+
+
+@login_required
+def ticket_edit(request, ticket_id):
+    ticket = get_object_or_404(TicketListing, id=ticket_id, user=request.user)
+    form = TicketForm(request.POST or None, instance=ticket)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Votre annonce de billet a été modifiée."))
+        return redirect("my_listings")
+    return render(request, "posts/ticket_form.html", {"form": form, "editing": True, "ticket": ticket})
+
+
+@login_required
+@require_POST
+def ticket_delete(request, ticket_id):
+    ticket = get_object_or_404(TicketListing, id=ticket_id, user=request.user)
+    ticket.delete()
+    messages.success(request, _("Votre annonce de billet a été supprimée."))
     return redirect("my_listings")

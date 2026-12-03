@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .airports import airport_choices
-from .models import NOTES_MAX_LENGTH, ElderlyRequest, PackageRequest, ServiceListing, TravelOffer
+from .models import NOTES_MAX_LENGTH, ElderlyRequest, PackageRequest, ServiceListing, TicketListing, TravelOffer
 from .pricing import MAX_PRICE
 
 PAST_DATE_MESSAGE = _("La date ne peut pas être dans le passé.")
@@ -31,7 +31,7 @@ class RouteFormMixin:
     """Departure (airport), arrival (airport2) and up to two optional layovers,
     each with the number of the connecting flight that leaves from it."""
 
-    def _clean_route(self, cleaned_data, need_connecting_flights=False):
+    def _clean_route(self, cleaned_data, need_connecting_flights=False, keep_flights=False):
         stops = []
         for n in (1, 2):
             stop = (cleaned_data.get(f"stopover{n}") or "").strip()
@@ -42,7 +42,7 @@ class RouteFormMixin:
         for i, n in enumerate((1, 2)):
             stop, flight = stops[i][1:] if i < len(stops) else ("", "")
             cleaned_data[f"stopover{n}"] = stop
-            cleaned_data[f"stopover{n}_flight"] = flight if need_connecting_flights else ""
+            cleaned_data[f"stopover{n}_flight"] = flight if (need_connecting_flights or keep_flights) else ""
             if stop and need_connecting_flights and not flight:
                 self.add_error(f"stopover{n}_flight", _("Indiquez le numéro du vol de correspondance."))
 
@@ -480,3 +480,75 @@ class ServiceForm(PlainInitialMixin, FutureDateMixin, forms.ModelForm):
             data["price"] = None
             data["price_negotiable"] = False
         return data
+
+
+class TicketForm(RouteFormMixin, PlainInitialMixin, FutureDateMixin, forms.ModelForm):
+    """Plane tickets: sellers give the flight and a price; seekers give a route,
+    a date and an optional budget. Never a booking reference."""
+
+    class Meta:
+        model = TicketListing
+        fields = [
+            "kind", "airport", "airport2", "stopover1", "stopover1_flight", "stopover2", "stopover2_flight",
+            "date", "time", "flexible_dates", "airline", "flight_number", "cabin", "baggage", "tickets",
+            "name_change", "price", "currency", "price_negotiable", "description",
+        ]
+        labels = {
+            "kind": _("Vous cédez ou vous cherchez un billet ?"),
+            "airport": _("Aéroport de départ"),
+            "airport2": _("Aéroport d'arrivée"),
+            "date": _("Date du vol"),
+            "time": _("Heure de départ"),
+            "flexible_dates": _("Dates flexibles"),
+            "airline": _("Compagnie aérienne"),
+            "flight_number": _("Numéro du vol"),
+            "cabin": _("Classe"),
+            "baggage": _("Bagages inclus"),
+            "tickets": _("Nombre de billets"),
+            "name_change": _("Changement de nom du passager"),
+            "price": _("Prix"),
+            "currency": _("Devise"),
+            "price_negotiable": _("Prix à discuter"),
+            "description": _("Informations complémentaires"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("currency", "cabin", "tickets", "stopover1", "stopover2"):
+            self.fields[name].required = False
+
+    def clean(self):
+        data = super().clean()
+        sale = data.get("kind") == TicketListing.SELL
+        data["flight_number"] = normalize_flight_numbers(data.get("flight_number"))
+        _default_currency(data)
+        if not data.get("cabin"):
+            data["cabin"] = "economy"
+        tickets = data.get("tickets") or 1
+        if not 1 <= tickets <= TicketListing.MAX_TICKETS:
+            self.add_error("tickets", _("Entre 1 et 9 billets."))
+        data["tickets"] = tickets
+
+        if sale:
+            if not data.get("time"):
+                self.add_error("time", _("Indiquez l'heure de départ."))
+            if not (data.get("airline") or "").strip():
+                self.add_error("airline", _("Indiquez la compagnie aérienne."))
+            if not data.get("flight_number"):
+                self.add_error("flight_number", _("Indiquez le numéro du vol."))
+            if not data.get("name_change"):
+                self.add_error("name_change", _("Indiquez si le nom du passager peut être changé."))
+            data["flexible_dates"] = False
+            _check_amount(self, "price", data.get("price"))
+            if data.get("price") is None and not data.get("price_negotiable") and "price" not in self.errors:
+                self.add_error("price", _("Indiquez le prix de revente ou cochez « Prix à discuter »."))
+            return self._clean_route(data, keep_flights=True)
+
+        # Looking for a ticket: a route, a date (possibly flexible) and a budget.
+        for name in ("airline", "flight_number", "name_change", "baggage"):
+            data[name] = ""
+        data["time"] = None
+        data["stopover1"] = data["stopover2"] = ""
+        data["stopover1_flight"] = data["stopover2_flight"] = ""
+        _check_amount(self, "price", data.get("price"))
+        return self._clean_route(data)

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n ui airports %}
+
+{% block title %}{% if editing %}{% translate "Modifier l'annonce de billet" %}{% else %}{% translate "Publier un billet" %}{% endif %} | LeBonEtranger{% endblock %}
+{% block body_class %}no-dock{% endblock %}
+
+{% block extra_css %}{% airport_picker_assets %}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+    <div class="container container-form page-hero-inner">
+        <div>
+            <span class="eyebrow">{% icon "ticket" 16 %} {% translate "Billets d'avion" %}</span>
+            <h1>{% if editing %}{% translate "Modifier l'annonce de billet" %}{% else %}{% translate "Publier un billet" %}{% endif %}</h1>
+            <p>{% translate "Cédez un billet que vous ne pouvez plus utiliser, ou cherchez-en un. Seulement les informations du vol et le prix : jamais la référence de réservation." %}</p>
+        </div>
+    </div>
+</section>
+
+<div class="container container-form lift">
+    <form method="POST" class="card" id="ticket-form" novalidate data-validate data-service-form>
+        {% csrf_token %}
+        <div class="card-body stack">
+            <div class="card-head mt-0">
+                <div>
+                    <h2>{% translate "Votre billet" %}</h2>
+                    <p>{% translate "Les champs sans mention « facultatif » sont obligatoires." %}</p>
+                </div>
+            </div>
+
+            {% include "posts/partials/_form_errors.html" %}
+
+            {% include "posts/partials/_ticket_fields.html" with date_mode=editing|yesno:"any,future" %}
+
+            <div class="form-actions">
+                <a href="{% if editing %}{% url 'my_listings' %}{% else %}{% url 'tickets' %}{% endif %}" class="btn btn-ghost">{% translate "Annuler" %}</a>
+                <button type="submit" class="btn btn-primary btn-lg">{% icon "send" %}{% if editing %}{% translate "Enregistrer" %}{% else %}{% translate "Publier mon annonce" %}{% endif %}</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
