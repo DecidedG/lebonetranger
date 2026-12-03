@@ -40,7 +40,8 @@ def notify_new_message(request, conversation, message):
         body = render_to_string("messaging/new_message_email.txt", {
             "recipient_name": recipient.first_name or recipient.username,
             "sender_name": sender_name,
-            "excerpt": message.content[:280],
+            "excerpt": message.content[:280] or (
+                _("📎 Une photo") if message.is_image else _("📎 Un document PDF")),
             "link": request.build_absolute_uri(reverse("chat", args=[conversation.pk])),
             "settings_link": request.build_absolute_uri(reverse("account")),
         })

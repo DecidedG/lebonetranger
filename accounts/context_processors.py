@@ -19,6 +19,8 @@ def ui_strings(request):
             "hidePassword": _("Masquer le mot de passe"),
             "noAirport": _("Aucun aéroport trouvé — vous pouvez garder votre saisie."),
             "airportList": _("Afficher la liste des aéroports"),
+            "mb": _("Mo"),
+            "kb": _("Ko"),
         }
 
     return {"ui_strings": strings}

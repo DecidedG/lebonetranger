@@ -1,8 +1,11 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from .attachments import attachment_path, size_label
 
 MESSAGE_MAX_LENGTH = 2000
 
@@ -100,9 +103,22 @@ class Message(models.Model):
         on_delete=models.CASCADE,
         related_name="sent_messages"
     )
-    content = models.TextField(max_length=MESSAGE_MAX_LENGTH)
+    # Text, a file, or both.
+    content = models.TextField(max_length=MESSAGE_MAX_LENGTH, blank=True)
+    attachment = models.FileField(upload_to=attachment_path, blank=True)
+    attachment_name = models.CharField(max_length=150, blank=True)
+    attachment_size = models.PositiveIntegerField(null=True, blank=True)
+    attachment_kind = models.CharField(max_length=5, blank=True)  # "image" or "pdf"
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def is_image(self):
+        return self.attachment_kind == "image"
+
+    @property
+    def attachment_size_label(self):
+        return size_label(self.attachment_size)
 
     class Meta:
         ordering = ["created_at", "id"]
@@ -196,3 +212,10 @@ def unread_conversations(user):
             & (Q(new_for_person2=True) | Q(person2_last_read_at__isnull=True, has_message_from_other=True))
         )
     )
+
+
+@receiver(post_delete, sender=Message)
+def _delete_attachment_file(sender, instance, **kwargs):
+    """Deleting a message (or the account behind it) also deletes its file from disk."""
+    if instance.attachment:
+        instance.attachment.delete(save=False)

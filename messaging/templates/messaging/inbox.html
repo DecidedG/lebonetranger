@@ -37,7 +37,7 @@
                         <p class="inbox-preview">
                             {% if conversation.last_message_at %}
                                 {% if conversation.last_message_sender_id == request.user.id %}<span class="muted">{% translate "Vous :" %}</span>{% endif %}
-                                {{ conversation.last_message_content|truncatechars:80 }}
+                                {% if conversation.last_message_content %}{{ conversation.last_message_content|truncatechars:80 }}{% elif conversation.last_message_file == "image" %}📎 {% translate "Photo" %}{% elif conversation.last_message_file %}📎 {% translate "Document PDF" %}{% endif %}
                             {% else %}
                                 {% translate "Aucun message pour le moment." %}
                             {% endif %}

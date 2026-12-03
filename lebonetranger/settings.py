@@ -183,6 +183,12 @@ STATIC_URL = 'static/'
 # Where `python manage.py collectstatic` gathers files for the production web server.
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Files sent in conversations. Never served directly: only through a view
+# that checks the visitor is one of the two people in the conversation.
+# (On PythonAnywhere, do NOT add a static-files mapping for this folder.)
+MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_URL = "/media/"
+
 # Compressed files with a fingerprint in the name (site.3f9a1c.css), so
 # browsers can cache them for a long time and still get each new version.
 STORAGES = {

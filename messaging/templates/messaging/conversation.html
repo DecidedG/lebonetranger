@@ -32,8 +32,21 @@
                     <span class="day-sep">{{ message.created_at|date:"l j F" }}</span>
                 {% endifchanged %}
                 <div class="bubble-row{% if message.sender == request.user %} is-mine{% endif %}">
-                    <div class="bubble">
-                        {{ message.content|linebreaksbr }}
+                    <div class="bubble{% if message.attachment and message.is_image %} bubble--photo{% endif %}">
+                        {% if message.attachment %}
+                            {% url 'message_attachment' message.id as file_url %}
+                            {% if message.is_image %}
+                                <a class="bubble-image" href="{{ file_url }}" target="_blank" rel="noopener">
+                                    <img src="{{ file_url }}" alt="{% blocktranslate with name=message.attachment_name %}Photo : {{ name }}{% endblocktranslate %}" loading="lazy">
+                                </a>
+                            {% else %}
+                                <a class="bubble-file" href="{{ file_url }}" target="_blank" rel="noopener">
+                                    {% icon "file" 22 %}
+                                    <span><b>{{ message.attachment_name }}</b><small>PDF · {{ message.attachment_size_label }}</small></span>
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                        {% if message.content %}<span class="bubble-text">{{ message.content|linebreaksbr }}</span>{% endif %}
                         <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|time:"H:i" }}</time>
                     </div>
                 </div>
@@ -47,10 +60,20 @@
         </div>
 
         {% if other_user.is_active %}
-            <form method="POST" class="composer"{% if not conversation %} action="{% url 'start_conversation' other_user.id %}"{% endif %}>
+            <form method="POST" class="composer" enctype="multipart/form-data" data-composer{% if not conversation %} action="{% url 'start_conversation' other_user.id %}"{% endif %}>
                 {% csrf_token %}
+                <div class="attach-preview" data-attach-preview hidden>
+                    {% icon "file" 18 %}<span data-attach-name></span>
+                    <button type="button" class="attach-clear" data-attach-clear aria-label="{% translate 'Retirer le fichier' %}">{% icon "x" 16 %}</button>
+                </div>
+                <p class="attach-error" data-attach-error hidden>{% translate "Le fichier dépasse 5 Mo." %}</p>
+                <label class="attach-button" title="{% translate 'Joindre une photo ou un PDF (5 Mo max.)' %}">
+                    {% icon "paperclip" %}
+                    <span class="sr-only">{% translate "Joindre une photo ou un PDF (5 Mo max.)" %}</span>
+                    <input type="file" name="attachment" accept="{{ attachment_accept }}" data-attach-input data-max-bytes="5242880" hidden>
+                </label>
                 <textarea name="content" rows="1" placeholder="{% translate 'Écrivez votre message…' %}" aria-label="{% translate 'Votre message' %}"
-                          maxlength="{{ message_max_length }}" required{% if not conversation %} autofocus{% endif %}></textarea>
+                          maxlength="{{ message_max_length }}"{% if not conversation %} autofocus{% endif %}></textarea>
                 <button type="submit" class="btn btn-primary" aria-label="{% translate 'Envoyer le message' %}">{% icon "send" %}<span>{% translate "Envoyer" %}</span></button>
             </form>
         {% else %}

@@ -3020,3 +3020,48 @@ msgid "%(counter)s annonce"
 msgid_plural "%(counter)s annonces"
 msgstr[0] "%(counter)s listing"
 msgstr[1] "%(counter)s listings"
+
+msgid "Mo"
+msgstr "MB"
+
+msgid "Ko"
+msgstr "KB"
+
+msgid "Le fichier dépasse 5 Mo."
+msgstr "The file is larger than 5 MB."
+
+msgid "Format non accepté : envoyez une photo (JPEG, PNG, WebP) ou un PDF."
+msgstr "Format not accepted: send a photo (JPEG, PNG, WebP) or a PDF."
+
+#, python-format
+msgid "%(size)s Mo"
+msgstr "%(size)s MB"
+
+#, python-format
+msgid "%(size)s Ko"
+msgstr "%(size)s KB"
+
+msgid "📎 Une photo"
+msgstr "📎 A photo"
+
+msgid "📎 Un document PDF"
+msgstr "📎 A PDF document"
+
+#, python-format
+msgid "Photo : %(name)s"
+msgstr "Photo: %(name)s"
+
+msgid "Retirer le fichier"
+msgstr "Remove the file"
+
+msgid "Joindre une photo ou un PDF (5 Mo max.)"
+msgstr "Attach a photo or a PDF (5 MB max.)"
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "Document PDF"
+msgstr "PDF document"
+
+msgid "Vous avez envoyé beaucoup de fichiers. Réessayez dans une heure."
+msgstr "You've sent a lot of files. Try again in an hour."

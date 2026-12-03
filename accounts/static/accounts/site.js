@@ -179,6 +179,44 @@
         if (!other.hidden) other.focus();
     });
 
+    // ------------------------------------------------------------- chat: attach a photo or a PDF
+    function composerOf(el) { return el.closest("[data-composer]"); }
+    function showAttachment(form) {
+        const input = form.querySelector("[data-attach-input]");
+        const preview = form.querySelector("[data-attach-preview]");
+        const error = form.querySelector("[data-attach-error]");
+        const file = input.files && input.files[0];
+        error.hidden = true;
+        if (file && file.size > Number(input.dataset.maxBytes || 0)) {
+            input.value = "";
+            error.hidden = false;
+            preview.hidden = true;
+            return;
+        }
+        preview.hidden = !file;
+        if (file) {
+            const kb = file.size / 1024;
+            const size = kb >= 1024 ? (kb / 1024).toFixed(1) + " " + (T.mb || "Mo") : Math.max(1, Math.round(kb)) + " " + (T.kb || "Ko");
+            form.querySelector("[data-attach-name]").textContent = file.name + " · " + size;
+        }
+    }
+    document.addEventListener("change", function (e) {
+        if (e.target.matches && e.target.matches("[data-attach-input]")) showAttachment(composerOf(e.target));
+    });
+    on("[data-attach-clear]", "click", function (e, button) {
+        const form = composerOf(button);
+        form.querySelector("[data-attach-input]").value = "";
+        showAttachment(form);
+    });
+    // Text or a file is enough; neither: do nothing.
+    document.addEventListener("submit", function (e) {
+        const form = e.target;
+        if (!form.matches || !form.matches("[data-composer]")) return;
+        const text = form.querySelector("textarea").value.trim();
+        const input = form.querySelector("[data-attach-input]");
+        if (!text && !(input.files && input.files.length)) e.preventDefault();
+    }, true);
+
     // ------------------------------------------------------------- services form: show what the type needs
     function camel(key) { return key.replace(/-([a-z])/g, function (_m, c) { return c.toUpperCase(); }); }
     // First match among: kind-category, category-kind, kind, category, default.
